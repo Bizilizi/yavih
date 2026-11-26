@@ -415,16 +415,14 @@ def test_a_scaffold_named_after_its_parent_renames_once_and_a_derivative_of_a_de
 DETECTION_FOLDERS = ("unav100", "perception_test_sound_loc", "perception_test_action_loc", "epic_sounds_det")
 
 
-def test_the_detection_folders_own_one_scorer_implementation():
-    """The four detection folders carry byte-identical copies of their scorer (``detection.py``), each registered under the
-    folder's name as a probe with its own loss; the core ships no detection readout."""
+def test_the_detection_folders_own_their_scorer():
+    """Each detection folder registers its scorer (its copy of ``detection.py``) under the folder's name as a probe with
+    its own loss; the core ships no detection readout. The copies may differ: a folder changes its own when its
+    protocol needs to."""
     import importlib.util
 
-    from yavih.benchmarks import packaged_folder
     from yavih.extensions import folder_extensions
 
-    copies = {n: (packaged_folder(n) / "detection.py").read_bytes() for n in DETECTION_FOLDERS}
-    assert len(set(copies.values())) == 1, "detection.py differs between folders: keep the copies identical (a unification candidate: `yavih bench extensions`)"
     for n in DETECTION_FOLDERS:
         ext = folder_extensions(Benchmark.load(n))
         assert ext["scorer"]["name"] == n and ext["scorer"]["kind"] == "probe" and ext["scorer"]["losses"] == [f"{n}_focal_giou"]

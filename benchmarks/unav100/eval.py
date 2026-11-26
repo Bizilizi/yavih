@@ -1,7 +1,7 @@
 """``unav100``: the folder's own temporal-detection scorer and its metrics.
 
 The scorer (head, loss, targets, decoding, the ActivityNet detection AP, the floor, the conformance population) is
-``detection.py``, next to this file and byte-identical in every folder that detects timed events (a candidate for
+``detection.py``, next to this file and copied in every folder that detects timed events (a candidate for
 the core). This file names the folder's event encoding (``start_s:end_s:class``, the UnAV-100
 annotation in seconds) and its metric names: ``map_avg`` (mean AP over tIoU 0.1:0.1:0.9, the UnAV-100 authors'
 average), ``map@0.5``, ``map_tiou`` (per threshold), ``n_events`` and the floor ``map_avg_floor``. The UnAV-100

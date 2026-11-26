@@ -1,7 +1,7 @@
 """``perception_test_sound_loc``: the folder's own temporal-detection scorer and its metrics.
 
 The scorer (head, loss, targets, decoding, the ActivityNet detection AP, the floor, the conformance population) is
-``detection.py``, next to this file and byte-identical in every folder that detects timed events (a candidate for
+``detection.py``, next to this file and copied in every folder that detects timed events (a candidate for
 the core). This file names the folder's event encoding (``class:start_us:end_us``, the
 Perception Test annotation in integer microseconds) and its metric names. The AP is a transcription of the scorer the
 Perception Test localisation baseline ships (``libs/utils/metrics.py`` of

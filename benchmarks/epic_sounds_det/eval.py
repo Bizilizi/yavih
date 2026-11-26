@@ -1,7 +1,7 @@
 """``epic_sounds_det``: the folder's own scorer and the EPIC-SOUNDS audio-based interaction detection mAP.
 
 The scorer (head, loss, targets, decoding, the floor, the conformance population) is ``detection.py``, next to this
-file and byte-identical in every folder that detects timed events (a candidate for the core); this
+file and copied in every folder that detects timed events (a candidate for the core); this
 file names the event encoding (``class:start_ms:end_ms``, the EPIC-SOUNDS annotation in milliseconds) and scores the
 decoded segments with the official scorer, transcribed below.
 

@@ -1,10 +1,10 @@
 """Temporal detection of ``(class, start, end)`` events, owned by the benchmark folders that use it.
 
-This file is byte-identical in every folder that ships it (``unav100``, ``perception_test_sound_loc``,
-``perception_test_action_loc``, ``epic_sounds_det``): a candidate for the core once more folders share it, recorded
-as such in each folder's maintainer notes. The folder's ``eval.py`` loads it by path and builds its scorer with
-:func:`make_scorer` and its metrics with :func:`make_metrics`. Module scope imports the standard library, numpy and
-yavih core only; torch is imported inside the loss and the driver.
+A copy of this file is in every folder that detects timed events (``unav100``, ``perception_test_sound_loc``,
+``perception_test_action_loc``, ``epic_sounds_det``); a folder changes its copy when its protocol needs to. A candidate
+for the core once more folders share it, recorded as such in each folder's maintainer notes. The folder's ``eval.py``
+loads it by path and builds its scorer with :func:`make_scorer` and its metrics with :func:`make_metrics`. Module scope
+imports the standard library, numpy and yavih core only; torch is imported inside the loss and the driver.
 
 **Labels.** ``manifest.label.kind: multi`` (the classes occurring in the row) plus the events column
 (``protocol.events_column``, default ``events``): ``;``-joined event tokens in the folder's ``events_format``

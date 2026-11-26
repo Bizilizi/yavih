@@ -53,7 +53,7 @@ evaluation comes from:
   the transcription against the C10 baseline file `actionformer_baseline_validation.json` (fetched by step 01):
   16.74 / 15.48 / 14.01 / 12.26 / 10.35 (13.77) under the C10 rule and 16.48 / 15.15 / 13.70 / 11.99 / 10.12
   (13.49) with background kept, the published ActionFormer validation row of Table V.
-- Readout: `detection.py`, byte-identical in every folder that detects timed events (`unav100`,
+- Readout: `detection.py`, copied in every folder that detects timed events (`unav100`,
   `perception_test_sound_loc`, `perception_test_action_loc`, `epic_sounds_det`). The head is the core
   `dense_query_v1` (layout `time:T`, `T = readout_params.T` = 1024); the folder file carries the dense targets, the
   loss (sigmoid focal loss, alpha 0.25, gamma 2, plus `1 - GIoU` of the 1-D extents), the pinned decoder (score
