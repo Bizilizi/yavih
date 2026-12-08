@@ -1394,6 +1394,10 @@ def test_bridge_check_synthetic_stands_in_for_the_benchmark(tmp_path: Path, monk
     prof = bridge_check(bridge=Probe, bench=str(real), n=3, synthetic=True, decode_workers=1)
     assert prof["status"] == "ok" and prof["synthetic"] is True and prof["n"] == 3 and prof["bench"] == "realbox"
     assert seen == {"name": "realbox", "streams": {"video": "video", "audio": "audio"}, "facts": {"annotated_second": 5.0}}
+    # a root the site configures for the real benchmark does not move the stand-in onto the staged data
+    monkeypatch.setenv("YAVIH_DATA__REALBOX__MEDIA_ROOT", str(tmp_path / "staged-elsewhere"))
+    prof = bridge_check(bridge=Probe, bench=str(real), n=3, synthetic=True, decode_workers=1)
+    assert prof["status"] == "ok" and prof["synthetic"] is True and prof["n"] == 3
 
 
 @pytest.mark.parametrize("name", ["esc50", "k400", "in1k", "vggsounder", "ave", "nyuv2_depth"])

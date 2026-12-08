@@ -2178,7 +2178,7 @@ def bridge_check(
     import shutil
     import tempfile
 
-    from yavih import testing
+    from yavih import config, testing
 
     if out:
         raise ExtractError(E_SYNTHETIC, "bridge check --synthetic writes no profile (speed and media are not the benchmark's); drop --out, "
@@ -2193,8 +2193,11 @@ def bridge_check(
                                "pip install av soundfile pillow (or yavih[media])", exit_code=3) from e
         except ValueError as e:
             raise ExtractError(E_SYNTHETIC, f"bridge check --synthetic: {e}", exit_code=1) from e
+        # The stand-in carries the benchmark's name, so a root the site configures for the real benchmark (an environment
+        # variable, a project or user file) would point the check at the staged data: its own roots are pinned.
+        own = {k: str(v["default"] if isinstance(v, dict) else v) for k, v in config._folder_yaml(folder)[2].items()}
         profile = _bridge_check(bridge=bridge, bench=os.fspath(folder), n=n, args=args, decode_workers=decode_workers, out=None,
-                                split=None, read_ahead=read_ahead, data=None, allow_loopback=allow_loopback)
+                                split=None, read_ahead=read_ahead, data=own, allow_loopback=allow_loopback)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     profile["synthetic"] = True
