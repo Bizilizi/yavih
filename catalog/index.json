@@ -239,12 +239,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "6aa0e0f39496296456a0e6c96700e38b326569de",
      "core": ">=1.1,<2",
      "path": "benchmarks/crema_d",
      "protocol_hash": "ea847aba46af54bf055ff5c1ccd9250a240f431e159a13b09fbbbb2327f51d2a",
      "protocol_version": 1,
-     "tree": "656dacd5bec305ed047078b80a5087c4443cd3d2"
+     "tree": "e646dd2be9f411960ae84cc719e31c570962b588"
     }
    ],
    "scorer": "clf",
@@ -1006,6 +1006,6 @@
   }
  },
  "catalog_version": 1,
- "commit": "f8f827eefe70c17046e3713667cc65f3353fc420",
+ "commit": "6aa0e0f39496296456a0e6c96700e38b326569de",
  "repo": "Bizilizi/yavih"
 }
