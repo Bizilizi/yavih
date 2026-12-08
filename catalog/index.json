@@ -331,9 +331,17 @@
    "name": "epic_sounds_det",
    "obtain": "auto",
    "path": "benchmarks/epic_sounds_det",
-   "protocol_hash": "99d787880d0b30cfbb50cf98fbf0875420ef8898a4d70969a2705ff2f67cd934",
-   "protocol_version": 1,
+   "protocol_hash": "dfb5e1be3546f6f8798933615ae140eefb881662b2d13554ddeead5e168d786f",
+   "protocol_version": 2,
    "revisions": [
+    {
+     "commit": "d7fd70d73208f25d0b69da5b37a58c882dc59227",
+     "core": ">=1.1,<2",
+     "path": "benchmarks/epic_sounds_det",
+     "protocol_hash": "dfb5e1be3546f6f8798933615ae140eefb881662b2d13554ddeead5e168d786f",
+     "protocol_version": 2,
+     "tree": "ac5f6cf09dbd1903780f93bc791e851a902c59b2"
+    },
     {
      "commit": "426131e22127146ef9fb7c5ed26c9f3dd3c526ff",
      "core": ">=1.1,<2",
@@ -1006,6 +1014,6 @@
   }
  },
  "catalog_version": 1,
- "commit": "6aa0e0f39496296456a0e6c96700e38b326569de",
+ "commit": "d7fd70d73208f25d0b69da5b37a58c882dc59227",
  "repo": "Bizilizi/yavih"
 }
