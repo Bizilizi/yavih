@@ -1,13 +1,13 @@
 """Synthetic cross-modal stand-ins and test bridges of the shared-space folders (``vggss_loc``, ``vggsound_retrieval``).
 
-Byte-identical in every folder that uses it (a test pins the copies). Every clip carries one code ``z`` in ``(0, 1)``
+Copied in every folder that uses it; a folder may change its own copy. Every clip carries one code ``z`` in ``(0, 1)``
 (a lattice over the split, so codes are well separated): its video (32 x 32, 10 fps, 2 s, mpeg4) shows a square of
 colour ``(255 z, 255 (1 - z), 0)`` on a gray background, at a position and size the clip id fixes (the localisation
-box); its audio (16 kHz, 2 s) is a tone at ``300 + 1200 z`` Hz, a wav of its own or, with ``shared=True``, an AAC
-track of the mp4. The shared space is :func:`code`, a Fourier embedding of ``z`` plus a saturation channel. The
-oracle bridges decode ``z`` from each modality on its own (the colour of the square, the spectral peak); the leaky
-ones derive a visual output from the audio (only ``bridge check``'s modality-isolation gate can see it); the random
-ones embed noise. The localisation bridges emit one token per cell of a ``TOKEN_GRID`` grid over the frame.
+box); its audio (16 kHz, 2 s) is a tone at ``300 + 1200 z`` Hz, a wav of its own or, with ``shared=True``, an AAC track
+of the mp4. The shared space is :func:`code`, a Fourier embedding of ``z`` plus a saturation channel. The oracle bridges
+decode ``z`` from each modality on its own (the colour of the square, the spectral peak); the leaky ones derive a visual
+output from the audio (only ``bridge check``'s modality-isolation gate can see it); the random ones embed noise. The
+localisation bridges emit one token per cell of a ``TOKEN_GRID`` grid over the frame.
 
 :func:`make_stand_in` writes a stand-in of a real folder: the real folder's name, scorer, ``eval.py`` and sibling
 modules, metrics, output contract and readout parameters over these clips. Module scope: stdlib, numpy, yaml, yavih
