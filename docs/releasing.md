@@ -23,17 +23,19 @@ number. Releases follow semantic versioning for the Python API, the CLI and the 
 
 ## Continuous integration
 
-`.github/workflows/ci.yml`:
+`.github/workflows/ci.yml` runs in three sizes, so that a regular commit costs little and a release is proven in
+full:
 
-- **ruff** on `src`, `tests` and `benchmarks`;
-- **pytest**, with CPU torch and ffmpeg, without benchmark data (tests that need staged media skip), after
-  `python -m yavih.doctables --write` (CI writes the generated tables; a contributor never does). A pull request runs
-  Python 3.12 only: the whole suite (`pytest tests benchmarks`) when anything outside `benchmarks/` changed, else
-  `yavih bench lint` and the tests of the changed folders plus the repository checks that read every folder
-  (`tests/test_packaged_folders.py`, `tests/test_docs.py`, `tests/test_catalog.py`). A push to `main` runs the whole
-  suite on 3.12; tags, the nightly schedule and a manual run use Python 3.10 through 3.14. The conformance verdicts
-  `bench lint` computes are kept across runs (`CONFORMANCE_CACHE_DIR`, keyed on the core's sources and each folder's
-  content), so an unchanged folder costs no scoring;
+| when | what runs |
+|---|---|
+| a push to `main` | **ruff** on `src`, `tests` and `benchmarks` |
+| a pull request | ruff and a quick **pytest** on Python 3.12: when only `benchmarks/` changed, `yavih bench lint` and the tests of the changed folders plus the repository checks that read every folder (`tests/test_packaged_folders.py`, `tests/test_docs.py`, `tests/test_catalog.py`); otherwise those repository checks with `tests/test_hashing.py` and `tests/test_no_internal_refs.py` |
+| a tag `vX.Y.Z`, or a manual run (Actions -> CI -> Run workflow, on any ref) | the full pipeline: ruff, the whole suite (`pytest tests benchmarks`) on Python 3.10 through 3.14, and **package** |
+
+- **pytest** runs with CPU torch and ffmpeg, without benchmark data (tests that need staged media skip), after
+  `python -m yavih.doctables --write` (CI writes the generated tables; a contributor never does). The conformance
+  verdicts `bench lint` computes are kept across runs (`CONFORMANCE_CACHE_DIR`, keyed on the core's sources and each
+  folder's content), so an unchanged folder costs no scoring;
 - **package**: builds the sdist and wheel, runs `twine check --strict`, asserts that the wheel ships the core only
   (no benchmark folder, no `.pyc`, but `_version.py`), installs it into a clean venv without torch and, from an empty
   directory, runs `yavih --version`, `yavih bench list`, `yavih bench lint --all` on the repository folders through
@@ -55,7 +57,8 @@ sha file with `python -m yavih.headers <name> --html-only`.
 
 ## Cutting a release
 
-1. Make sure `main` is green and the docs describe the code being released.
+1. Run the full pipeline on `main` by hand (Actions -> CI -> Run workflow) and wait for it to pass: a push to
+   `main` runs ruff only. Make sure the docs describe the code being released.
 2. Tag and push:
 
    ```bash

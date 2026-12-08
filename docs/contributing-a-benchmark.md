@@ -445,13 +445,12 @@ artifact of this pull request; "spec only" and why when the figures are not rend
 | workflow | check | what it runs |
 |---|---|---|
 | `ci.yml` | ruff | `ruff check src tests benchmarks` on Python 3.12 |
-| `ci.yml` | pytest (pull request, Python 3.12) | a pull request that changes only `benchmarks/`: `yavih bench lint` and the tests of the changed folders, plus the repository checks that read every folder (each folder's lint, on conformance verdicts cached across runs; the docs; the catalog); anything else changed: the whole suite. CPU torch, ffmpeg, `.[media,dev]`, no benchmark data (tests that need staged media skip); the generated tables are written first |
+| `ci.yml` | pytest (pull request, Python 3.12) | a pull request that changes only `benchmarks/`: `yavih bench lint` and the tests of the changed folders, plus the repository checks that read every folder (each folder's lint, on conformance verdicts cached across runs; the docs; the catalog); anything else changed: those repository checks with the hashing and internal-reference tests |
 | `ci.yml` | benchmark pull request (one folder only) | a pull request labelled `benchmark` changes exactly one folder and nothing else |
-| `ci.yml` | build and smoke-test the wheel | builds the sdist and wheel, checks that the wheel ships the core only, installs it into a clean venv without torch and lints and fetches the repository's folders with it |
 | `render.yml` | render the header images and figures | on pull requests touching `benchmarks/**` or the design: renders every header and its contact sheet, reports stale headers and figures, and tiles the committed figures into a second contact sheet, all in the `render` artifact (never fails; no data in CI, so figures are not re-rendered there) |
 
-After the merge, `catalog.yml` regenerates `catalog/index.json` and the tables on `main`; the nightly run tests every
-Python version.
+After the merge, `catalog.yml` regenerates `catalog/index.json` and the tables on `main`. The whole suite on every
+supported Python version and the wheel's smoke test run on a release tag ([releasing](releasing.md#continuous-integration)).
 
 **Done when:** every check of the pull request is green.
 

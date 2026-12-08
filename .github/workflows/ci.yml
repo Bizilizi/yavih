@@ -5,9 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
-  schedule:
-    - cron: "17 3 * * *"  # nightly: the full suite on every Python version
-  workflow_dispatch:
+  workflow_dispatch:   # the full pipeline by hand, on any ref
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -16,9 +14,11 @@ concurrency:
 permissions:
   contents: read
 
-# Pull requests run one Python version; a pull request that changes only benchmark folders runs lint and the tests of
-# those folders (plus the repository checks that read every folder, fast on a cached conformance verdict). Pushes to
-# main run the full suite on one version; tags, the nightly schedule and a manual run use the whole matrix.
+# Three sizes. A push to main runs ruff only (the catalog workflow regenerates the index and the tables). A pull
+# request adds a quick check on one Python version: a pull request that changes only benchmark folders runs lint and
+# the tests of those folders plus the repository checks that read every folder; any other runs those repository
+# checks. The full pipeline (the whole suite on every supported Python version, the wheel build and its smoke test)
+# runs on a tag vX.Y.Z and on a manual run: a release is what has to be proven, not every commit.
 jobs:
   lint:
     name: ruff
@@ -35,6 +35,7 @@ jobs:
 
   changes:
     name: what changed
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     outputs:
       core: ${{ steps.diff.outputs.core }}
@@ -45,9 +46,6 @@ jobs:
           fetch-depth: 0
       - id: diff
         run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "core=true" >> "$GITHUB_OUTPUT"; echo "folders=" >> "$GITHUB_OUTPUT"; exit 0
-          fi
           files="$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")"
           folders="$(printf '%s\n' "$files" | sed -n 's#^benchmarks/\([a-z0-9_]*\)/.*#\1#p' | sort -u | while read -r n; do [ -f "benchmarks/$n/benchmark.yaml" ] && echo "$n"; done | tr '\n' ' ')"
           # anything outside an existing folder counts as core: a deleted folder, benchmarks/README.md, a stray file
@@ -96,7 +94,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .conformance-cache
-          # the same prefix as the 3.12 job on main, so a pull request restores main's verdicts
+          # the same prefix as the 3.12 job of a manual full run on main, whose verdicts a pull request restores
           key: conformance-3.12-${{ hashFiles('src/yavih/**/*.py') }}-${{ github.sha }}
           restore-keys: conformance-3.12-${{ hashFiles('src/yavih/**/*.py') }}-
       - name: System packages
@@ -114,11 +112,13 @@ jobs:
           # --write replaces it for the tests; a pull request's lagging index names an older commit and passes)
           python -m yavih.catalog --check
           python -m yavih.catalog --write
-      - name: Tests (core changed)
+      - name: Tests (core changed, the quick set; the whole suite runs on a tag or a manual run)
         if: needs.changes.outputs.core == 'true'
         run: |
           set -o pipefail
-          COLUMNS=300 pytest tests benchmarks -p no:cacheprovider -o addopts="--import-mode=importlib" -q -rfEs 2>&1 | tee pytest.log
+          COLUMNS=300 pytest tests/test_packaged_folders.py tests/test_docs.py tests/test_catalog.py tests/test_hashing.py \
+            tests/test_no_internal_refs.py \
+            -p no:cacheprovider -o addopts="--import-mode=importlib" -q -rfEs 2>&1 | tee pytest.log
       - name: Tests (benchmark folders only)
         if: needs.changes.outputs.core != 'true' && needs.changes.outputs.folders != ''
         run: |
@@ -144,7 +144,7 @@ jobs:
 
   test:
     name: pytest (Python ${{ matrix.python-version }})
-    if: github.event_name != 'pull_request'
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -152,9 +152,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # one version on a push to main; the whole matrix nightly, on tags and on a manual run.
+        # the whole matrix, on tags and on a manual run only.
         # 3.15 waits for torch release wheels (cp315); the suite passed on it with torch's nightly CPU build.
-        python-version: ${{ fromJSON(github.event_name == 'push' && github.ref == 'refs/heads/main' && '["3.12"]' || '["3.10", "3.11", "3.12", "3.13", "3.14"]') }}
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -210,6 +210,7 @@ jobs:
 
   package:
     name: build and smoke-test the wheel
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

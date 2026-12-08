@@ -28,7 +28,7 @@ tests/                repo tests: contract, integration, golden, docs and import
 docs/                 this documentation (not shipped in the wheel)
 assets/               design/ (the design system: tokens, components, fonts, figure templates), header.html → header.png
                       (the README header), benchmark-header/ (the folder header template)
-.github/workflows/    ci.yml (ruff, pytest: 3.12 on pull requests, 3.10–3.14 nightly and on tags, wheel smoke test), catalog.yml (index and tables on main), render.yml (header images and figures), release.yml (PyPI + GitHub Release)
+.github/workflows/    ci.yml (ruff on every push; a quick pytest on pull requests; the whole suite on 3.10–3.14 and the wheel smoke test on tags and manual runs), catalog.yml (index and tables on main), render.yml (header images and figures), release.yml (PyPI + GitHub Release)
 pyproject.toml        metadata, extras, package data, setuptools-scm, pytest and ruff settings
 ```
 
@@ -150,8 +150,8 @@ that wrote it (`versions.writer_stamp()`).
 .venv/bin/python -m pytest tests benchmarks -q -p no:cacheprovider -o addopts="--import-mode=importlib"
 ```
 
-The second line is what CI runs on a push to `main` (Python 3.12; 3.10–3.14 nightly and on tags; CPU torch, ffmpeg
-installed, no benchmark data; a pull request that changes only folders runs their lint and tests). It
+The second line is what CI runs on a tag and on a manual run (Python 3.10–3.14; CPU torch, ffmpeg
+installed, no benchmark data; a pull request runs a quick subset, a push to `main` ruff only: [releasing](releasing.md#continuous-integration)). It
 covers the repo tests and every folder's `tests/test_folder.py`; all benchmark folders share the test file
 basename, hence importlib import mode.
 
