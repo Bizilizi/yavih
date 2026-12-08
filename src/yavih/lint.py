@@ -112,7 +112,7 @@ REQUIRED_FILES: tuple[str, ...] = ("README.md", "setup.md", "benchmark.yaml", "m
 #: right before ``Citation``.
 README_SECTIONS: tuple[str, ...] = ("The task", "The data", "How it is scored", "Citation")
 README_OPTIONAL_SECTIONS: tuple[str, ...] = ("Reference numbers",)
-#: The legacy README (until the fleet migrates every folder): ``## In yavih`` marks it; ``W_README_LEGACY``.
+#: The legacy README (until every folder is rewritten): ``## In yavih`` marks it; ``W_README_LEGACY``.
 LEGACY_README_SECTIONS: tuple[str, ...] = ("Description", "Citation", "In yavih")
 #: Where the human-page guide lives (the ``W_README_LEGACY`` message; a pip-installed user can open it).
 WRITING_A_README_URL = "https://github.com/Bizilizi/yavih/blob/main/docs/writing-a-readme.md"
@@ -597,7 +597,7 @@ def _readme_glance(c: _Ctx, text: str, f: str) -> Iterator[Finding]:
 
 
 def _legacy_readme(c: _Ctx, text: str, got: list[str], f: str) -> Iterator[Finding]:
-    """The legacy README (a ``## In yavih`` section): today's rules, until the fleet migrates the folder."""
+    """The legacy README (a ``## In yavih`` section): today's rules, until the folder is rewritten."""
     yield _warn("readme", "W_README_LEGACY", "README.md has the legacy shape (## In yavih): rewrite it as the human page "
                 f"of {WRITING_A_README_URL} (floors and noise move to benchmark.yaml metrics.notes, the re-freeze "
                 "recipe to make_manifest.py's docstring)", f)
@@ -684,7 +684,8 @@ def _c_external(c: _Ctx) -> Iterator[Finding]:
             yield _warn("external", "W_EXTERNAL_NOT_RELEASED",
                         f"external {ext.get('name')!r} installs from a repository or a path ({pip!r}): only a released "
                         "wheel on PyPI is imported (`pip install <name>==<version>`); otherwise copy the authors' code "
-                        "into the folder with a comment naming its repository and commit (fleet/grounding.md)", "benchmark.yaml")
+                        "into the folder with a comment naming its repository and commit "
+                        "(https://github.com/Bizilizi/yavih/blob/main/docs/contributing-a-benchmark.md#grounding-the-evaluation)", "benchmark.yaml")
 
 
 #: The most smoke rows a split marks: a smoke run tests the chain in minutes.

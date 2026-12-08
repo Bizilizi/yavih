@@ -357,7 +357,7 @@ def _legacy_readme(d) -> None:
 
 
 def test_lint_accepts_a_legacy_readme_with_a_warning(esc50_copy):
-    """Until the fleet migrates a folder, its "## In yavih" README is checked by the legacy rules and flagged."""
+    """Until a folder is rewritten, its "## In yavih" README is checked by the legacy rules and flagged."""
     _legacy_readme(esc50_copy)
     errors, warnings = _readme_codes(esc50_copy)
     assert not errors and "W_README_LEGACY" in warnings

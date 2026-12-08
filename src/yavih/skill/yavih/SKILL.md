@@ -273,7 +273,10 @@ build` refuses a profile are in references/slurm.md "matrix.yaml".
 
 Adding a benchmark to yavih itself: clone https://github.com/Bizilizi/yavih and follow
 https://github.com/Bizilizi/yavih/blob/main/docs/contributing-a-benchmark.md step by step (`yavih bench new`
-scaffolds the folder in `benchmarks/<name>`; every step ends with a "Done when" check). The fresh-agent trial run of
+scaffolds the folder in `benchmarks/<name>`; every step ends with a "Done when" check). The benchmark defines the
+benchmark: every choice that can move a number follows its official source first, then a widely recognised
+third-party implementation, then common sense for what it measures; yavih tooling saves code and is optional, and a
+default of the core or of another folder never outranks the benchmark's own source. The fresh-agent trial run of
 https://github.com/Bizilizi/yavih/blob/main/docs/trial-run.md is required before the pull request.
 
 ## References

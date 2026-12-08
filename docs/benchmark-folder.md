@@ -117,7 +117,7 @@ Only the authors' code released as a wheel on PyPI is imported: every call into 
 `yavih.external.require(name, pip, version_pin)` with the matching `benchmark.yaml` `external` entry, whose `pip` is
 `pip install <name>==<version>`. Anything else (a repository installed from a git URL, scripts, a notebook, a
 non-official implementation) is copied into the folder, as much as the benchmark needs, each copied file starting with
-a comment that names the repository, the commit, the upstream path and the changes ([fleet/grounding.md](../fleet/grounding.md));
+a comment that names the repository, the commit, the upstream path and the changes ([grounding the evaluation](contributing-a-benchmark.md#grounding-the-evaluation));
 setup.md "## Dependencies" says what was copied from where. `nyuv2_depth` (`probe3d_metrics.py`) is the example.
 
 ### testing.py
@@ -595,7 +595,7 @@ A page of 60 to 120 lines reads well. There is no changelog, history or checklis
 wording.
 
 **Legacy READMEs.** The packaged folders still carry the earlier shape (`## Description`, `## Citation`, `## In
-yavih`) until the fleet migrates them one by one (`readme: legacy` in `fleet/queue.yaml`). A README with an `## In
+yavih`) until they are rewritten one by one. A README with an `## In
 yavih` section is checked by the earlier rules ("## In yavih" names `protocol_version`, the headline metric and
 `make_manifest`) and reported `W_README_LEGACY`; once every folder is migrated the legacy rules go and the warning
 becomes an error.

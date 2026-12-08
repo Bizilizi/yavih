@@ -3,8 +3,8 @@
 A benchmark folder's `README.md` is the benchmark's page for people: a short project page that a researcher finds on
 GitHub (or through the catalog) and reads to decide whether the benchmark measures something they care about. It
 introduces the task, shows the data, says how a number is earned and what it can be compared with, and gives the
-citation. This page is the guide for writing one, for a contributor adding a folder and for a fleet worker
-rewriting an old one. The structure is a contract checked by `yavih bench lint`
+citation. This page is the guide for writing one, for a contributor adding a folder and for one rewriting an
+old one. The structure is a contract checked by `yavih bench lint`
 ([README.md contract](benchmark-folder.md#readmemd-contract)); the wording is yours.
 
 ## Who reads it, and who does not
@@ -212,9 +212,8 @@ yavih bench show <name> make_manifest                 # the re-freeze recipe
 ## Rewriting a legacy README
 
 The packaged folders were written with a `## Description` / `## Citation` / `## In yavih` README. `bench lint`
-accepts that shape with the warning `W_README_LEGACY` until the folder is rewritten; `fleet/queue.yaml` marks such
-folders `readme: legacy`, and a fleet worker rewrites one folder per branch with
-[the README migration brief](../fleet/readme-brief.md). Take the old README apart by audience: the description
+accepts that shape with the warning `W_README_LEGACY` until the folder is rewritten, one folder per pull request.
+Take the old README apart by audience: the description
 becomes "The task" and "The data"; floors, CI widths and noise guidance become `metrics.notes`; the re-freeze
 paragraph is checked against the `make_manifest.py` docstring (which gains what it lacks); transcription and
 dependency facts move to `setup.md`; published numbers and "what is not this benchmark" stay, as prose, in "How it is

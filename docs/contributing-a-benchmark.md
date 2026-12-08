@@ -20,9 +20,31 @@ folders live (the wheel ships the core only; users fetch a folder from the catal
 folder's header image and README figures are part of the folder (`assets/`, step 11). The generated benchmark tables and
 `catalog/index.json` are written by CI after the merge: never regenerate or commit them in a benchmark pull request.
 
-**Adding many benchmarks at once?** The [fleet](../fleet/README.md) runs one agent per folder from a
-[worker brief](../fleet/worker-brief.md) that follows this guide, reserves names in a [queue](../fleet/queue.yaml) and
-integrates the branches in reviewed batches.
+## The benchmark defines the benchmark
+
+yavih is a repository of benchmark implementations. It does not dictate what a benchmark looks like or how it
+measures: the benchmark folder defines that. For every choice that can move a number (a metric, a decoding setting,
+a count, a threshold, a split, an aggregation), the folder follows, in this order:
+
+1. **the official guidelines**: the benchmark authors' code, configs, paper and challenge rules;
+2. **a widely recognised third-party implementation**, where the official source is silent;
+3. **common sense applied to the specifics of the benchmark** and what it wants to measure, where both are silent.
+
+A value that is right for one benchmark is not a default for another. A setting another folder uses, a default of
+the core or a convention of similar benchmarks never outranks the benchmark's own source: check every setting you
+inherit (from `bench new --like`, from a core scorer) against that source. `epic_sounds_det` is the example: a
+decoder shared by four detection folders kept 100 segments per recording, which made a quarter of the EPIC-SOUNDS
+validation events impossible to recall, where the official baseline keeps 2 000.
+
+**yavih tooling helps; it does not decide.** Benchmarks are unified only by using the same yavih tooling (scorers,
+metrics, readers, checks), and the tooling exists to reuse common code and keep folders small. It does not fix how a
+benchmark measures: every setting that can move a number stays the folder's to set. A folder is free not to use the
+tooling at all; using it is recommended wherever it fits the benchmark's source. Never bend a protocol to fit a
+tool: where the tooling cannot express what the source does, the folder carries its own code
+([extending through a folder](extending-through-a-folder.md)), and the pull request says what the tooling lacks.
+
+Where the code that computes the number comes from, and how it is copied and credited, is
+[Grounding the evaluation](#grounding-the-evaluation) below; read it before step 2.
 
 ## 0. Fork, clone, install
 
@@ -42,11 +64,9 @@ The version comes from git tags, so clone with history (no `--depth`). The `dev`
 
 ## 1. Scaffold
 
-**Reserve the name first.** Every folder name is reserved in [`fleet/queue.yaml`](../fleet/queue.yaml), and CI refuses a
-benchmark pull request whose folder has no entry there (`python fleet/check.py queue`). Look the name up with
-`python fleet/check.py entry <name>`. If it has no entry, add one first in a separate pull request that adds only that
-entry (every key described at the top of the file, `status: todo`), or ask a maintainer to add it; the benchmark pull
-request itself changes `benchmarks/<name>/` only.
+**Pick a free name.** `yavih bench list` shows the folders that exist, and the open pull requests show the ones on
+their way; a name is `[a-z][a-z0-9_]*` and says the dataset and, where a dataset has several tasks, the task
+(`epic_sounds_det`).
 
 ```bash
 yavih bench new <name> --scorer clf --dir benchmarks                # copies the scorer's default folder
@@ -90,6 +110,11 @@ Every key is described in the [schema](benchmark-folder.md#benchmarkyaml). Decid
    `needs-licence` (a human signs a licence), `needs-data-owner` (only its holder has it) or `site-only`; `how` says
    in one or two sentences who acts and how. Only public upstream files enter the protocol: the manifest is frozen
    from the official annotation files anyone can download (step 3), each pinned by sha256.
+   **Data comes from the official source**: the dataset's own portal and its official way of getting the data, and
+   the tier is the official source's. A mirror is never a source, not even an open one of gated data: mirrors are
+   published and adopted by yavih's maintainers, one by one. Media that has to be fetched clip by clip from a public
+   platform (YouTube and the like) goes missing over time: say so in the pull request and give the number of clips,
+   so that a maintainer can decide whether a mirror can be made.
 2. **Data roots.** `data.roots.<root>` with a `default` (`"${data.root}/<name>"`) and a `description` of the
    staged layout; scripts and tests resolve roots through it ([configuration](configuration.md)).
 3. **Streams and the input contract.** Which stored file each stream reads (`streams`), what is handed over
@@ -105,7 +130,7 @@ Every key is described in the [schema](benchmark-folder.md#benchmarkyaml). Decid
    (`PROTOCOL_KEYS`) or `input_contract.facts`.
 7. **Authors' code.** Copy it into the folder: the authors' scorer, or where they have none a well-recognised
    implementation, as much as the benchmark needs, each copied file starting with a comment naming the repository,
-   commit, upstream path and changes ([fleet/grounding.md](../fleet/grounding.md)). Only when the authors' code is a
+   commit, upstream path and changes ([Grounding the evaluation](#grounding-the-evaluation)). Only when the authors' code is a
    released wheel on PyPI is it imported instead: listed under `external` (import name, `pip install <name>==<version>`,
    version pin, what it is used for) and called from `eval.py` (step 7). An install from a git URL is never used
    (`W_EXTERNAL_NOT_RELEASED`): agents refuse it, and copied code can be read and audited. Neither is ever added to
@@ -383,9 +408,17 @@ Splits and frozen rows: <train n / eval n>. Scaffolded from `<like>`.
 
 <upstream URLs, the pinned revision, the licence, which upstream files the manifest is frozen from (with sha256)>
 
+## Grounding
+
+<one line per part the folder has (scorer | procedure | readout): the rung, the project, its repository URL and
+commit, upstream files -> folder files, the candidates considered and why not; then every setting that moves a
+number and does not come from the benchmark's own source, with where it comes from; what yavih tooling lacks for
+this benchmark, or "nothing">
+
 ## Obtain tier
 
-`<tier>`: <who must act and how, as in `obtain.how`>
+`<tier>`: <who must act and how, as in `obtain.how`; media fetched clip by clip from a public platform: which one
+and how many clips>
 
 ## Budgets
 
@@ -411,9 +444,9 @@ artifact of this pull request; "spec only" and why when the figures are not rend
 
 | workflow | check | what it runs |
 |---|---|---|
-| `ci.yml` | ruff | `ruff check src tests benchmarks fleet` on Python 3.12 |
+| `ci.yml` | ruff | `ruff check src tests benchmarks` on Python 3.12 |
 | `ci.yml` | pytest (pull request, Python 3.12) | a pull request that changes only `benchmarks/`: `yavih bench lint` and the tests of the changed folders, plus the repository checks that read every folder (each folder's lint, on conformance verdicts cached across runs; the docs; the catalog); anything else changed: the whole suite. CPU torch, ffmpeg, `.[media,dev]`, no benchmark data (tests that need staged media skip); the generated tables are written first |
-| `ci.yml` | fleet (footprint and queue) | a pull request labelled `benchmark` changes exactly one folder and nothing else (`python fleet/check.py footprint`), under a name reserved in `fleet/queue.yaml`; every pull request keeps the queue valid (`python fleet/check.py queue`) |
+| `ci.yml` | benchmark pull request (one folder only) | a pull request labelled `benchmark` changes exactly one folder and nothing else |
 | `ci.yml` | build and smoke-test the wheel | builds the sdist and wheel, checks that the wheel ships the core only, installs it into a clean venv without torch and lints and fetches the repository's folders with it |
 | `render.yml` | render the header images and figures | on pull requests touching `benchmarks/**` or the design: renders every header and its contact sheet, reports stale headers and figures, and tiles the committed figures into a second contact sheet, all in the `render` artifact (never fails; no data in CI, so figures are not re-rendered there) |
 
@@ -421,6 +454,145 @@ After the merge, `catalog.yml` regenerates `catalog/index.json` and the tables o
 Python version.
 
 **Done when:** every check of the pull request is green.
+
+## Grounding the evaluation
+
+Do not write an evaluation from the paper's text when an implementation of it exists. Every part of a folder's
+evaluation is grounded in one named implementation, chosen by the ladder below, and the folder says which one.
+yavih is a community-driven evaluation repository: it carries other people's evaluations faithfully and credits
+them.
+
+A benchmark that belongs to a suite ([suites](suites.md)) is grounded in that suite's implementation of it. The
+ladder is for every other benchmark, and for a suite member the suite's code does not cover.
+
+### The parts of an evaluation
+
+An evaluation can have up to three parts, and each is grounded on its own: they often have different sources.
+
+| part | what it is | example |
+|---|---|---|
+| **scorer** | what turns the model's outputs and the ground truth into the number: metrics, answer parsing, aggregation | TAP-Vid's `compute_tapvid_metrics`; the DAVIS J and F measures; MVBench's `check_ans` |
+| **procedure** | a training-free computation between the model's features and the scorer's input | label propagation of the first-frame mask for DAVIS |
+| **readout** | a trained head on frozen features, with its loss and training recipe, where no core scorer fits | a temporal detection head for an event-localization benchmark |
+
+A benchmark's authors usually publish the scorer and rarely the other two (their own model is often trained end to
+end). The scorer is then official and the procedure or readout comes from a reference project.
+
+### The ladder
+
+For each part, take the first rung that applies.
+
+| rung | the implementation | what the folder does |
+|---|---|---|
+| 1 | **official, released as a wheel**: the benchmark authors' code on PyPI, installed with `pip install <name>==<version>`, whose module that computes the number imports in a current model environment | imports it: an `external` entry in `benchmark.yaml`, every call through `yavih.external.require(name, pip, version_pin)`, which asserts the import and the version |
+| 2 | **official, not a released wheel**: the authors' code exists as a repository, scripts or a notebook | copies it into the folder |
+| 3 | **a reference implementation**: no official code for this part; the part as a well-recognised project implements it (see "Choosing the reference") | copies it into the folder, also when the reference is an installable package |
+| 4 | **the paper only**: no usable implementation anywhere | writes it from the paper and, where the paper is silent, from common sense applied to what the benchmark wants to measure; says so, choice by choice. The pull request lists where you looked. |
+
+**Official** means the code the benchmark's own release points to: its paper, its dataset card, its README. A later
+script by the same group, in another repository, is a rung-3 candidate.
+
+**Why copying is the default.** Only a released wheel is imported. An agent that sets a benchmark up will run
+`pip install <name>==<version>`; asked to install from a git URL, many agents refuse and hand the step to a
+person, which breaks the one thing yavih promises: that the agent does the wiring. Copied code also sits in the
+folder where it can be read, diffed against its source and audited. So official code is rung 2 whenever:
+
+- it is not on PyPI: a repository that only installs from git (`pip install git+<url>`), even with a
+  `pyproject.toml` or `setup.py`; a notebook; a script inside a model repository (`yavih bench lint` warns
+  `W_EXTERNAL_NOT_RELEASED` for any `external` that installs from a repository, a URL or a path; `nyuv2_depth`
+  copies Probe3D's `evaluate_depth` into `probe3d_metrics.py` instead of installing it);
+- it is on PyPI, but the module that computes the number imports frameworks a torch environment should not need
+  for it (TensorFlow, JAX), or its pins exclude a current numpy or torch and `--no-deps` does not get around them;
+- its authors document the file as stand-alone and meant to be copied.
+
+**Glue around an import.** A rung-1 package often keeps part of the evaluation outside the importable functions: a
+headline formula in a command-line script, a loop that reads result files from disk. That glue is transcribed into
+`eval.py` and cited like copied code.
+
+### Choosing the reference (rung 3)
+
+The reference is the implementation a reader of a recent paper would expect the number to come from. In order:
+
+1. It implements **this part for this benchmark**, with public code that can be read at a pinned commit. A project
+   that reports the benchmark without releasing that code is named as a user of the convention, never as the source.
+2. It is **well recognised**: the code of a widely cited model from a major venue or a major lab, or the evaluation
+   toolkit the field reports with.
+3. It is **recent**: prefer the newest project that satisfies 1 and 2, since it shows the convention in use today.
+   When its file is a copy of an older one with the scored computation unchanged, take the older file as the source
+   and name the recent project as its user. A file that rewrites the computation is itself the source.
+4. Between equals, prefer the one whose evaluation is closest to how yavih will run the benchmark (a frozen backbone
+   with a readout for a probe benchmark; the model's own answers for a question-answering benchmark), then the one
+   whose code needs the fewest changes to run inside a folder.
+
+When the best-recognised project's code is missing or incomplete, the next well-recognised project with complete
+code is the reference, and the pull request says so. A readout may take its head from one project and its training
+recipe from another; each is named. When recognised projects disagree on settings that move the number (context
+length, neighbourhood, prompt wording), the folder takes those of the chosen reference and lists the other variants
+in `metrics.notes`.
+
+**A readout without a recognised reference.** When no well-recognised project publishes a frozen-backbone readout
+for the task (the authors train end to end, the known work released no code, what exists is a little-used
+repository), do not copy the little-used one. Take yavih's readout for that kind of task when the core has one and
+it fits what the benchmark measures, setting every setting from the benchmark's own source
+([the order above](#the-benchmark-defines-the-benchmark)). When the core has none, or it does not fit, the folder
+designs the readout itself by rule 3 of that order and says so choice by choice; the pull request names what other
+folders could share, so that it can move into the core as tooling later.
+
+Name the candidates you considered and why the chosen one won, in one or two lines each. Reproducing the reference
+model's published number is not required: it is often impossible, and it is never a condition for a folder.
+
+### Copying (rungs 2 and 3)
+
+- **Take as much as the benchmark needs**: the scorer and its metrics, split and label handling, answer parsing,
+  prompt templates, heads and losses, target construction, post-processing. The folder must be self-sufficient: it
+  runs without the upstream repository, and nothing is fetched from it at evaluation time.
+- **Keep it recognisable.** Copy functions whole and change only what must change to run in the folder (imports,
+  removed dependencies, globals, data in and out). A reader should be able to diff the folder's code against the
+  upstream file.
+- **Copy it as it is, defects included.** The copied behaviour is the headline, also where it is demonstrably wrong
+  (a parser that accepts an empty answer). Nothing is fixed silently: the defect is described in `metrics.notes`,
+  the folder adds a diagnostic metric that shows when it matters (an empty-answer rate), and the pull request
+  reports it.
+- **Say where it came from, in the code.** Every copied file, or copied block in a file, starts with a comment
+  naming the project, the repository URL, the commit, the upstream path and the changes made.
+- **The licence is not a question.** yavih is an academic, non-commercial project under a broad licence; an
+  upstream's licence (none stated, non-commercial, inherited from other code) never stops a copy and is not
+  researched. Where the upstream file carries a licence notice, it stays in the copied file.
+
+### Protocol or bridge
+
+Copied code mixes what the benchmark fixes with what the reference chose for its own model. Each piece goes where
+yavih keeps it.
+
+| goes into the protocol (`eval.py`, the manifest, `benchmark.yaml`) | becomes a default of `bridge_template.py`, named as the reference's |
+|---|---|
+| what computes the number, and every setting of it | which frames, how many, at what rate |
+| prompt text, system text, an answer prefix, the option format: text the model is handed | how that text is placed in the model's chat template; a bridge that cannot prefill an answer says so in `describe()` |
+| the resolution the scorer works at, when a metric is defined in pixels | the resolution, crop and normalisation the model is run at |
+| the media form the grounded implementation reads (raw videos with start and end times, or pre-cut clips); another upstream form only when the folder declares it | decoding, batching, the layer tapped, pooling |
+
+A scorer setting counted in the model's own units (a neighbourhood of 12 token cells) depends on the bridge's
+resolution and patch size. The folder states that dependence in `metrics.notes`, or restates the setting in pixels
+or seconds.
+
+A readout trained on another dataset than the one it is scored on (a point-tracking head trained on synthetic
+video) makes that dataset part of the folder: its own prepare step, its source and licence in `setup.md`, and the
+folder's `obtain.tier` is the most restrictive of its datasets.
+
+### Acknowledging (every rung)
+
+- `README.md` "How it is scored": one sentence naming whose implementation scores the benchmark, with a link.
+- `README.md` "Citation": the BibTeX of the reference project next to the benchmark's own, when it is not the
+  benchmark's authors.
+- `setup.md` "## Dependencies": per part, the rung, the repository, the commit and which folder files carry the
+  copied code (rung 1: the `external[].pip` line, as that section already requires).
+- `benchmark.yaml` `metrics.notes`: what computed the number, and the differences from other widely used
+  implementations that can move it, so `yavih bench info` and the report say why two published numbers differ.
+- The pull request, one line per part the folder has: the rung, the project, its repository and commit, which
+  upstream files became which folder files, and the candidates considered.
+
+A part whose origin nobody can establish is not credited: the folder names no source for it rather than a guessed
+one.
 
 ## Out-of-tree folders
 

@@ -52,7 +52,7 @@ media_root = "/path/to/datasets/crema_d"
 
 ## Dependencies
 
-None to install (`external: []`). The evaluation is HEAR 2021's, copied into the folder (fleet rung 2: the
+None to install (`external: []`). The evaluation is HEAR 2021's, copied into the folder (rung 2 of the contributing guide: the
 suite's official code, not usable as a wheel, since `heareval` pins `numpy==1.19.2` and TensorFlow and its
 `score.py` imports torch, `sed_eval` and `dcase_util`):
 
