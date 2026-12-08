@@ -56,9 +56,18 @@ evaluation comes from:
 - Readout: `detection.py`, copied in every folder that detects timed events (`unav100`,
   `perception_test_sound_loc`, `perception_test_action_loc`, `epic_sounds_det`). The head is the core
   `dense_query_v1` (layout `time:T`, `T = readout_params.T` = 1024); the folder file carries the dense targets, the
-  loss (sigmoid focal loss, alpha 0.25, gamma 2, plus `1 - GIoU` of the 1-D extents), the pinned decoder (score
-  threshold 0.001, top 2 000, per-class NMS at tIoU 0.5, 100 segments per recording) and the label-only floor. The
-  folder does not name an upstream project for this head, loss or decoder.
+  loss (sigmoid focal loss, alpha 0.25, gamma 2, plus `1 - GIoU` of the 1-D extents), the decoder and the
+  label-only floor. The folder does not name an upstream project for the head or the loss.
+- Decoder (rung 2, the official baseline's): the steps and settings of ActionFormer as the EPIC-SOUNDS authors run
+  it, epic-kitchens/C10-epic-sounds-detection @ 196e7cf2c4f17946279fb57d9ff24516b7403344
+  (`baseline/configs/epic_sounds_auditory_slowfast.yaml` `test_cfg`, `baseline/libs/modeling/meta_archs.py`
+  `inference_single_video` and `postprocessing`, `baseline/libs/utils/nms.py` `batched_nms`,
+  `baseline/libs/utils/csrc/nms_cpu.cpp` `softnms_1d_cpu`), transcribed into `detection.py` (`decode_row`,
+  `_soft_nms`): scores above 0.001, the 5 000 best candidates, segments longer than 0.05 bins, Gaussian soft-NMS per
+  class (sigma 0.4, a segment is dropped when its decayed score falls below 0.001), the 2 000 best segments per
+  recording, clipped to the recording. This folder's copy of `detection.py` differs from the other detection
+  folders' copies in the decoder. The head is not ActionFormer's: it has one level of 1 024 bins where ActionFormer
+  has a feature pyramid, so the candidate count applies to the recording, not to a pyramid level.
 
 - Step 02 needs PyAV (`pip install av`, the `yavih[media]` extra) and network access; step 01 needs `curl` and
   `sha256sum`. The census (`yavih bench verify epic_sounds_det --census`) needs `yavih[media]`.

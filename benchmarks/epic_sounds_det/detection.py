@@ -22,7 +22,7 @@ event covering it (NaN where none does). Loss ``<folder>_focal_giou`` (:func:`fo
 (α 0.25, γ 2) over bins and classes plus ``1 − GIoU`` of the 1-D extents on positive bins, each divided by the row's
 positive bins.
 
-**Scoring.** Raw eval outputs are decoded (:data:`DECODE`: threshold, top-k, per-class NMS, ``max_per_row``) and
+**Scoring.** Raw eval outputs are decoded (:data:`DECODE`: threshold, top-k, per-class soft-NMS, ``max_per_row``) and
 scored with the ActivityNet detection AP over ``protocol.tiou_thresholds`` (:func:`ap_matrix`: per class present in
 the ground truth, greedy matching by decreasing score to the unmatched segment of the same row with the highest tIoU,
 VOC-2011 interpolated AP; a class without predictions scores 0; predictions of a class absent from the ground truth
@@ -47,10 +47,19 @@ EVENT_FORMATS: dict[str, tuple[tuple[str, str, str], float]] = {
     "class:start_ms:end_ms": (("class", "start", "end"), 1e-3),
     "start_s:end_s:class": (("start", "end", "class"), 1.0),
 }
-#: The pinned decoding of raw outputs into scored segments: candidate (bin, class) pairs with ``sigmoid(logit) >=
-#: score_thresh``, the ``pre_nms_topk`` best per row, per-class greedy NMS at ``nms_iou`` tIoU, the ``max_per_row``
-#: best kept. Segments are clipped to ``[0, duration_s]``.
-DECODE: dict[str, float] = {"score_thresh": 0.001, "pre_nms_topk": 2000, "nms_iou": 0.5, "max_per_row": 100}
+#: The pinned decoding of raw outputs into scored segments, that of the official EPIC-SOUNDS detection baseline
+#: (ActionFormer in epic-kitchens/C10-epic-sounds-detection @ 196e7cf2c4f17946279fb57d9ff24516b7403344:
+#: ``baseline/configs/epic_sounds_auditory_slowfast.yaml`` ``test_cfg`` over the defaults of
+#: ``baseline/libs/core/config.py``; the steps are ``inference_single_video`` and ``postprocessing`` of
+#: ``baseline/libs/modeling/meta_archs.py``): candidate (bin, class) pairs with ``sigmoid(logit) > score_thresh``
+#: (``pre_nms_thresh``), the ``pre_nms_topk`` best per row, segments longer than ``duration_thresh`` bins, Gaussian
+#: soft-NMS per class (``nms_sigma``; a segment is dropped when its decayed score falls below ``min_score``), the
+#: ``max_per_row`` (``max_seg_num``) best kept, then clipped to ``[0, duration_s]``. Validation recordings hold up
+#: to 421 events, and the baseline submits up to 2 000 segments per recording. This copy of the file differs from
+#: the other detection folders' copies in the decoder only; the head is not ActionFormer's (one level of ``T`` bins
+#: in place of its feature pyramid, so the candidate count applies to the row, not to a pyramid level).
+DECODE: dict[str, float] = {"score_thresh": 0.001, "pre_nms_topk": 5000, "duration_thresh": 0.05, "nms_sigma": 0.4,
+                            "min_score": 0.001, "max_per_row": 2000}
 #: The pinned training block (the ``seq`` probe's schedule).
 TRAIN: dict[str, Any] = dict(lr=3e-4, lr_grid=(1e-4, 3e-4, 1e-3), weight_decay=1e-4, max_epochs=50, batch_size=64, patience=10,
                              warmup_fraction=0.05)
@@ -175,38 +184,65 @@ def inv_softplus(y: Any) -> np.ndarray:
     return np.where(y > 20.0, y, np.log(np.expm1(np.minimum(y, 20.0))))
 
 
-def _nms_classwise(cls: np.ndarray, start: np.ndarray, end: np.ndarray, score: np.ndarray, iou: float, max_keep: int) -> np.ndarray:
-    """Per-class greedy NMS then the ``max_keep`` best survivors, in one pass over segments shifted by ``2 · class``
-    (segments in ``[0, 1]`` of different classes never overlap)."""
-    order = np.argsort(-score, kind="stable")
-    s = start[order] + 2.0 * cls[order]
-    e = end[order] + 2.0 * cls[order]
-    length = e - s
-    suppressed = np.zeros(order.size, dtype=bool)
-    keep: list[int] = []
-    for i in range(order.size):
-        if suppressed[i]:
-            continue
-        keep.append(i)
-        if len(keep) >= max_keep:
-            break
-        inter = np.clip(np.minimum(e[i], e) - np.maximum(s[i], s), 0.0, None)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            suppressed |= (inter / (length[i] + length - inter)) > iou
-    return order[np.asarray(keep, dtype=np.int64)]
+def _soft_nms(start: np.ndarray, end: np.ndarray, score: np.ndarray, sigma: float, min_score: float,
+              max_keep: int) -> tuple[np.ndarray, np.ndarray]:
+    """Gaussian soft-NMS of one class's segments: ``(indices in pick order, their decayed scores)``.
+
+    Transcribed from ``softnms_1d_cpu`` (``method == 2``) of
+    ``baseline/libs/utils/csrc/nms_cpu.cpp``, epic-kitchens/C10-epic-sounds-detection @
+    196e7cf2c4f17946279fb57d9ff24516b7403344 (ActionFormer's 1-D NMS, modified from mmcv), and the ``max_num`` cut of
+    ``SoftNMSop`` in ``baseline/libs/utils/nms.py``. Changes: numpy in float64 for torch in float32; the inner loop
+    over the remaining segments is one array operation; picking stops at ``max_keep`` (a later pick changes no
+    earlier one). Kept as in the source: the segment with the highest current score is picked (the first of equal
+    scores) and swapped to the front; every remaining segment's score is multiplied by ``exp(-tIoU^2 / sigma)``, its
+    length taken as ``end - start + 1e-6``; a segment whose score falls below ``min_score`` is discarded by moving
+    the last remaining segment into its place.
+    """
+    x1 = np.array(start, dtype=np.float64)
+    x2 = np.array(end, dtype=np.float64)
+    sc = np.array(score, dtype=np.float64)
+    areas = x2 - x1 + 1e-6
+    inds = np.arange(sc.size)
+    n = int(sc.size)
+    i = 0
+    while i < n and i < max_keep:
+        m = i + int(np.argmax(sc[i:n]))  # the first maximum, as the source's strict `<` scan
+        for arr in (x1, x2, sc, areas, inds):
+            arr[i], arr[m] = arr[m], arr[i]
+        lo = i + 1
+        if lo < n:
+            inter = np.maximum(0.0, np.minimum(x2[i], x2[lo:n]) - np.maximum(x1[i], x1[lo:n]))
+            ovr = inter / (areas[i] + areas[lo:n] - inter)
+            sc[lo:n] *= np.exp(-(ovr * ovr) / sigma)
+            keep = sc[lo:n] >= min_score
+            new_n = lo + int(keep.sum())
+            if new_n < n:
+                # the source discards a segment by moving the last remaining one into its place: the discarded
+                # positions below new_n, ascending, receive the kept segments at or after new_n, descending
+                pos = np.arange(lo, n)
+                holes = pos[~keep & (pos < new_n)]
+                fill = pos[keep & (pos >= new_n)][::-1]
+                for arr in (x1, x2, sc, areas, inds):
+                    arr[holes] = arr[fill]
+                n = new_n
+        i += 1
+    k = min(n, max_keep)
+    return inds[:k], sc[:k]
 
 
 def decode_row(raw: np.ndarray, duration_s: float) -> np.ndarray:
-    """One row's raw outputs ``[T, C + 2]`` → ``float64 [m, 4]`` ``(class, start_s, end_s, score)``."""
+    """One row's raw outputs ``[T, C + 2]`` → ``float64 [m, 4]`` ``(class, start_s, end_s, score)``: the steps of
+    the official baseline (:data:`DECODE`), per class in ascending class order as its ``batched_nms`` with
+    ``multiclass=True`` (which votes no boundaries), then the ``max_per_row`` best of all classes."""
     raw = np.asarray(raw, dtype=np.float64)
     T, C = raw.shape[0], raw.shape[1] - 2
     if C < 1:
         raise ValueError(f"detection outputs need C + 2 >= 3 channels, got {raw.shape}")
     prob = 0.5 * (1.0 + np.tanh(0.5 * raw[:, :C]))
-    dist = softplus(raw[:, C:]) / float(T)
-    centre = (np.arange(T, dtype=np.float64) + 0.5) / float(T)
+    dist = softplus(raw[:, C:])  # in bins
+    centre = np.arange(T, dtype=np.float64) + 0.5  # in bins
     flat = prob.reshape(-1)
-    cand = np.flatnonzero(flat >= float(DECODE["score_thresh"]))
+    cand = np.flatnonzero(flat > float(DECODE["score_thresh"]))
     top = int(DECODE["pre_nms_topk"])
     if cand.size > top:
         # a stable sort, not argpartition: tied scores (a constant floor) keep the lowest index on every CPU
@@ -214,16 +250,29 @@ def decode_row(raw: np.ndarray, duration_s: float) -> np.ndarray:
     if cand.size == 0:
         return np.zeros((0, 4))
     k, c = np.divmod(cand, C)
-    start = np.clip(centre[k] - dist[k, 0], 0.0, 1.0)
-    end = np.clip(centre[k] + dist[k, 1], 0.0, 1.0)
+    start = centre[k] - dist[k, 0]
+    end = centre[k] + dist[k, 1]
     score = flat[cand]
-    ok = end > start
+    ok = (end - start) > float(DECODE["duration_thresh"])
     c, start, end, score = c[ok], start[ok], end[ok], score[ok]
     if score.size == 0:
         return np.zeros((0, 4))
-    keep = _nms_classwise(c, start, end, score, float(DECODE["nms_iou"]), int(DECODE["max_per_row"]))
+    cap = int(DECODE["max_per_row"])
+    picked: list[np.ndarray] = []
+    decayed: list[np.ndarray] = []
+    for cls in np.unique(c):
+        idx = np.flatnonzero(c == cls)
+        keep, sc = _soft_nms(start[idx], end[idx], score[idx], float(DECODE["nms_sigma"]), float(DECODE["min_score"]), cap)
+        picked.append(idx[keep])
+        decayed.append(sc)
+    sel = np.concatenate(picked)
+    sc = np.concatenate(decayed)
+    order = np.argsort(-sc, kind="stable")[:cap]
+    sel, sc = sel[order], sc[order]
     d = float(duration_s)
-    return np.stack([c[keep].astype(np.float64), start[keep] * d, end[keep] * d, score[keep]], axis=1)
+    seg_s = np.clip(start[sel] / float(T), 0.0, 1.0) * d  # clipped to the recording after the NMS, as the source
+    seg_e = np.clip(end[sel] / float(T), 0.0, 1.0) * d
+    return np.stack([c[sel].astype(np.float64), seg_s, seg_e, sc], axis=1)
 
 
 def decode(outputs: Any, durations: Any) -> list[np.ndarray]:

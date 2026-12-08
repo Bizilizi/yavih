@@ -11,7 +11,7 @@
 | **Headline** | mAP averaged over tIoU thresholds (`map_avg`) |
 | **Data** | Public download; fetched unattended · 6.3 GB of media · how: [setup.md](setup.md) |
 | **Licence** | EPIC-SOUNDS annotations and EPIC-KITCHENS-100 videos are both CC BY-NC 4.0 (non-commercial; credit the authors). Cite Huh et al. (TPAMI 2025) and Damen et al. (IJCV 2022). |
-| **Protocol** | Version 1 · scorer `epic_sounds_det` (the folder's own) · needs yavih >=1.1,<2 · `yavih bench fetch epic_sounds_det` · alias `epic_sounds_detection` |
+| **Protocol** | Version 2 · scorer `epic_sounds_det` (the folder's own) · needs yavih >=1.1,<2 · `yavih bench fetch epic_sounds_det` · alias `epic_sounds_detection` |
 <!-- yavih:glance end -->
 
 ## The task

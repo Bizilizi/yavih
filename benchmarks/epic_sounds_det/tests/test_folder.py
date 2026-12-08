@@ -154,6 +154,74 @@ BASELINE = F.site_root(HERE, "media_root", needs=("annotations/actionformer_base
                                                    "annotations/EPIC_Sounds_validation.csv"))
 
 
+def test_decoder_keeps_the_official_number_of_segments():
+    """The decoder's settings are the official C10 baseline's (``test_cfg``: ``pre_nms_topk`` 5000, ``max_seg_num``
+    2000, soft-NMS with ``nms_sigma`` 0.4), so a recording with more than 100 events (24 of the 137 validation
+    recordings, up to 421) is decoded in full."""
+    d = F.load_module(HERE / "detection.py")
+    assert d.DECODE == {"score_thresh": 0.001, "pre_nms_topk": 5000, "duration_thresh": 0.05, "nms_sigma": 0.4,
+                        "min_score": 0.001, "max_per_row": 2000}
+    T, C, n = 1024, 44, 421  # the busiest validation recording holds 421 events
+    raw = np.full((T, C + 2), -20.0)
+    raw[:, C:] = np.log(np.expm1(0.4))  # softplus -> 0.4 bins to each side: segments 0.8 bins wide
+    bins = np.arange(n) * 2  # every second bin: no two segments overlap
+    raw[bins, 3] = 10.0
+    seg = d.decode_row(raw, 1024.0)
+    assert seg.shape == (n, 4) and set(seg[:, 0]) == {3.0}
+    assert np.allclose(np.sort(seg[:, 1]), bins + 0.1) and np.allclose(np.sort(seg[:, 2]), bins + 0.9)
+
+
+def _softnms_reference(x1, x2, sc, sigma, min_score):
+    """``softnms_1d_cpu`` with ``method == 2``, loop for loop (baseline/libs/utils/csrc/nms_cpu.cpp of
+    epic-kitchens/C10-epic-sounds-detection @ 196e7cf): ``(indices in pick order, their scores)``."""
+    x1, x2, sc = [list(map(float, v)) for v in (x1, x2, sc)]
+    areas = [b - a + 1e-6 for a, b in zip(x1, x2, strict=True)]
+    inds = list(range(len(sc)))
+    out, n, i = [], len(sc), 0
+    while i < n:
+        max_pos = i
+        for pos in range(i + 1, n):
+            if sc[max_pos] < sc[pos]:
+                max_pos = pos
+        for arr in (x1, x2, sc, areas, inds):
+            arr[i], arr[max_pos] = arr[max_pos], arr[i]
+        out.append(sc[i])
+        pos = i + 1
+        while pos < n:
+            inter = max(0.0, min(x2[i], x2[pos]) - max(x1[i], x1[pos]))
+            ovr = inter / (areas[i] + areas[pos] - inter)
+            sc[pos] *= float(np.exp(-(ovr * ovr) / sigma))
+            if sc[pos] < min_score:
+                for arr in (x1, x2, sc, areas, inds):
+                    arr[pos] = arr[n - 1]
+                n -= 1
+                pos -= 1
+            pos += 1
+        i += 1
+    return inds[:n], out[:n]
+
+
+def test_soft_nms_is_the_official_one():
+    """The array version of the soft-NMS picks the same segments, in the same order, with the same scores as the
+    official loop, also with tied scores and with segments discarded below ``min_score``."""
+    d = F.load_module(HERE / "detection.py")
+    rng = np.random.default_rng(0)
+    for trial in range(40):
+        n = int(rng.integers(1, 60))
+        x1 = rng.uniform(0, 20, n)
+        x2 = x1 + rng.uniform(0.1, 8, n)
+        sc = np.round(rng.uniform(0.0011, 1.0, n), 2 if trial % 2 else 6)  # every other trial: many tied scores
+        min_score = 0.001 if trial % 3 else 0.2  # 0.2: many segments are discarded on the way
+        inds, scores = d._soft_nms(x1, x2, sc, 0.4, min_score, 10 ** 6)
+        ref_inds, ref_scores = _softnms_reference(x1, x2, sc, 0.4, min_score)
+        assert list(inds) == ref_inds and np.allclose(scores, ref_scores, rtol=0, atol=1e-12)
+        cut_inds, cut_scores = d._soft_nms(x1, x2, sc, 0.4, min_score, 5)  # the cap is a prefix of the picks
+        assert list(cut_inds) == ref_inds[:5] and np.allclose(cut_scores, ref_scores[:5], rtol=0, atol=1e-12)
+    # two identical segments: the second keeps exp(-1 / 0.4) of its score, and stays (soft-NMS drops nothing above min_score)
+    inds, scores = d._soft_nms(np.array([0.0, 0.0]), np.array([1.0, 1.0]), np.array([0.9, 0.8]), 0.4, 0.001, 10)
+    assert list(inds) == [0, 1] and np.allclose(scores, [0.9, 0.8 * np.exp(-1 / 0.4)])
+
+
 @pytest.mark.skipif(BASELINE is None, reason="C10 baseline json not staged next to the annotations")
 def test_official_map_reproduces_c10_baseline():
     """The transcription on the C10 baseline file gives the published Table V row with background kept."""

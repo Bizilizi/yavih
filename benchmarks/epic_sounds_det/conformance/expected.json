@@ -7,21 +7,21 @@
   "folds": 0,
   "train": 64
  },
- "protocol_version": 1,
+ "protocol_version": 2,
  "recorded_with": {
-  "commit": "fdb1ab522c31cc1a348e95a8205683dfb80c0cbd+dirty",
+  "commit": "f9e574c4123eaae9b1d1b7d28a237d6fc0c13c3e+dirty",
   "externals": {},
   "folder_source": {
    "eval": "387b0c4a205849103e73f899bc13b58a4731b0a074ba95e192ffc3c92c1f8a08",
    "reader": null
   },
-  "protocol_hash": "99d787880d0b30cfbb50cf98fbf0875420ef8898a4d70969a2705ff2f67cd934",
+  "protocol_hash": "dfb5e1be3546f6f8798933615ae140eefb881662b2d13554ddeead5e168d786f",
   "scorer": {
    "kind": "probe",
    "name": "epic_sounds_det",
    "version": 1
   },
-  "scoring_hash": "a0558bb8944a522441d5231f5cd49a0bbb65b703442059f7dd3eb46d4953be76",
+  "scoring_hash": "32e3f369d084b5688d971f1f8f3bb338f48874a239e1c5075bc1c053ce1c0a2d",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",
@@ -41,16 +41,16 @@
    "ci95": {},
    "controls": {},
    "floors": {
-    "map_avg_floor": 0.03082762766043705
+    "map_avg_floor": 0.2514809221307903
    },
    "metrics": {
-    "map@0.1": 0.01966709221779246,
-    "map@0.2": 0.008349479117683967,
-    "map@0.3": 0.005953323244112861,
-    "map@0.4": 0.002761814295930755,
-    "map@0.5": 0.0017037846385867422,
-    "map_avg": 0.007687098702821357,
-    "map_avg_paper": 0.007512391914120872,
+    "map@0.1": 0.18876798920996163,
+    "map@0.2": 0.07857793749406933,
+    "map@0.3": 0.03682750953880629,
+    "map@0.4": 0.018023039517158224,
+    "map@0.5": 0.007369700678124577,
+    "map_avg": 0.06591323528762401,
+    "map_avg_paper": 0.06441520721290529,
     "n_eval": 64
    }
   }
