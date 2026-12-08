@@ -335,12 +335,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "426131e22127146ef9fb7c5ed26c9f3dd3c526ff",
      "core": ">=1.1,<2",
      "path": "benchmarks/epic_sounds_det",
      "protocol_hash": "99d787880d0b30cfbb50cf98fbf0875420ef8898a4d70969a2705ff2f67cd934",
      "protocol_version": 1,
-     "tree": "e71b0c69e2f894ebaf8d8ff0637b231c9c34b899"
+     "tree": "d3896ea26cf5e5e163eb37381993aa843dda3816"
     }
    ],
    "scorer": "epic_sounds_det",
@@ -616,12 +616,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "426131e22127146ef9fb7c5ed26c9f3dd3c526ff",
      "core": ">=1.1,<2",
      "path": "benchmarks/perception_test_action_loc",
      "protocol_hash": "c50c6f6beb1ed736b956615ac72cb077ba46c2e062121e78a5f0eb9e8f48031c",
      "protocol_version": 1,
-     "tree": "9d4dce3c1d4afe92f5275532ffff2e0767a22c49"
+     "tree": "a6f1a544fc88637ce0320336d6b9d54ce338baa7"
     }
    ],
    "scorer": "perception_test_action_loc",
@@ -648,12 +648,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "426131e22127146ef9fb7c5ed26c9f3dd3c526ff",
      "core": ">=1.1,<2",
      "path": "benchmarks/perception_test_sound_loc",
      "protocol_hash": "8f0a119797edb3fbb0ba96e2a4970b9fdc2838a635bef7be412c9615e2845e14",
      "protocol_version": 1,
-     "tree": "6dbed75bfa0d6044ded45f116d4a5c0360eb1a3a"
+     "tree": "08add6b50f0b6964eea26052a5b1f9a97b077a98"
     }
    ],
    "scorer": "perception_test_sound_loc",
@@ -772,12 +772,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "426131e22127146ef9fb7c5ed26c9f3dd3c526ff",
      "core": ">=1.1,<2",
      "path": "benchmarks/unav100",
      "protocol_hash": "0e94b6bb1ad82822c839bb19e417d10da1b70dcba243f2038e5bd6c16eba5e25",
      "protocol_version": 1,
-     "tree": "a7190a8117b69167fec928c1e060b1bba8b8ef95"
+     "tree": "291327de12f8c834a5c190bbcc89484afccccfc6"
     }
    ],
    "scorer": "unav100",
@@ -834,12 +834,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "f8f827eefe70c17046e3713667cc65f3353fc420",
      "core": ">=1.1,<2",
      "path": "benchmarks/vggsound_retrieval",
      "protocol_hash": "15762a0eee1d3fa48834d38d21203addd985d58849992765182518214cf65652",
      "protocol_version": 1,
-     "tree": "45eab95bd58c16d5367e6b35343c17d9d13d49db"
+     "tree": "f94475e1aa7e85a5b0cc28bac915c1039702c58d"
     }
    ],
    "scorer": "vggsound_retrieval",
@@ -894,12 +894,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "f8f827eefe70c17046e3713667cc65f3353fc420",
      "core": ">=1.1,<2",
      "path": "benchmarks/vggsounder_retrieval",
      "protocol_hash": "63352bbcfdb0fcbd0e0ee662fb7876b6485d0f48d6b127902880c06cc8585342",
      "protocol_version": 1,
-     "tree": "d1707abf02d7270afcc180fe7228ccdb69c76b0e"
+     "tree": "1873f22b7b4a3f02a135185c4dac22008086ff1d"
     }
    ],
    "scorer": "vggsounder_retrieval",
@@ -993,12 +993,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "f8f827eefe70c17046e3713667cc65f3353fc420",
      "core": ">=1.1,<2",
      "path": "benchmarks/vggss_loc",
      "protocol_hash": "ab9a2ed36772021c3bdd98466fd5fecdd00787d1d6a0e7dc9a10ca4fc90d1def",
      "protocol_version": 1,
-     "tree": "b575ee7615390765c6bd252d533ab32f454b991c"
+     "tree": "9bab72c9ac2b6eb41b015442f127e20d29da2df5"
     }
    ],
    "scorer": "vggss_loc",
@@ -1006,6 +1006,6 @@
   }
  },
  "catalog_version": 1,
- "commit": "0cb870f99048b620f66907f59812ae65e013d4c0",
+ "commit": "f8f827eefe70c17046e3713667cc65f3353fc420",
  "repo": "Bizilizi/yavih"
 }
