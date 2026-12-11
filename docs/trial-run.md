@@ -6,7 +6,7 @@ fresh agent sets the new benchmark up from the built wheel, the shipped skill an
 it and runs the whole chain on a small sample of the real data. It is the check nothing else makes: `bench lint`
 and the folder tests read the files, `yavih bench trial --synthetic` runs a generated stand-in, and only an agent
 that has never seen the folder finds where `setup.md`, the bridge template or the skill make it guess. It also
-exercises the folder's own `eval.py` hooks and `external` packages, and measures the budgets.
+exercises the folder's own `eval.py` hooks and `external` packages, and checks the extract budget from below.
 
 It costs one sub-agent session and a few minutes of CPU on a sample of a few dozen rows per split, plus whatever
 obtaining the data costs (point the worker at data that is already staged to skip that).
@@ -67,20 +67,25 @@ catalog <CATALOG> (the published catalog does not list it yet: where the skill f
 not read files out of site-packages. Reach every shipped file through `yavih` commands, as the skill says. Do not
 edit anything yavih ships; when something does not work, work around it if you can and record it.
 
-1. Toy model. Create a small installable model repository <WORK>/toymodel (pyproject.toml + toymodel/__init__.py)
-   holding a tiny deterministic encoder: torch.manual_seed(0), then for each stream kind a 2-layer MLP
+1. Toy model. Create a small installable model repository <WORK>/toymodel-repo (pyproject.toml +
+   toymodel/__init__.py; the repository folder is not named like its package, because commands run from <WORK> and
+   a folder <WORK>/toymodel would be imported in place of the installed package) holding a tiny deterministic
+   encoder: torch.manual_seed(0), then for each stream kind a 2-layer MLP
    (Linear(F, 64) -> GELU -> Linear(64, 32)) on CPU, in eval mode, with no downloads. Its preprocessing, which you
    will paste into the bridge as the model's own:
    - video: 8 frames at uniform times over the clip; per frame the mean RGB of each cell of a 4x4 grid scaled to
      [0, 1] (F = 3 per cell token), or the 48 values as one token per frame when the benchmark's output contract
      needs no spatial positions;
-   - audio: the mono waveform at its stored sample rate, cut into 8 equal windows; per window the log energies of
+   - audio: the mono waveform at its stored sample rate (no resampling), cut into 8 equal windows; per window the log energies of
      16 equal-width rfft bands (F = 16), one token per window;
    - image: the mean RGB of each cell of a 4x4 grid (F = 3), one token per cell.
-   Audio-visual readings concatenate both streams' tokens. N and D are fixed for every clip.
+   Audio-visual readings concatenate both streams' tokens. N and D are fixed for every clip. It reads the whole
+   clip, and resizes, crops and normalizes nothing: declare exactly that in the bridge, not the template's values.
 2. Environment. <PYTHON> -m venv <WORK>/venv; with its pip: pip install torch --index-url
    https://download.pytorch.org/whl/cpu; pip install numpy pyyaml av soundfile pillow; pip install --no-deps
-   <WHEEL>; pip install --no-deps -e <WORK>/toymodel. This one venv is both the model env and the probe env.
+   <WHEEL>; pip install --no-deps -e <WORK>/toymodel-repo. This one venv is both the model env and the probe env.
+   Run every yavih command with `XDG_CONFIG_HOME=<WORK>/xdg`, so that no user configuration from outside the
+   workspace is read.
 3. From here on follow only the skill: `yavih skill show`, `yavih skill show --ref <name>` when it points to a
    reference, and `yavih bench show <BENCH> setup` before anything else for the benchmark. Install the packages
    setup.md "## Dependencies" lists, exactly as it says.
@@ -93,7 +98,9 @@ edit anything yavih ships; when something does not work, work around it if you c
    bridge stub(s) it wrote with the toy model: the preprocessing source pasted into the docstring, every TODO,
    decoding in prepare() and the forward pass in encode(). Then `yavih bridge check ... --synthetic` and the
    `yavih bridge check ... --out <profile>` lines plan init printed, one per entry.
-7. The smoke run, with `P=$(yavih config get runs.root)/_plans` (plan files never go into `yavih-bench/`):
+7. The smoke run. First `yavih features keep <BENCH> --reason "trial run: step 8 reads the features by hand"`:
+   by default the feature tars are deleted once the probes of a run finish, and step 8 reads them after that. Then,
+   with `P=$(yavih config get runs.root)/_plans` (plan files are run state, kept under the runs root):
    `yavih plan smoke yavih-bench/matrices/toy.yaml --out $P/toy-trial.jsonl`,
    `yavih plan run $P/toy-trial.jsonl --local`, `yavih plan status $P/toy-trial.jsonl`.
 8. Read the outputs by hand, under the smoke runs root (`<runs root>-smoke`): `yavih features validate` on each
@@ -148,7 +155,7 @@ have answered it; "none" if none>
 | | measured | benchmark.yaml | ratio |
 |---|---|---|---|
 | extract minutes per 1k clips (1000 / `clips_per_s` / 60, from `bridge check`) | | `extract_min_per_1k_clips_ref` | |
-| probe minutes, scaled to the sample (wall x full rows / sampled rows) | | `probe_minutes_ref` | |
+| probe wall time on the smoke rows, in seconds (not scaled: fixed costs dominate a few rows) | | `probe_minutes_ref`, for the full data | n/a |
 
 ## Headline vs floor
 
@@ -170,9 +177,11 @@ The trial passes when:
   it, by the reviewer, who then says so in the pull request;
 - **the friction is gone**: every friction point is fixed in the branch (setup.md, a prepare step, the template)
   or explained in the pull request body;
-- **the budgets hold**: the measured extract and scaled probe minutes are within 2× of
-  `budget.extract_min_per_1k_clips_ref` and `budget.probe_minutes_ref`, or those values are re-measured and updated
-  in the branch;
+- **the budgets are not contradicted**: a toy model on CPU measures decoding and overhead, so its extract minutes
+  per 1k clips are a lower bound: above `budget.extract_min_per_1k_clips_ref`, the reference is too low and is
+  measured again. The probe runs on the smoke rows only, where start-up dominates, so its wall time is recorded, not
+  scaled. The two references are measured by the contributor, with a real model on the full data
+  ([contributing a benchmark](contributing-a-benchmark.md)); a value still marked as not measured fails the trial;
 - **the chain produces a number**: every reading has a headline value with its floor and the controls the folder
   declares. A toy model is expected near the floor; what is checked is that the pipeline produces a number and the
   floor and controls logic fires, not that the model is good;

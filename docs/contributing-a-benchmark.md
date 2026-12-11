@@ -151,8 +151,8 @@ Every key is described in the [schema](benchmark-folder.md#benchmarkyaml). Decid
    folder's tags under a `TODO` comment. Not hashed.
 11. **Budgets.** `budget.clips` equals the frozen rows per split (checked); `media_gb` is measured on the staged
    media; `extract_min_per_1k_clips_ref` and `probe_minutes_ref` (one entry for the readout) are measured, never
-   guessed. Write first values from your own bridge check (`clips_per_s`) and probe wall time; the trial run
-   (step 13) checks them.
+   guessed. Write them from your own bridge check (`clips_per_s`) and probe wall time with a real model on the full
+   data; the trial run (step 13) only checks that a toy model's extraction does not already exceed the first.
 
 **Done when:** `yavih bench info <name>` loads the folder, and `yavih bench lint <name>` reports no `E_SCHEMA`,
 `E_OBTAIN`, `E_HEADER`, `E_CAPABILITY` or `E_EXTERNAL`.
