@@ -54,8 +54,8 @@ obtain:   # who must act before the data can be staged here (yavih bench list); 
 budget:
   clips: {fold00: 195, fold01: 195, fold02: 194, fold03: 194, fold04: 194}
   media_gb: 0.308             # measured: the 972 staged wavs, 308 319 562 B (dev.zip itself, 0.44 GB, can be deleted after step 01)
-  extract_min_per_1k_clips_ref: 0.5   # TODO: not measured (no model run on the staged data yet); crema_d's value, 5 s clips: these are 18.64 s
-  probe_minutes_ref: {clf: 5}         # TODO: not measured (no model run on the staged data yet); crema_d's value, 7 438 clips: these are 972
+  extract_min_per_1k_clips_ref: 0.5   # TODO: not measured on a GPU yet (crema_d's value, 5 s clips: these are 18.64 s). On CPU (8 threads, 4 decode workers), wav2vec2-base (95 M) at HEAR's 18.64 s input, one clip per forward: 452 s for the 972 clips (7.8)
+  probe_minutes_ref: {clf: 1}         # measured: eval run, five probes on mean-pooled [1, 768] features, about 700 fitted rows each, on CPU (8 threads): 42 s, and 50 s on a second set of features
 
 manifest:
   file: manifest.csv.gz
