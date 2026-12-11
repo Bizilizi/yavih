@@ -84,8 +84,9 @@ edit anything yavih ships; when something does not work, work around it if you c
 2. Environment. <PYTHON> -m venv <WORK>/venv; with its pip: pip install torch --index-url
    https://download.pytorch.org/whl/cpu; pip install numpy pyyaml av soundfile pillow; pip install --no-deps
    <WHEEL>; pip install --no-deps -e <WORK>/toymodel-repo. This one venv is both the model env and the probe env.
-   Run every yavih command with `XDG_CONFIG_HOME=<WORK>/xdg`, so that no user configuration from outside the
-   workspace is read.
+   Run every yavih command with `XDG_CONFIG_HOME=<WORK>/xdg` and `YAVIH_HOME=<WORK>/yavih-home`, so that no user
+   configuration from outside the workspace is read and nothing (the data status, the media-info table) is written
+   outside it.
 3. From here on follow only the skill: `yavih skill show`, `yavih skill show --ref <name>` when it points to a
    reference, and `yavih bench show <BENCH> setup` before anything else for the benchmark. Install the packages
    setup.md "## Dependencies" lists, exactly as it says.

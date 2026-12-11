@@ -315,6 +315,8 @@ def bridge_new(bench: str, *, model: str, reading: str | None = None, out: str |
               "(`yavih bridge new`).\n"
               f"# Read the contract first: `yavih bench show {bench_name} setup` (Input / Output contract, Gotchas).\n"
               "# Fill every TODO from the model's own code (weights_ref, the input rules, the norm constants and their source);\n"
+              "# the template's rule values are one common recipe: declare what this model does. Pasted source that holds\n"
+              "# triple double quotes would close the docstring below: write those quotes as three single quotes.\n"
               f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --synthetic`, and `--out <profile.json>` on the staged data.\n")
     text = header + text
     dest.parent.mkdir(parents=True, exist_ok=True)
