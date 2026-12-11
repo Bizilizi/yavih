@@ -1,0 +1,173 @@
+# yavih benchmark folder — FSDKaggle2018 (schema 3). Rows frozen by make_manifest.py from the official
+# FSDKaggle2018 metadata (FSDKaggle2018.meta/{train_post_competition,test_post_competition_scoring_clips}.csv).
+schema_version: 3
+name: fsd18_kaggle
+aliases: []
+title: FSDKaggle2018 41-class sound-event classification (Freesound clips, DCASE 2018 Task 2; accuracy and MAP@3)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: FSDKaggle2018
+  title: "General-purpose Tagging of Freesound Audio with AudioSet Labels: Task Description, Dataset, and Baseline"
+  venue: "Fonseca et al. · DCASE Workshop 2018"
+  abstract: >-
+    FSDKaggle2018 is 11 073 Freesound clips of 0.3 to 30 seconds, each labelled with one of 41 AudioSet Ontology
+    classes: musical instruments, human sounds and domestic sounds. A 9 473-clip train set, partly with unverified
+    labels, and a 1 600-clip manually verified test set. The task is to name the class of each test clip.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: b0f8f6c68f298d817233d591dc632a63ee950fc4590f34a727eca47bdaad9c18
+    input_hash: 0252c25fbaa40995597b1a88714af7912eec7f7d51a627938fbb3daf4d3fdc0b
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/2552860"
+    - "https://zenodo.org/records/2552860/files/FSDKaggle2018.meta.zip?download=1"
+    - "https://zenodo.org/records/2552860/files/FSDKaggle2018.doc.zip?download=1"
+    - "https://zenodo.org/records/2552860/files/FSDKaggle2018.audio_test.zip?download=1"
+    - "https://zenodo.org/records/2552860/files/FSDKaggle2018.audio_train.zip?download=1"
+  licence: "Dataset CC BY 4.0 (FSDKaggle2018.doc/LICENSE-DATASET); per clip CC0, CC BY or CC BY-NC (3 train clips), as listed in the license column of the two metadata CSVs"
+  revision: "10.5281/zenodo.2552860"   # FSDKaggle2018 version 1.0, published 2019-01-29
+  bytes: 4580957537           # the four Zenodo files: audio_train 4 057 528 787 + audio_test 523 294 304 + meta 128 508 + doc 5 938
+  sha256:                     # sha256 of the Zenodo files (Zenodo publishes md5s; prepare/01_download.sh checks both)
+    FSDKaggle2018.meta.zip: 4bac03c9408e2b2e585b31a1ba244d2627825a8fb78d94094358072386c1c39c
+    FSDKaggle2018.doc.zip: d34a8ba173876941c54dcf80a7afcd2ac9038f5792051d8cdf63c26f6fde28ed
+    FSDKaggle2018.audio_test.zip: 4e28db1505ba74122dfdb9ab5deef053915ff6b7bcf4c1bc23fc96019a021191
+    FSDKaggle2018.audio_train.zip: 6fbd890a7425f37b55466b8e0642202324918600ba7de5dd351a9c9010991261
+  notes: >-
+    Plain HTTP from Zenodo, no account, no agreement. Four zip files, 4.58 GB; extracted, 11 073 WAV files
+    (6.41 GB, 44.1 kHz mono PCM16) in FSDKaggle2018.audio_train/ and FSDKaggle2018.audio_test/, plus the
+    metadata and documentation directories. The competition's padding test clips are not in this release.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "public Zenodo record 2552860 (4.6 GB in four zip files), no account or agreement"
+budget:
+  clips: {train: 9473, test: 1600}
+  media_gb: 6.41              # measured: the 11 073 staged wavs, 6 406 331 496 B (= PCM bytes); the archives are 4.58 GB
+  extract_min_per_1k_clips_ref: 0.4   # measured: an AST-shaped ViT-B (random weights; 10 s span, 1 212 patches, 101 x 768 out), 4 decode workers, shared 24 GB GPU:
+                                      # bridge check 36.3 clips/s = 0.46; the full extraction of the 11 073 clips 251 s = 0.38
+  probe_minutes_ref: {clf: 0.9}       # measured: the full clf probe (seed 0) on those 101 x 768 fp16 features took 5.9 min wall,
+                                      # divided by the planner's clamp(N*D / (16*768), 1, 24) = 6.3; shared 24 GB GPU
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 73a202317ea89efda353c514b72f4dff0ca2b3412b6f1e6ebc1d5db996675bda
+  classes: classes.csv
+  classes_sha256: acd4e8d022df5453d5977574c54529de55e5160eb69478d6eb5417a1e13bc54b
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    manually_verified: {type: str, role: extra}   # train rows: "1" (3 710) or "0" (5 763, label not verified); empty on test rows
+    usage: {type: str, role: extra}               # test rows: the Kaggle leaderboard, "Public" (301) or "Private" (1 299); empty on train rows
+    freesound_id: {type: str, role: extra}        # the Freesound sound id (unique; no id in both splits)
+    license: {type: str, role: extra}             # the clip's licence as the metadata CSV states it
+    duration_s: {type: float, role: extra}        # WAV duration from the header (frames / 44100), 3 decimals; 0.300–30.000 s
+  upstream:
+    source: "FSDKaggle2018.meta/train_post_competition.csv + test_post_competition_scoring_clips.csv (Zenodo 2552860, FSDKaggle2018 v1.0)"
+    sha256: 02303c4fdf01ad8b35059b0cda9bbbd016fba1f083c18efaf6cb4a1409af7752   # train_post_competition.csv
+    rows: 11073
+    note: "rows = train_post_competition.csv (9 473) then test_post_competition_scoring_clips.csv (1 600), each in file order; no train draw; classes.csv = the labels in ascending order of name, the DCASE 2018 Task 2 baseline's class map"
+    upstream_files:
+      FSDKaggle2018.meta/train_post_competition.csv: 02303c4fdf01ad8b35059b0cda9bbbd016fba1f083c18efaf6cb4a1409af7752
+      FSDKaggle2018.meta/test_post_competition_scoring_clips.csv: 88ba09afc1b92e866584f3c8d69531098126e707f41bea094c1642bd32eca587
+    curation:
+      total_upstream: 11073
+      per_split:
+        train: {listed: 9473, staged: 9473, missing: 0}
+        test: {listed: 1600, staged: 1600, missing: 0}
+      excluded: {}
+      short_clips: 0              # no protocol clip length (clip_seconds null); 1 582 clips are under 1 s (1 340 train, 242 test), a fact
+      leakage_audit:
+        against: "freesound_id: unique within train, none shared by train and test"
+        excluded: 0
+      # invariant: 9473 + 1600 + 0 == 11073
+
+splits:
+  train: [train]
+  eval: [test]
+  floor: []
+  folds: null
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/fsd18_kaggle"
+      description: "the extracted Zenodo zips: FSDKaggle2018.audio_train/<fname>.wav (9 473) + FSDKaggle2018.audio_test/<fname>.wav (1 600), 44.1 kHz mono PCM16; FSDKaggle2018.meta/*.csv; FSDKaggle2018.doc/"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the FSDKaggle2018 wav exactly as stored (RIFF WAV, PCM16, 44.1 kHz, mono; 0.300–30.000 s over the frozen rows); nothing decoded, resampled, cut or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # acc is the core's; MAP@3 is the official baseline's code, copied into eval.py (it imports TensorFlow)
+
+protocol:
+  clip_seconds: null            # clips vary from 0.300 to 30.000 s; no duration is part of the protocol
+  train_draw: null              # uncapped: the probe trains on all 9 473 train clips, verified and not, as X-ARES does
+  views: none
+
+metrics:
+  headline: map_at_3
+  list: [map_at_3, acc, n_eval]
+  floors: [map_at_3_floor, acc_floor]
+  controls: []
+  chance: {acc: 0.0244, map_at_3: 0.0447}   # uniform guess: 1/41; random ranking: (1 + 1/2 + 1/3) / 41
+  ci: {acc: binomial, map_at_3: bootstrap_clip}
+  bootstrap: {samples: 2000, seed: 0}
+  aggregation: null
+  notes:
+    - "map_at_3 (headline) is the official DCASE 2018 Task 2 / Kaggle metric, computed by the official baseline's code; acc is the metric X-ARES and the ICME 2025 challenge score FSD18-Kaggle with."
+    - "18 classes tie at 300 train clips; the floor output is one-hot on the first of them in classes.csv, Acoustic_guitar: acc_floor 0.028 (45 of 1 600). Chance: acc 0.024, map_at_3 0.045."
+    - "map_at_3_floor 0.060: 0.028 at rank 1, 0.032 at ranks 2-3 from the tie of the 40 zero scores: the last two of classes.csv, Writing (29 test clips) and Violin_or_fiddle (108). Class order, not labels."
+    - "Over the 1 600 test clips the Wilson 95 % interval on acc is about ±0.025 at 0.5 and ±0.018 at 0.85: treat gaps below 0.02 at one seed as unresolved; run --seeds 0,1,2 before claiming one."
+    - "The probe trains on all 9 473 train clips, 5 763 of them with unverified labels, as X-ARES does; MTEB's FSDKaggle2018Classification trains on the 3 710 verified ones: its numbers differ."
+    - "X-ARES trains LayerNorm + Linear for 3 epochs and keeps the checkpoint that is best on the test set; yavih's clf probe selects on a split of train, never on test: numbers are not comparable."
+    - "Published FSDKaggle2018 numbers (the official CNN baseline: about 0.70 MAP@3) train a model end to end; a frozen-feature probe is not comparable with them."
+    - "Clips run 0.3 to 30 s (1 582 under 1 s): the bridge's crop and padding rule is part of what the number measures; declare it in describe()."
+
+readout_params: {}

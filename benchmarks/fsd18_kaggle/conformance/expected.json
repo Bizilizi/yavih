@@ -1,0 +1,59 @@
+{
+ "benchmark": "fsd18_kaggle",
+ "generator": 1,
+ "population": {
+  "eval": 256,
+  "floor": 0,
+  "folds": 0,
+  "train": 256
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "bade16726c2f027dbb6e7149fdff6f9a2ba7a050",
+  "externals": {},
+  "folder_source": {
+   "eval": "53ee0765e4e7c9818fd96ba2fc805d002ac21b0d8cafbae856a5a8857c268bd0",
+   "reader": null
+  },
+  "protocol_hash": "b0f8f6c68f298d817233d591dc632a63ee950fc4590f34a727eca47bdaad9c18",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "66da473fc23ddf34ff9bf03d2387480191950cbd4ec6df829e7b486e3abf4771",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "acc": 0.001,
+  "acc_floor": 0.001,
+  "map_at_3": 0.001,
+  "map_at_3_floor": 0.001,
+  "n_eval": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "acc": [
+     0.010784867555857603,
+     0.0501809956000511
+    ],
+    "map_at_3": [
+     0.024088541666666664,
+     0.06577148437499993
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "acc_floor": 0.05078125,
+    "map_at_3_floor": 0.08919270833333331
+   },
+   "metrics": {
+    "acc": 0.0234375,
+    "map_at_3": 0.044270833333333336,
+    "n_eval": 256
+   }
+  }
+ }
+}
