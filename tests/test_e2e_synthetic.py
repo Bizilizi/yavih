@@ -332,7 +332,8 @@ def test_plan_build_exec_report_chain(integration_env, yavih_home, runs_dir, tmp
     assert {e["code"] for e in val["errors"]} == {"E_FEATURES_CLEANED"}, val["errors"]
     report_md = (work / "runs" / "_report" / "report.md").read_text()
     assert model in report_md and "synth_clf" in report_md
-    result = json.loads((_unit_path(units[kinds.index("probe")], units[kinds.index("probe")]["done"]).parent / "result.json").read_text())
+    probe_result = _unit_path(units[kinds.index("probe")], units[kinds.index("probe")]["done"]).parent / "result.json"
+    result = json.loads(probe_result.read_text())
     # the planned probe runs the PINNED schedule (standard result); on 32 synthetic rows that schedule
     # underfits, so only the chain is asserted here — "oracle clears the floor" is the fast() contract above
     assert result["status"] == "ok" and result["standard"] is True and (result["model"], result["reading"]) == (model, reading)
@@ -347,6 +348,13 @@ def test_plan_build_exec_report_chain(integration_env, yavih_home, runs_dir, tmp
     # --pending emits nothing once everything is done
     env = _json(_ok(_run(["-m", "yavih.cli", "--json", "plan", "build", str(work / "matrix.yaml"), "--pending", "--format", "count"], cwd=work), "plan pending"))
     assert env["data"]["count"] == 0
+    # `eval run` by hand on the finished, cleaned run: the seed that is done is skipped (its result stands); a seed
+    # that would have to train is refused, since the feature tars are gone
+    again = _run(["-m", "yavih.cli", "--json", "eval", "run", str(run_dir), "--seeds", "0", "--no-results"], cwd=work)
+    env = _json(_ok(again, "eval run on a cleaned, finished run"))
+    assert "E_FEATURES_CLEANED" not in again.stdout and json.loads(probe_result.read_text()) == result, env
+    other = _run(["-m", "yavih.cli", "--json", "eval", "run", str(run_dir), "--seeds", "1", "--no-results"], cwd=work)
+    assert other.returncode == 3 and "E_FEATURES_CLEANED" in other.stdout, (other.returncode, other.stdout[-400:])
     # a probe that has to run again (its DONE gone) brings the cleaned shards back first: --pending plans them, and
     # plan run --local re-extracts, probes, and cleans again
     probe_done = _unit_path(units[kinds.index("probe")], units[kinds.index("probe")]["done"])

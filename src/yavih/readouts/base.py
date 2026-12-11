@@ -1816,6 +1816,7 @@ def _probe(
 
     metas: dict[str, dict] = {}
     nas: dict[str, dict] = {}
+    cleaned_refusal: ProbeRefused | None = None
     for s in needed:
         d = features_root / s
         if not d.is_dir():
@@ -1830,11 +1831,13 @@ def _probe(
             nas[s] = na
             continue
         cleaned = _cleaned_shards(d)
-        if cleaned:
-            # the _meta.json of a cleaned split still matches its sidecars: refuse before anything reads a tar
-            raise ProbeRefused("E_FEATURES_CLEANED", (
+        if cleaned and cleaned_refusal is None:
+            # the _meta.json of a cleaned split still matches its sidecars, so the seeds that already finished on these
+            # features are told apart below (they are skipped); anything else is refused before a tar is read
+            cleaned_refusal = ProbeRefused("E_FEATURES_CLEANED", (
                 f"{s}: {cleaned} shard tars of {d} were dropped by the cleanup policy ([features] keep) after the earlier "
-                f"probes finished; re-extract them first (`yavih plan build <matrix> --pending` plans them again), and "
+                f"probes finished, and this probe (seeds {list(seeds)}) is not among them; re-extract the features first "
+                f"(`yavih plan build <matrix> --pending` plans them again once the plan holds this probe), and "
                 f"`yavih features keep <benchmark>/<model>/<reading> --reason ...` keeps features from now on"), exit_code=3)
         meta = _read_meta(d)
         if meta is None:
@@ -1921,6 +1924,17 @@ def _probe(
         if done is not None:
             _move_stale(out, run_dir)
         return None
+
+    if cleaned_refusal is not None:
+        # The feature tars are gone. A seed whose DONE matches this configuration and these features has its result:
+        # it is skipped like on any other re-run. One seed that would have to train makes the whole call a refusal,
+        # and nothing is moved or written.
+        matching = [_done_matches(read_done(result_dir(run_dir, bench.protocol_hash, qh, seed)), protocol_hash=bench.protocol_hash,
+                                  probe_hash=qh, model=model, reading=reading, describe_sha256=bridge["describe_sha256"],
+                                  features_fingerprint=fingerprint) for seed in seeds]
+        if not all(matching):
+            raise cleaned_refusal
+        return [r for r in (_skip_or_stale(seed) for seed in seeds) if r is not None]
 
     # -- bridge-declared not_applicable: the split is "complete", the result is not_applicable.
     # The result schema reserves null features/coverage for the plan-time case, so the record carries what IS known:

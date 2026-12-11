@@ -195,8 +195,9 @@ every other error code; warnings and notes need no waiver.
 
 ### `eval`
 
-`E_NO_FEATURES` (exit 3) · `E_FEATURES_CLEANED` (exit 3: a role split's tars were deleted by the cleanup policy;
-`plan build --pending` plans the shards again) · `E_SCRATCH_SPACE` (exit 3) · `E_EXTERNAL_MISSING` /
+`E_NO_FEATURES` (exit 3) · `E_FEATURES_CLEANED` (exit 3: a role split's tars were deleted by the cleanup policy and a
+requested seed has no current result; `plan build --pending` plans the shards again; seeds that already finished are
+skipped as on any finished run) · `E_SCRATCH_SPACE` (exit 3) · `E_EXTERNAL_MISSING` /
 `E_EXTERNAL_VERSION` (exit 3, message = the pip line from `benchmark.yaml[external]`, checked
 before training) · `E_META_MISSING` · `E_VALIDATION` · `E_FORMAT` (a feature format this yavih does not read) ·
 `E_HASH_MISMATCH` (role splits extracted under different benchmark hashes) · `E_HASH_MANIFEST` /

@@ -473,8 +473,9 @@ An extract unit whose sidecar matches but whose tar was deleted this way is `cle
 probe of the plan that reads it is done. When one of them is not (another seed, a bumped protocol or probe version),
 `plan build --pending` lists the shard again, `plan run --local` and `exec` extract it again before the probe, and a
 probe started over a cleaned dependency exits 3 (`not_ready`) saying so. Features come back by re-extraction, never
-silently from a partial set. `features validate` on a cleaned split reports `E_FEATURES_CLEANED`, and `eval run`
-refuses one with the same code (exit 3).
+silently from a partial set. `features validate` on a cleaned split reports `E_FEATURES_CLEANED`. `eval run` on a
+cleaned run directory skips every seed whose result is already there and current, as it does on a run whose features
+are still there, and refuses with the same code (exit 3) only when a seed would have to train.
 
 `yavih plan clean <plan.jsonl> [--root DIR] [--dry-run]` applies the same rule to every run directory of a plan. Use it
 for runs probed with `eval run` by hand, or finished before the policy applied. `--dry-run` lists what would be
