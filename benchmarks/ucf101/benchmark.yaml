@@ -1,0 +1,187 @@
+# ucf101: people read README.md, the agent reads setup.md first.
+# Values under `manifest` are produced by make_manifest.py from the official split lists (`--check` confirms them).
+# The protocol is the authors' "Three Train/Test Splits" (https://www.crcv.ucf.edu/data/UCF101.php): split k tests
+# groups 7k-6..7k and trains on the other 18 groups; the headline is the accuracy averaged over the three splits. The
+# manifest's split is the group block; eval.py's scorer runs the core clf probe on the three official pairs.
+schema_version: 3
+name: ucf101
+aliases: []
+title: UCF101 action recognition (the authors' three train/test splits, 13 320 clips, 101 classes)
+capability: [visual]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: UCF101
+  title: "UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild"
+  venue: "Soomro, Zamir & Shah · CRCV-TR 2012"
+  abstract: >-
+    13 320 short YouTube clips of 101 human actions: sports, playing instruments, body motion, grooming and
+    interaction with objects or people. Clips of one action come in 25 groups, each cut from one longer video.
+    A model names the action of a clip; the three official splits keep every group on one side.
+scorer: ucf101
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 68b02583ad58638b2f371da80b1237230427df2f5967cbcd038f76f9c28034e2
+    input_hash: 5dea8476d760a45b31fb5b89b1bdc99f1915af7e143b0066b230def777e7bcac
+
+source:
+  kind: public_url
+  urls:
+    - "https://www.crcv.ucf.edu/data/UCF101.php"
+    - "https://www.crcv.ucf.edu/data/UCF101/UCF101.rar"
+    - "https://www.crcv.ucf.edu/data/UCF101/UCF101TrainTestSplits-RecognitionTask.zip"
+  licence: >-
+    None stated on the official page (checked 2026-12-08; "© Copyright 2011 CRCV"); YouTube clips distributed by UCF
+    CRCV for research; cite the technical report.
+  revision: "UCF101.rar (2012-11-21) + UCF101TrainTestSplits-RecognitionTask.zip (2013-10-18)"
+  bytes: 6933085561
+  sha256:
+    "UCF101.rar": "ca8dfadb4c891cb11316f94d52b6b0ac2a11994e67a0cae227180cd160bd8e55"
+    "UCF101TrainTestSplits-RecognitionTask.zip": "5c0d1a53b8ed364a2ac830a73f405e51bece7d98ce1254fd19ed4a36b224bd27"
+    "avi.sha256sum": "1156d93fbe7919d27906572a532c7eff990865581022fda5a9cb96e4bf34c041"
+  notes: >-
+    The official page links one RAR archive of all clips (UCF101.rar, 6 932 971 618 B, Last-Modified 2012-11-21:
+    UCF-101/<Class>/v_<Class>_g<GG>_c<CC>.avi, 13 320 files, 7 193 326 396 B extracted) and the action-recognition
+    split archive (113 943 B, Last-Modified 2013-10-18: ucfTrainTestlist/ with classInd.txt and three
+    trainlist/testlist pairs). `bytes` = both archives. avi.sha256sum = sha256 of `cd UCF-101 && LC_ALL=C sha256sum
+    */*.avi`. Not used: the detection splits (UCF101-24), the STIP features and the THUMOS revised annotations the
+    page also links.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "Public download from the official UCF CRCV page (a 6.9 GB RAR archive and a 0.1 MB split archive); yavih bench prepare ucf101 01-03 runs unattended"
+budget:
+  clips: {g01_07: 3783, g08_14: 3734, g15_21: 3696, g22_25: 2107}
+  media_gb: 7.19   # the 13 320 UCF-101/*/*.avi the manifest reads: 7 193 326 396 B (stat of the staged files)
+  extract_min_per_1k_clips_ref: 0.3  # measured: ResNet-18 (ImageNet) per frame, 16 frames at 112 px, shared RTX 4500 Ada, 4 decode workers: 224 s of extract wall for the 13 320 clips (decode-bound; the template decodes every clip twice)
+  probe_minutes_ref: {ucf101: 8}  # measured: eval run, three clf attentive probes (one per official split, ~8 600 fitted rows each, stopped after 12 to 21 epochs) on 128 x 512 fp16 tokens, shared RTX 4500 Ada: 482 s (result.json timing.wall_s)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: "49b02431d1c5c3884fddadbad635ff8fdfca305b1d97a04696ea731e6e16349d"
+  classes: classes.csv
+  classes_sha256: "10cb11d7ce5c035bddce6644e21b3cca1b242391e3eedcf1606389275647c6a4"
+  key: clip_id
+  label:
+    column: label
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_media: {type: str, role: media, stream: video}
+    group: {type: int, role: extra}   # the clip's group (1-25): clips of one group come from one long video
+  upstream:
+    source: "official UCF101 action-recognition splits (UCF101TrainTestSplits-RecognitionTask.zip): ucfTrainTestlist/classInd.txt, trainlist0{1,2,3}.txt, testlist0{1,2,3}.txt"
+    sha256: "5c0d1a53b8ed364a2ac830a73f405e51bece7d98ce1254fd19ed4a36b224bd27"
+    rows: 13320
+    note: >-
+      Every clip is one row, in list order (class id, group, clip): clip_id = the file name without .avi, rel_media =
+      UCF-101/<list path>, label = the classInd.txt name of the class directory, split = the clip's group block
+      (g01_07, g08_14, g15_21, g22_25), group = its group number. Official split k = trainlist0k / testlist0k tests
+      block k and trains on the three others; make_manifest.py asserts that the six lists are exactly this. No cap, no
+      exclusion; all 101 classes are in every block.
+    upstream_files:
+      "classInd.txt": "d7abbb76074d04e80c62ad8a61529bb8eec32ef978569601b2890edec3af0359"
+      "trainlist01.txt": "f7a4d7abc05147b921c17fc227d731197c3583f29945d1f1d46bce830d1b9f12"
+      "trainlist02.txt": "3ea7145317098bdb4a999f69fb3b53ca3d3831d692602fc5dc8cd5c5e3eb8ca9"
+      "trainlist03.txt": "c75af0148b3b0e70d5d881ad71b0a5fbb685bf2d3278908278658435c3f1bf0f"
+      "testlist01.txt": "81be4765084d72739dca4d11658f7ec369c441ad9e227f11d9468fe2a1c14890"
+      "testlist02.txt": "c9eec18f3f312153cda441f93e30bc9cffef1941367ebc06996e40c9cd056c91"
+      "testlist03.txt": "f9cc029b0598c63f5cc07d070ae1fa4666d1d3901cc79a93490ea0742ca097db"
+    curation:
+      total_upstream: 13320
+      per_split:
+        g01_07: {listed: 3783, staged: 3783, missing: 0}
+        g08_14: {listed: 3734, staged: 3734, missing: 0}
+        g15_21: {listed: 3696, staged: 3696, missing: 0}
+        g22_25: {listed: 2107, staged: 2107, missing: 0}
+      excluded: {}
+      short_clips: 0
+      leakage_audit: null
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [g01_07, g08_14, g15_21, g22_25]   # the official split k tests the k-th block; g22_25 is trained on in every split, never tested (eval.py)
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  video:
+    storage: file
+    kind: video
+    media_column: rel_media
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/ucf101"
+      description: >-
+        UCF101 root: UCF-101/<Class>/v_<Class>_g<GG>_c<CC>.avi (the tree of UCF101.rar, 13 320 files in 101 class
+        directories, 7.2 GB) next to ucfTrainTestlist/ (classInd.txt, trainlist0{1,2,3}.txt, testlist0{1,2,3}.txt).
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    video: >-
+      the UCF101 avi exactly as stored (Xvid MPEG-4 Part 2, 320 x 240 except 4 clips at 400 x 226, 1.07-71.04 s
+      (median 6.48 s), 29 to 1 776 frames, at the clip's own rate: 25 fps for 10 810 clips, 29.97 for 2 502, 29.92
+      for 8; an mp3 track on 6 837 clips), byte for byte; nothing decoded, cut, re-timed, resized or cropped
+  info:
+    video: [duration_s, fps, n_frames, width, height, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []
+
+protocol:
+  clip_seconds: null
+  train_draw: null
+  views: none
+  holdout_groups: [label, group]   # one (class, group) pair is one source video: each split's probe chooses its epoch on whole videos of its training list
+
+metrics:
+  headline: acc_mean
+  list: [acc_mean, acc_pstd, acc_per_fold, n_folds, n_eval]
+  floors: [acc_floor]
+  controls: []
+  chance: {acc_mean: 0.009901}
+  ci: {acc_mean: pooled_binomial}
+  bootstrap: {samples: 2000, seed: 0}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: the authors' protocol, top-1 accuracy on each official split's test list (3 783 / 3 734 / 3 696 clips), averaged over the three splits."
+    - "acc_per_fold lists splits 1, 2, 3 (blocks g01_07, g08_14, g15_21); g22_25 is trained on in every split and never scored. Split 1 alone is what SEVERE and most probe papers quote."
+    - "Chance is 1/101 = 0.0099. The floor (each split's train-majority class on its test clips, pooled) is about 0.011; the largest test class holds 1.3 % of a split."
+    - "The reported interval is a Wilson interval over the 11 213 scored test clips taken as independent: about ±0.009 at 0.5 and ±0.006 at 0.9 (one split: ±0.016, ±0.010)."
+    - "The clips are not independent: 2 121 source videos of about 5 clips each. Resampling whole groups on a ResNet-18 run (acc_mean 0.585) gave ±0.017: treat gaps below 0.02 at one seed as unresolved."
+    - "yavih trains its clf attentive probe on one view per clip, three times; SEVERE's linear eval (split 1) averages 10 clips per test video, AV-SUPERB/MVEB score a 51-class subset."
+    - "The probe fits on about 90 % of each split's training list (about 8 600 clips) and chooses its epoch on the rest: whole source videos (a class and a group), none shared with the fitted clips."
+    - "The authors' 2012 report used 25-fold leave-one-group-out instead (44.5 % baseline); the official page has asked for the three splits since 2013. Those numbers are not comparable."
+
+readout_params: {}

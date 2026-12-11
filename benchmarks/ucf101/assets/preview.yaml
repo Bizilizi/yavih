@@ -1,0 +1,15 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: frames
+  split: g01_07
+  rows:
+  - v_CricketShot_g01_c06
+- id: clip
+  kind: motion
+  split: g01_07
+  rows:
+  - v_CricketShot_g01_c06
+  options:
+    start_s: 0.0
+    seconds: 4.0

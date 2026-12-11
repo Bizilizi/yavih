@@ -1,0 +1,29 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "frames",
+      "split": "g01_07",
+      "rows": [
+        "v_CricketShot_g01_c06"
+      ],
+      "source_sha256": "001f8b5b74b97c74a206bf0cad71a86ac21a34d77c4059cb3e366e410c9ec87e",
+      "files": {
+        "preview.png": 404153
+      }
+    },
+    "clip": {
+      "kind": "motion",
+      "split": "g01_07",
+      "rows": [
+        "v_CricketShot_g01_c06"
+      ],
+      "source_sha256": "0e201256a8553e0ba28510fde532f48906ecb04049e0efe97efc08cd3164b528",
+      "files": {
+        "clip.gif": 1419216,
+        "clip.mp4": 839920
+      }
+    }
+  }
+}
