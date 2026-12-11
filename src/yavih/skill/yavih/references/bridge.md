@@ -186,8 +186,9 @@ benchmark's. Tolerances: 1 ms for explicit times, `0.5/fps + 1 ms` for decoded v
 "interp": "bilinear", "antialias": true}` or `{"rule": "custom", "description": …}`.
 `crop_region(spatial, width, height)` is the part of the ORIGINAL frame your input shows; validate
 checks that your tokens' `(y, x)` lie inside it (skipped for a `custom` spatial rule; the `[0, 1]`
-range check stays). `front_end` (audio): free-form, at least the model
-`sample_rate`, the resampler and the feature type. `norm`: the constants and their `source` (the
+range check stays). `front_end` (audio): at least `sample_rate` (the rate the model takes, a positive
+int; `null` for a model that takes each clip at its stored rate), `resample` (the resampler, or that
+nothing is resampled) and `features` (the feature type); other keys are free-form. `norm`: the constants and their `source` (the
 model's own pretraining recipe: repository, commit, file); per-clip statistics only when they ARE that
 recipe; never batch or dataset statistics. A model that normalizes nothing declares `{"source": "none:
 <why>"}`; a `TODO` source or a null constant fails `bridge check` (`E_TEMPLATE_UNFILLED`). `decoder`:
@@ -395,13 +396,17 @@ a `describe()` with the `input` block to fill, `used` reporting, `grid_pos` with
 
 1. **Docstring**: paste the model's own preprocessing source verbatim (frame sampling, resize/crop,
    normalization, resampling, mel front end). `bridge check` warns `W_NO_PREPROCESSING_SOURCE`
-   when the slot is empty.
+   when the slot is empty. Source that holds a `"""` docstring of its own would close the slot: paste
+   it with those quotes written `'''`, and say so in one line.
 2. **Class attributes**: `batch_size`, `dtype`, `pos_mode`, `streams`, `ARGS` (`name` is an optional label).
 3. **`__init__`**: load weights from `self.args` (offline; nothing downloaded in `encode`),
    `.eval()`, device, `fingerprint_state_dict` once.
 4. **`describe()`**: the table keys — `model` (the one name every bridge of this model uses) and
    `reading` first —, `views: 1`, explicit `precision`, and `input` rules that restate the docstring
-   line by line (a `custom` rule with a one-line description where the vocabulary does not fit).
+   line by line (a `custom` rule with a one-line description where the vocabulary does not fit). The
+   template's values are one common recipe, not the benchmark's: a model that reads the whole clip
+   declares `{"rule": "full", "max_s": None, "pad_to_s": None}`, one that resizes or crops nothing
+   `"resize": None` / `"crop": None`, one that normalizes nothing `"norm": {"source": "none: <why>"}`.
 5. **`prepare()` / `encode()`**: `prepare` evaluates your rule on `s.streams[x].info` and decodes
    exactly that (plus the CPU transform); `encode` runs the model on `s.prepared`, reports `used`,
    builds pos; stack to `[B, N, D]`. `NotApplicable("audio-only bridge: no audio stream")`

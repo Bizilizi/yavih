@@ -436,6 +436,14 @@ def test_input_must_cover_every_tagged_stream_and_audio_needs_a_front_end():
     d3["input"]["audio"]["front_end"] = {"sample_rate": 16000}
     with pytest.raises(DescribeError, match="resample"):
         validate_describe(d3, b, b.bench)
+    d5 = copy.deepcopy(d)  # a model with no rate of its own: each clip at its stored rate
+    d5["input"]["audio"]["front_end"].update(sample_rate=None, resample="none: each clip at its stored rate")
+    validate_describe(d5, b, b.bench)
+    for bad in ("native", 0, 16000.0, True):
+        d6 = copy.deepcopy(d)
+        d6["input"]["audio"]["front_end"]["sample_rate"] = bad
+        with pytest.raises(DescribeError, match="positive int"):
+            validate_describe(d6, b, b.bench)
     d4 = copy.deepcopy(d)
     d4["input"]["audio"]["temporal"] = {"rule": "uniform", "n": 4}
     with pytest.raises(DescribeError, match="not legal"):

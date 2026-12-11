@@ -373,8 +373,9 @@ warning about rules.
   and a row's `width`, `height` to the region of the original frame the model input shows (torchvision's resize
   and centre-crop arithmetic); validate checks that the stream's token centres lie inside it. For a custom
   spatial rule that check is skipped and the `[0, 1]` range check of every coordinate remains.
-- **`front_end`** (audio): free-form JSON naming at least `sample_rate` (the model's, a positive int),
-  `resample` and `features`.
+- **`front_end`** (audio): JSON naming at least `sample_rate`, `resample` and `features`; every other key is
+  free-form. `sample_rate` is the rate the model takes, a positive int, or `null` for a model that takes each clip
+  at its stored rate (`resample` then says that nothing is resampled).
 - **`norm`** (every kind): the constants and their non-empty `source`, the model's own pretraining recipe
   (repository, file, commit). Per-clip statistics are allowed only when they are that recipe; never batch or
   dataset statistics. A model that normalizes nothing declares `{"source": "none: <why>"}`.

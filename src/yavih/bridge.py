@@ -485,7 +485,7 @@ def validate_input(inp: Any, kinds: Mapping[str, str], tagged: Sequence[str], ce
     """The declared-rule checks on ``describe()["input"]``: non-empty, keys ⊆ the benchmark's fields (file streams and
     ``cells``) and ⊇ the tagged ``streams``; a cell entry is ``{}`` or ``{"note": str}`` (the value is handed over as
     is, there is no rule to declare); per stream ``temporal`` (every kind but image; the closed vocabulary of
-    ``yavih.media.rules.check_temporal``), ``spatial`` (video, image; ``check_spatial``), ``front_end`` (audio: at least ``sample_rate``, ``resample``, ``features``), ``norm`` (every kind,
+    ``yavih.media.rules.check_temporal``), ``spatial`` (video, image; ``check_spatial``), ``front_end`` (audio: at least ``sample_rate``, a positive int or null for the stored rate, ``resample``, ``features``), ``norm`` (every kind,
     with a non-empty ``source``) and ``decoder`` (every kind: ``{lib, version, …}``). Raises ``DescribeError``
     (``E_INPUT``)."""
     cells = dict(cells or {})
@@ -519,7 +519,9 @@ def validate_input(inp: Any, kinds: Mapping[str, str], tagged: Sequence[str], ce
             _in(where + "['front_end']", isinstance(fe, Mapping), f"must be a dict, got {fe!r}")
             fmissing = [k for k in ("sample_rate", "resample", "features") if k not in fe]
             _in(where + "['front_end']", not fmissing, f"must name at least sample_rate, resample and features; missing {fmissing}")
-            _in(where + "['front_end']", _is_int(fe["sample_rate"]) and fe["sample_rate"] > 0, f"sample_rate must be a positive int, got {fe['sample_rate']!r}")
+            _in(where + "['front_end']", fe["sample_rate"] is None or (_is_int(fe["sample_rate"]) and fe["sample_rate"] > 0),
+                f"sample_rate must be a positive int (the rate the model takes), or null for a model that takes each clip at its "
+                f"stored rate (say so in resample), got {fe['sample_rate']!r}")
         norm = entry["norm"]
         _in(where + "['norm']", isinstance(norm, Mapping), f"must be a dict of constants with their source, got {norm!r}")
         _in(where + "['norm']", isinstance(norm.get("source"), str) and norm["source"].strip() != "",

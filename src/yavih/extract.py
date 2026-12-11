@@ -2280,7 +2280,8 @@ def _bridge_check(
     unfilled = unfilled_describe(d)
     if unfilled:
         raise ExtractError(E_TEMPLATE_UNFILLED, f"describe() is still a template: {unfilled}; fill the bridge from the model's own code "
-                           "(model name, weights_ref, the pretraining normalization constants and their source)", exit_code=2)
+                           "(model name, weights_ref, the pretraining normalization constants and their source; a model that normalizes "
+                           "nothing declares norm = {'source': 'none: <why>'} with no constants)", exit_code=2)
     ident = {"model": prep.model, "reading": prep.reading, "describe_sha256": prep.describe_sha256}
     # The bridge's describe()["waive"] (validated by validate_describe): a waived hard check is recorded as
     # W_WAIVED in the profile's warnings and `waived`, never silently passed
