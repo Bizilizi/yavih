@@ -1,0 +1,207 @@
+# ravdess_emotion: human docs in README.md, the agent's contracts in setup.md.
+# Values under `manifest`, `upstream` and `budget.clips` are printed by make_manifest.py (`make_manifest.py --check`
+# confirms them); `make_manifest.py --mteb hf` checks the rows and folds against MVEB's own copy of the data.
+schema_version: 3
+name: ravdess_emotion
+aliases: []
+title: RAVDESS acted emotion classification (8 emotions, audio / video / audio-visual, MVEB 5-fold CV, mean accuracy)
+capability: [audio-visual, audio, visual]   # yavih.suites.CAPABILITIES; MVEB reads it audio-visual (and video only), X-ARES audio only; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: RAVDESS
+  title: "The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS)"
+  venue: "Livingstone & Russo · PLoS ONE 2018"
+  abstract: >-
+    1 440 short clips of 24 professional actors speaking one of two neutral sentences on camera in eight
+    emotions (neutral, calm, happy, sad, angry, fearful, disgust, surprised). The task is to name the
+    emotion an actor was asked to express, from the voice, the face or both; the score is the mean
+    accuracy over MVEB's five cross-validation folds.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: efaa728143d3226b2e8c4d4df9c07605f7d3eb7b6e9a9cb33d6fee126c3cd5c3
+    input_hash: 83a86d6f099a72e55aa8c6b833e9406326b7a9407e98694bafe95144fd1aa622
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/1188976"
+    - "https://doi.org/10.1371/journal.pone.0196391"
+    - "https://github.com/embeddings-benchmark/mteb/blob/9ce1378a8cc2c92d68a8caf54f138f79de02cba7/mteb/tasks/classification/eng/ravdess_av_classification.py"
+    - "https://huggingface.co/datasets/mteb/RAVDESS_AV/tree/13af08387c3ce5e86c179a3718eb158669268d65"
+  licence: "CC BY-NC-SA 4.0 (the owners' licence on Zenodo record 1188976; commercial licences are sold separately)"
+  revision: "zenodo-1188976-v1.0.0"
+  bytes: 13357344723          # the 24 Video_Speech_Actor_<AA>.zip of step 01
+  sha256:
+    media.sha256sum: b0c26dd891aa0b972eb2eb6a182b71b74d571384dc57dbe072a73705158cd9cc   # sha256 of the sha256sum listing of the 1 440 staged mp4 (prepare/02_extract.py)
+    members.txt: 3fcd728f3e56e62a9c94aac53cdea9c1fb78261c6f1668679fae1d844d08fcd4   # the sorted member list (make_manifest.py NAMES_SHA256)
+  notes: >-
+    The owners' release on Zenodo (record 1188976, v1.0.0), no account or agreement. Each recording is published
+    as audio-video (01-01-*.mp4), video-only (02-01-*.mp4) and audio-only (03-01-*.wav); this folder reads the
+    audio-video mp4 of the 1 440 speech recordings for both streams (its H.264 track and its own AAC track, as
+    MVEB does); the video-only and audio-only files and the 1 012 song recordings are not read. MVEB's dataset
+    mteb/RAVDESS_AV is a re-upload of the same 1 440 clips; it is used only to check rows, order, labels and folds
+    (make_manifest.py --mteb: 1 440 of 1 440 agree, run 2026-12-08). mteb's task metadata and X-ARES's copy state
+    cc-by-4.0, which contradicts the owners' licence.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "24 public zips (13.4 GB) from Zenodo record 1188976 by yavih bench prepare ravdess_emotion 01, extracted by step 02 (6.8 GB kept)"
+budget:
+  clips: {fold0: 288, fold1: 288, fold2: 288, fold3: 288, fold4: 288}
+  media_gb: 6.807             # measured: the 1 440 staged mp4, 6 807 113 886 B (prepare/02_extract.py)
+  extract_min_per_1k_clips_ref: 3.0   # measured: reading av, ResNet-50 (16 frames, 720p decode) + VGGish, 4 decode workers, RTX 4500 Ada: 1 440 clips in 242 s over five fold runs, model load included (2.8 min per 1 000); measured with the audio read from the owners' audio-only wav of the same recording, not the mp4's AAC track
+  probe_minutes_ref: {clf: 10}        # measured: eval run, five clf probes on 38 x 2048 fp16 tokens, 1 152 train / 288 eval rows each, RTX 4500 Ada: 575 s wall
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 8168b536b46762ee70f6f889585322a63ae96c91a9dfeb7b2076d04921db513d
+  classes: classes.csv
+  classes_sha256: 249ec2f73181a8709801f6dc6457534e2a5aca0fd6d046e9d6cb2f3d592da648
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_video: {type: str, role: media, stream: [video, audio]}   # video/Actor_<AA>/01-01-*.mp4, the audio-video file: the media cell of both streams
+    actor: {type: str, role: extra}        # 01-24; MVEB's folds are drawn over files, so every actor is in every fold
+    sex: {type: str, role: extra}          # male (odd actor numbers) / female
+    statement: {type: str, role: extra}    # kids ("Kids are talking by the door") / dogs ("Dogs are sitting by the door")
+    intensity: {type: str, role: extra}    # normal / strong (neutral has no strong intensity)
+    repetition: {type: str, role: extra}   # 1 / 2
+  upstream:
+    source: "RAVDESS, Zenodo record 1188976 v1.0.0: the 01-01-*.mp4 members of Video_Speech_Actor_01..24.zip"
+    sha256: 3fcd728f3e56e62a9c94aac53cdea9c1fb78261c6f1668679fae1d844d08fcd4
+    rows: 1440
+    note: "rows = the 1 440 audio-video speech files in mteb/RAVDESS_AV's row order (actor, then file name); split = test fold k of mteb's KFold(5, shuffle=True, random_state=42); labels = the emotion code of the file name; no train draw"
+    upstream_files:   # the zips step 01 checks (make_manifest.py ZIP_SHA256); the rows depend on their member names only
+      zenodo/1188976/Video_Speech_Actor_01.zip: 72352ae8afd4d36dd1efc22327167c79afb4a8c7d5dc30072b2500afe1f5729b
+      zenodo/1188976/Video_Speech_Actor_02.zip: 149b862a0081af6bc800ed17cdf1cd7d2a93e2b51a0712000325c5f6407568a7
+      zenodo/1188976/Video_Speech_Actor_03.zip: 4f71c4ae5e0cd652f3dcf7f3df7b2565624f6eccffb36a51b652d879e4abc15e
+      zenodo/1188976/Video_Speech_Actor_04.zip: 8c8cb60406e6c48281d08ee8ce9f2607422860c1f42b664844db75c28fb924d5
+      zenodo/1188976/Video_Speech_Actor_05.zip: 7d1bda3841b4cc05bb2dad7d430bfe3d5d27c45ede3e14d045a51229f4800eae
+      zenodo/1188976/Video_Speech_Actor_06.zip: 2dc6e79db84fae061449f80af5d39654d997f4641d40ca47c85d7efebb54bc2a
+      zenodo/1188976/Video_Speech_Actor_07.zip: b2103e2444638473f12e82d9e01dc8643cdeb18f9dfbc747827dcbab563e0e08
+      zenodo/1188976/Video_Speech_Actor_08.zip: 722000c6bde802339157a7f335b6f8b2e619c88c5fc428e1a02a60b30bab0621
+      zenodo/1188976/Video_Speech_Actor_09.zip: 03499a4ca77a31f112ceb311b0bf4102161f3fa04ea3acbec860235e4d4a90f5
+      zenodo/1188976/Video_Speech_Actor_10.zip: 031dfb79ad3edbecf83f79c5aa604cf3ca2c55603291ad3ee1ac9a87408fd6ea
+      zenodo/1188976/Video_Speech_Actor_11.zip: 430295a66e947a0778d4f9f2c8b47619f8807f9926bf194f06e874506e56cb25
+      zenodo/1188976/Video_Speech_Actor_12.zip: 098ae75446ac9f84851e0b2a6f0bc008917a7d99f4bb79c20b239368c6a35eda
+      zenodo/1188976/Video_Speech_Actor_13.zip: c19561779b1defd732499d47916def659a59fa119ef48a62a8d7a1bfec20924b
+      zenodo/1188976/Video_Speech_Actor_14.zip: 92139adc3bb60213b3a998f999244b16b44950aaab02778e726167d3bf91066f
+      zenodo/1188976/Video_Speech_Actor_15.zip: 0ba147f1d9912452894cd816947ae27cca6742df0be5faa2f93effa3cf504574
+      zenodo/1188976/Video_Speech_Actor_16.zip: 81eb9b2d2152d246cc8c26e3b76cfcd6ba9d6767dfec91f49497502de0c0e9ae
+      zenodo/1188976/Video_Speech_Actor_17.zip: 14a2ff4a3ba73b840f9624bce89a8e7296cd5b13feb27f2d266f77a8380a513b
+      zenodo/1188976/Video_Speech_Actor_18.zip: ab51f97fd0b279c3292d7224ebc577c270421feb69f58893274855bd6728aeac
+      zenodo/1188976/Video_Speech_Actor_19.zip: ee9e1c4ba4f25e8a8997dee610aa659a7cfb4b0c673a617d6073323d6a928b3d
+      zenodo/1188976/Video_Speech_Actor_20.zip: 54573480667cf41fc10296a4f9d9a4bd4eefd872e31f78ea1ce88a615e039292
+      zenodo/1188976/Video_Speech_Actor_21.zip: 3f4499c282d704e0e6ba055557126f27512941e5ee7b6375419db19838527274
+      zenodo/1188976/Video_Speech_Actor_22.zip: 4ec3bee8ae2875b0f5170c8e902c8651de708c491c7365993acaa7e41429c47e
+      zenodo/1188976/Video_Speech_Actor_23.zip: 55e68278ff74fb82d52a6c88d768fd34fb9962b43f7e9f502d3b7ad23c8a52a7
+      zenodo/1188976/Video_Speech_Actor_24.zip: dd582021cda20dce2225363c8ead648deb7c2891d59173e0ee3c8e32ec9b9438
+    curation:
+      total_upstream: 1440
+      per_split:
+        fold0: {listed: 288, staged: 288, missing: 0}
+        fold1: {listed: 288, staged: 288, missing: 0}
+        fold2: {listed: 288, staged: 288, missing: 0}
+        fold3: {listed: 288, staged: 288, missing: 0}
+        fold4: {listed: 288, staged: 288, missing: 0}
+      excluded: {}
+      short_clips: 0              # no protocol clip length (clip_seconds null)
+      leakage_audit:
+        against: "actors and repetition pairs across mteb's 5 folds (drawn over files): 24 of 24 actors in every fold, 573 of 720 repetition pairs split; kept, MVEB's protocol"
+        excluded: 0
+      # invariant: 5 × 288 == 1440
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold0, fold1, fold2, fold3, fold4]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  video:
+    storage: file
+    kind: video
+    media_column: rel_video
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_video   # the same mp4 as video: its AAC track
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/ravdess_emotion"
+      description: "video/Actor_<AA>/01-01-EE-II-SS-RR-AA.mp4 (1 440, H.264 1280x720 29.97 fps + AAC 48 kHz stereo: the one file of both streams), members.txt; zips/ (the 24 downloads, removable after step 02)"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    video: "the owners' audio-video mp4 exactly as stored (H.264 1280x720 at 29.97 fps; its own AAC track is the audio stream); nothing decoded, cut, resized or cropped; a v reading must not read this file for sound"
+    audio: "the same mp4 as video, read for its AAC track (48 kHz, stereo, 2.94 to 5.27 s by the header); nothing decoded, resampled, trimmed or padded"
+  info:
+    video: [duration_s, fps, n_frames, width, height, container, bytes]
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # mteb's score is accuracy averaged over folds, the core acc_mean; its fold draw is copied into make_manifest.py
+
+protocol:
+  clip_seconds: null            # clips vary (about 3 to 5 s)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the four other folds
+  views: none
+
+metrics:
+  headline: acc_mean
+  list: [acc_mean, acc_pstd, acc_per_fold, n_folds, n_eval]
+  floors: [acc_floor]
+  controls: []
+  chance: {acc_mean: 0.125}
+  ci: {acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: top-1 accuracy of each held-out fold, mean over the 5 folds, as MVEB's RAVDESSAVClassification (mteb main_score accuracy, averaged over its folds). acc_pstd: population std."
+    - "Folds: mteb's KFold(5, shuffle, seed 42) over mteb/RAVDESS_AV's row order, rebuilt from the owners' files; make_manifest.py --mteb checks all 1 440 rows against mteb's copy."
+    - "Chance is 1/8 = 0.125. The floor (each fold's train-majority emotion on held-out rows) is 0.101 on the full set. An interval reaching 0.125 is no result."
+    - "Wilson 95 % over the 1 440 pooled rows: about ±0.026 at 0.5, ±0.022 at 0.75; one fold of 288 rows: ±0.057. Treat gaps below 0.03 at one seed as unresolved."
+    - "Folds are drawn over files: every actor is in every fold and 573 of 720 repetition pairs are split, so identity helps. Speaker-independent RAVDESS numbers are lower, not comparable."
+    - "MVEB fits LogisticRegression on 8 clips per emotion per fold; X-ARES (the owners' audio-only wavs, its own 4 folds) an MLP on 3 folds. Here the core probe trains on the 4 other folds: numbers differ."
+    - "Readings: a = the mp4's own audio track (AAC, 48 kHz stereo), v = its frames, av = both. MVEB hands models this track as 16 kHz mono; MVEB(v1) scores av only (its v task is beta, in no benchmark)."
+
+readout_params: {}

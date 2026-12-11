@@ -1,0 +1,15 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: av
+  split: fold0
+  rows:
+  - 01-01-05-02-01-01-01
+- id: clip
+  kind: motion
+  split: fold0
+  rows:
+  - 01-01-03-02-01-01-02
+  options:
+    start_s: 0.0
+    seconds: 4.0

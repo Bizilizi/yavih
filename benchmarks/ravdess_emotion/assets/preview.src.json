@@ -1,0 +1,29 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "av",
+      "split": "fold0",
+      "rows": [
+        "01-01-05-02-01-01-01"
+      ],
+      "source_sha256": "f9dad77c46f0467a49bbcf16d8ab1a74f9e1d2ba548e689c554d8838e922f7a2",
+      "files": {
+        "preview.png": 523170
+      }
+    },
+    "clip": {
+      "kind": "motion",
+      "split": "fold0",
+      "rows": [
+        "01-01-03-02-01-01-02"
+      ],
+      "source_sha256": "54fee7839c975a4db2cadb4a4a57064a95f72cc12f236074e8710c7c3625dbc1",
+      "files": {
+        "clip.gif": 1512215,
+        "clip.mp4": 673233
+      }
+    }
+  }
+}
