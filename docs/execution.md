@@ -141,8 +141,9 @@ decoding with it. The default is
 A planned extract unit passes `--decode-workers <cpus − 1>` with the matrix entry's `cpus`; `exec`
 rewrites it to `N − 1` under `--cpus N`, a slot's share, or when the process may use fewer CPUs than
 planned. The count is recorded in the sidecar (`env.decode_workers`, `env.read_ahead`,
-`timing.read_s`, `timing.prepare_s`), and `bridge check` measures `clips_per_s` at the same default, so pass
-`bridge check --decode-workers <cpus − 1>` when the profile is measured elsewhere. Any comparison of
+`timing.read_s`, `timing.prepare_s`). `bridge check` measures `clips_per_s` at its own default (the first list
+above), which is not the matrix's: the commands `plan init` prints carry `--decode-workers <cpus − 1>` of the matrix
+it wrote, and a changed `cpus` changes that flag with it. Any comparison of
 extraction speed must use equal worker counts.
 
 ## `yavih plan init`

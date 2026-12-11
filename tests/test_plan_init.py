@@ -46,8 +46,8 @@ def test_skeleton_written_and_bridges_created(tmp_path, runs_dir):
     nxt = rec["next"]
     assert len(nxt) == 6 and nxt[-1].startswith("yavih plan build ") and nxt[-1].endswith(" --out " + rec["plan"])
     assert rec["plan"] == str((runs_dir / "_plans" / "toy.jsonl").resolve())  # plan state under the runs root, never next to the matrix
-    assert nxt[0].startswith("yavih bridge check ") and "--bench esc50 --out " in nxt[0] and "--arg" not in nxt[0]
-    assert "--bench vggsounder --arg reading=v --out " in nxt[3] and nxt[3].endswith("toy-vggsounder-v.profile.json")
+    assert nxt[0].startswith("yavih bridge check ") and "--bench esc50 --decode-workers 7 --out " in nxt[0] and "--arg" not in nxt[0]
+    assert "--bench vggsounder --arg reading=v --decode-workers 7 --out " in nxt[3] and nxt[3].endswith("toy-vggsounder-v.profile.json")
 
 
 def test_skeleton_loads_through_load_matrix_once_profiles_exist(tmp_path, runs_dir):
