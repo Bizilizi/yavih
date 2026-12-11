@@ -1,0 +1,68 @@
+{
+ "benchmark": "urbansound8k",
+ "generator": 1,
+ "population": {
+  "eval": 640,
+  "floor": 0,
+  "folds": 10,
+  "train": 576
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "bade16726c2f027dbb6e7149fdff6f9a2ba7a050",
+  "externals": {},
+  "folder_source": {
+   "eval": null,
+   "reader": null
+  },
+  "protocol_hash": "304d73d540c506bef426260aa12f1b85c4cd05bf58fb022cacc7ab8ab1ad7a74",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "b9560cf2091c3d9f94763e1006ff242ea4200ef39feee6a9f8043b6f67eb985e",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "acc_floor": 0.001,
+  "acc_mean": 0.001,
+  "acc_per_fold": 0.001,
+  "acc_pstd": 0.001,
+  "n_eval": 0.001,
+  "n_folds": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "acc_mean": [
+     0.07630649183466647,
+     0.12225397218835195
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "acc_floor": 0.090625
+   },
+   "metrics": {
+    "acc_mean": 0.096875,
+    "acc_per_fold": [
+     0.078125,
+     0.09375,
+     0.03125,
+     0.109375,
+     0.09375,
+     0.109375,
+     0.15625,
+     0.046875,
+     0.109375,
+     0.140625
+    ],
+    "acc_pstd": 0.03617449032121946,
+    "n_eval": 640,
+    "n_folds": 10
+   }
+  }
+ }
+}

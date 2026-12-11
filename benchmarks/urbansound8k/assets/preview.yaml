@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: '1'
+  rows:
+  - 101415-3-0-2
+  - 157867-8-0-0

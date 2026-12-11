@@ -1,0 +1,174 @@
+# yavih benchmark folder — UrbanSound8K (schema 3).
+schema_version: 3
+name: urbansound8k
+aliases: []
+title: UrbanSound8K urban sound classification (10 classes, official 10-fold CV, mean accuracy)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: UrbanSound8K
+  title: "A Dataset and Taxonomy for Urban Sound Research"
+  venue: "Salamon, Jacoby, Bello · ACM Multimedia 2014"
+  abstract: >-
+    8 732 labelled excerpts of at most four seconds, cut from Freesound field recordings of ten urban sound
+    classes (air conditioner, car horn, children playing, dog bark, drilling, engine idling, gun shot,
+    jackhammer, siren, street music) and arranged into ten predefined folds. The task is to name each excerpt's
+    class; the score is mean accuracy over the ten folds.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 304d73d540c506bef426260aa12f1b85c4cd05bf58fb022cacc7ab8ab1ad7a74   # recorded, outside the hashed payload; `yavih bench lint` checks it
+    input_hash: 62d8fb0bd54883061ed55044984818e2822fa7ce9d9927601b22e199d7456127
+
+source:
+  kind: public_url
+  urls:
+    - "https://urbansounddataset.weebly.com/urbansound8k.html"
+    - "https://zenodo.org/records/1203745"
+    - "https://zenodo.org/records/1203745/files/UrbanSound8K.tar.gz"
+  revision: "Zenodo 1203745 v1.0.0"
+  licence: "CC BY-NC 4.0 as the Zenodo record states (the archive's README says CC BY-NC 3.0); per-clip Freesound attributions in FREESOUNDCREDITS.txt"
+  bytes: 6023741708           # UrbanSound8K.tar.gz; md5 9aa69802bbf37fb986f71ec1483a196e as Zenodo lists it
+  sha256:
+    UrbanSound8K.tar.gz: bac1d1b642484a411d26802dd515102ca9111de689ee8ad4fc5c3b07cb2c2293
+    metadata/UrbanSound8K.csv: b207f7a53f9e5eb02a5dd71d58fb8b66c88c24c0637b926dc72d9d400a6a2354
+    audio.sha256sum: e4be565c035d7ffffb02370431797144db8a5ead5ae8b497aded2acbae2c6d10   # sha256 of `cd audio && export LC_ALL=C && sha256sum fold*/*.wav` (8 732 lines); prepare/02_verify.sh recomputes it
+  notes: >-
+    Open-access Zenodo record 1203745 (v1.0.0), one archive, no account or form. The dataset page also offers a
+    download form and the soundata loader; both lead to the same Zenodo file. 8 732 wavs in audio/fold1..fold10/,
+    in the formats of the Freesound originals (sample rate, channels and sample format vary per clip).
+    prepare/01_download.sh fetches and extracts it.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "download of the open UrbanSound8K.tar.gz from Zenodo record 1203745 (6.0 GB, no account), extracted by prepare/01_download.sh"
+budget:
+  clips: {"1": 873, "2": 888, "3": 925, "4": 990, "5": 936, "6": 823, "7": 838, "8": 806, "9": 816, "10": 837}
+  media_gb: 7.09              # the 8 732 stored wavs (7 088 643 558 B); the archive is 6.02 GB
+  extract_min_per_1k_clips_ref: 0.4   # measured: wav2vec2-base (torchaudio), whole clip, one clip per forward, 24 GB GPU, 4 decode workers: 218 s for the 8 732 clips
+  probe_minutes_ref: {clf: 1.5}       # measured: ten probes on mean-pooled [1, 768] features, about 7 070 fitted rows each, stopped after 6 to 11 epochs, 86 s on the same GPU
+
+manifest:
+  file: manifest.csv.gz
+  sha256: bceed55944f204cabec311eb1a893a3d2fa2ab08c65e9d432637a280a171a628
+  classes: classes.csv
+  classes_sha256: 7c6c7f1314148dd93d48495c2b2503ffd898d51e3bc8c8d8bebfde0fd4b98850
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    fsid: {type: str, role: extra}       # Freesound id of the source recording (the folds are grouped by it)
+    start: {type: str, role: extra}      # start of the slice in the source recording, seconds (upstream text)
+    end: {type: str, role: extra}        # end of the slice in the source recording, seconds (upstream text)
+    salience: {type: str, role: extra}   # upstream salience: "1" foreground, "2" background
+  upstream:
+    source: "Zenodo 1203745 (UrbanSound8K v1.0.0) UrbanSound8K.tar.gz: metadata/UrbanSound8K.csv"
+    sha256: b207f7a53f9e5eb02a5dd71d58fb8b66c88c24c0637b926dc72d9d400a6a2354
+    rows: 8732
+    note: "rows = metadata/UrbanSound8K.csv in file order; split = the official fold; no train draw (every training-fold clip is used); fsid/start/end/salience from the same file"
+    upstream_files:
+      UrbanSound8K/metadata/UrbanSound8K.csv: b207f7a53f9e5eb02a5dd71d58fb8b66c88c24c0637b926dc72d9d400a6a2354
+    curation:
+      total_upstream: 8732
+      per_split:
+        "1": {listed: 873, staged: 873, missing: 0}
+        "2": {listed: 888, staged: 888, missing: 0}
+        "3": {listed: 925, staged: 925, missing: 0}
+        "4": {listed: 990, staged: 990, missing: 0}
+        "5": {listed: 936, staged: 936, missing: 0}
+        "6": {listed: 823, staged: 823, missing: 0}
+        "7": {listed: 838, staged: 838, missing: 0}
+        "8": {listed: 806, staged: 806, missing: 0}
+        "9": {listed: 816, staged: 816, missing: 0}
+        "10": {listed: 837, staged: 837, missing: 0}
+      excluded: {}
+      short_clips: 1399           # slices shorter than protocol.clip_seconds (4.0 s): the recording ended or the sound did; kept as stored
+      leakage_audit:
+        against: "fsID Freesound source-recording groups across the 10 official folds (metadata/UrbanSound8K.csv): 5 groups / 152 clips span two folds, always under different classes; kept"
+        excluded: 0
+      # invariant: 873 + 888 + 925 + 990 + 936 + 823 + 838 + 806 + 816 + 837 + 0 == 8732
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/urbansound8k"
+      description: "the extracted UrbanSound8K archive: audio/fold{1..10}/{fsID}-{classID}-{occurrence}-{slice}.wav (8 732, at most 4 s, formats of the Freesound originals), metadata/UrbanSound8K.csv, UrbanSound8K_README.txt, FREESOUNDCREDITS.txt"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the UrbanSound8K wav exactly as stored (RIFF; the sample rate, channel count and sample format of its Freesound original; 4.0 s at most as cut; 8 ADPCM clips decode 8 to 37 ms longer, up to 4.04 s); nothing decoded, resampled, down-mixed, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # accuracy only; the dataset ships no scorer, and X-ARES computes plain accuracy per fold
+
+protocol:
+  clip_seconds: 4.0             # a fact: the longest slice the authors cut; shorter slices are kept as stored, never cut or padded
+  train_draw: null              # uncapped: each fold's probe trains on every clip of the other nine folds
+  views: none
+  holdout_groups: [fsid]        # the probe chooses its epoch on whole source recordings of the nine training folds, never on slices of a recording it is fitted on
+
+metrics:
+  headline: acc_mean
+  list: [acc_mean, acc_pstd, acc_per_fold, n_folds, n_eval]
+  floors: [acc_floor]
+  controls: []
+  chance: {acc_mean: 0.1}
+  ci: {acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Chance is 0.10; the floor (always the train-majority class) is about 0.10 pooled over the folds."
+    - "Classes are imbalanced (siren 929, car_horn 429, gun_shot 374 clips), so accuracy leans on the seven 1 000-clip classes."
+    - "The Wilson 95 % interval over the 8 732 pooled held-out rows is about ±0.010 at 0.5 and ±0.008 at 0.85; one fold of about 870 rows is about ±0.033."
+    - "Folds differ in difficulty (the dataset page warns of it): read acc_mean, never one fold; a number near the floor on one fold only (acc_per_fold) means a broken fold extraction."
+    - "Treat gaps below about 0.01 at one seed as unresolved; run --seeds 0,1,2 before claiming a one-point difference."
+    - "The protocol is the authors': 10-fold CV on the predefined folds, mean accuracy. A random split, a 5-fold CV or mteb's UrbanSound8k task (shuffled KFold(5) over all 8 732 clips) is not comparable."
+    - "X-ARES (xares 0.1.3): same folds, LayerNorm + Linear, epoch chosen on the held-out fold. This probe chooses its epoch on whole recordings (about 10 % of the clips) set aside from the nine training folds."
+    - "Published UrbanSound8K numbers mostly train the model on the task; a frozen-feature probe is not comparable with them."
+readout_params: {}
