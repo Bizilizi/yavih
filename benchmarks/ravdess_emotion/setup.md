@@ -26,6 +26,9 @@ yavih bench prepare ravdess_emotion 03       # make_manifest.py --check + yavih 
 - Disk: 13.4 GB for the zips while extracting; the staged tree keeps 6.8 GB of mp4.
 - The record's audio-only speech files (`Audio_Speech_Actors_01-24.zip`) and song recordings (`Video_Song_*`,
   `Audio_Song_*`) are not read by this benchmark: do not fetch them.
+- A tree that is already staged (`<media_root>/video/Actor_<AA>/01-01-*.mp4`, a shared read-only copy included):
+  set `media_root` to it, skip steps 01 and 02 and run step 03 alone. Step 03 only reads the data root; what it
+  writes (the census, the data status) goes under `$YAVIH_HOME`.
 
 ## Dependencies
 
