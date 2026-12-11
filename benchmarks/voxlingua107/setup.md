@@ -124,6 +124,11 @@ yavih bench prepare voxlingua107 03               # make_manifest.py (dev.zip's 
 yavih bench verify voxlingua107 --census --json   # writes the media-info table once per site
 ```
 
+A tree that is already staged (`<media_root>/dev/` with the 972 wavs, and `dev.zip` or `dev.zip.members` next to it; a shared read-only
+copy included): set `media_root` to it, skip step 01, and run step 02 and `yavih bench prepare voxlingua107 03 --
+--check`, which compare and write nothing into the data root or the folder (the census and the data status go under
+`$YAVIH_HOME`).
+
 No derived files, no prepare-time transform. Success: step 02 prints `OK: 972 wavs, headers and audio digest match`;
 step 03 prints `manifest.csv.gz unchanged`, the cut between `('et', 85)` and `('de', 82)`, folds 195 / 195 / 194 /
 194 / 194, and `bench verify` reports `status verified`, every fold present, `decode sample ok=30 failed=0`; with
