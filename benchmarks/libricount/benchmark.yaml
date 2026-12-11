@@ -1,0 +1,181 @@
+# yavih benchmark folder — LibriCount speaker count estimation in HEAR 2021's five folds (schema 3).
+schema_version: 3
+name: libricount
+aliases: []
+title: LibriCount speaker count estimation (0 to 10 speakers, HEAR 2021 5-fold CV, mean top-1 accuracy)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: LibriCount
+  title: "Classification vs. Regression in Supervised Learning for Single Channel Speaker Count Estimation"
+  venue: "Stöter et al. · ICASSP 2018"
+  abstract: >-
+    5 720 five-second synthetic cocktail-party mixtures of 0 to 10 LibriSpeech speakers at equal level, 520 per
+    count. The task is to say how many people are talking in a clip; the score is HEAR 2021's top-1 accuracy
+    averaged over its five cross-validation folds, with the authors' mean absolute count error alongside.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: ea07b0713eeaa18a4a5e0a446c15c455c0b88be3877eb58f03b63220f4ff95aa
+    input_hash: 6f37fa4aa5293961e3f181ab828de66b6b855209e285cc6c7d7c68e9db2b14f5
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/1216072"
+    - "https://zenodo.org/records/1216072/files/LibriCount10-0dB.zip"
+    - "https://github.com/faroit/CountNet"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+    - "https://zenodo.org/records/6332517"
+  licence: "CC BY 4.0 (Zenodo record 1216072)"
+  revision: "10.5281/zenodo.1216072"   # the record (version 1, 2018-04-16); the archive is pinned by md5 and sha256
+  bytes: 832499962            # LibriCount10-0dB.zip; unpacked, the 5 720 wavs are 915 451 680 B
+  sha256:
+    LibriCount10-0dB.zip: b48ccb615800c870472fe24013b9506270a558d533da5394998afa055f7dda0e
+    test.wav.sha256sum: 642a6aa3263f01845014d5050879a72d88779d1ade1a70f32401a73e1b961aef   # sha256 of `sha256sum` over the 5 720 wavs, C-locale name order (02_verify.sh)
+  notes: >-
+    The dataset authors' Zenodo record (DOI 10.5281/zenodo.1216072, 2018-04-16, version 1), no account or
+    agreement: one archive holding test/<count>_<6 hex>.wav (5 720 clips of 5.0 s, 16 kHz mono PCM_16) and a
+    json annotation per clip (speaker id, sex and voice activity of each speaker), plus README.md and a stray
+    __MACOSX/ folder. The md5 Zenodo lists is the one hear-preprocess's libricount task pins. make_manifest.py
+    re-derives HEAR's folds from the archive's file names; HEAR's own build of the task is public (Zenodo record
+    6332517, hear2021-libricount-v1.0.0-hear2021-full-48000.tar.gz, 2.45 GB, md5 d1fc5d4bba6036aacfb489b471ccb23f),
+    and make_manifest.py --hear-archive compares its fold files with the manifest clip by clip: run 2026-12-08 on
+    the md5-verified archive, all 5 720 clips are in HEAR's fold with HEAR's label (1 144 per fold), none missing
+    or extra, and HEAR's label vocabulary is classes.csv in the same order.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "one public download from the authors' Zenodo record 1216072 (LibriCount10-0dB.zip, 0.83 GB, CC BY 4.0), checked and unpacked by yavih bench prepare libricount 01"
+budget:
+  clips: {fold00: 1144, fold01: 1144, fold02: 1144, fold03: 1144, fold04: 1144}
+  media_gb: 0.915             # measured: the 5 720 unpacked wavs, 915 451 680 B (the archive, kept next to them, adds 0.83 GB)
+  extract_min_per_1k_clips_ref: 0.5   # measured: wav2vec2-base (95 M), 5.0 s input, one clip per forward, shared 24 GB GPU, 4 decode workers: 155.7 s of extract wall for 5 720 clips (0.45)
+  probe_minutes_ref: {clf: 2}         # measured: eval run, five attentive probes on 25 x 768 fp16 tokens, 4 576 train rows each, shared GPU: 111.6 s (result.json timing.wall_s)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 9c94cf5a4d09c274d459665fbf7bd46c079affe985ab72932bfdc2ed14bbf57a
+  classes: classes.csv
+  classes_sha256: 9797e3337565b285aa67afa023448493ad4a3131eecbfc01b9c38b8dcf91cec3
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    speaker_ids: {type: str, role: extra}   # LibriSpeech speaker ids of the clip's speakers, ";"-joined in the annotation's order (empty for 0 speakers)
+    sexes: {type: str, role: extra}         # their sex (F / M) in the same order
+  upstream:
+    source: "Zenodo 1216072 LibriCount10-0dB.zip (md5 30c8f844dc59fa65d216d53db9dc37e2)"
+    sha256: b48ccb615800c870472fe24013b9506270a558d533da5394998afa055f7dda0e
+    rows: 5720
+    note: "rows = the archive's test/*.wav in member order; labels = the count before the first _ of the file name (= the annotation's number of speakers); split = HEAR's fold (re-derived, make_manifest.py; equal to HEAR's fold files, --hear-archive); no exclusion, no train draw"
+    upstream_files:
+      zenodo/1216072/LibriCount10-0dB.zip: b48ccb615800c870472fe24013b9506270a558d533da5394998afa055f7dda0e
+      # read by make_manifest.py --hear-archive (the cross-check, not the freeze): HEAR's archive (md5 d1fc5d4bba6036aacfb489b471ccb23f) and its task files
+      zenodo/6332517/hear2021-libricount-v1.0.0-hear2021-full-48000.tar.gz: 8306fd899b0a67589f43e0c4b37290ecf743fdf185c8e32649076e63fb0da1c9
+      hear2021/libricount-v1.0.0-hear2021-full/fold00.json: 80e175d5a656e56d665b1188078c8cfcaf0bc57b29de42ec64f41650554829fa
+      hear2021/libricount-v1.0.0-hear2021-full/fold01.json: c3d55d9065be9ffa0e568b68be93281600f5fd4d8cc17a5566e45485c53d42f6
+      hear2021/libricount-v1.0.0-hear2021-full/fold02.json: 88977395e1d57bd76e48a21ce781c7ab69bba52dcb7c43f63963685e2c79db0f
+      hear2021/libricount-v1.0.0-hear2021-full/fold03.json: 6430bb4600a6d0979851681c0da16bf803e3d071fcbac297b9ae6a806247f3ea
+      hear2021/libricount-v1.0.0-hear2021-full/fold04.json: b80624640d988eab1eb619609e47f78c4253b85c0f9893923e054a922f0b7618
+      hear2021/libricount-v1.0.0-hear2021-full/labelvocabulary.csv: 2836bccee1ac8958c52caecfc25c425e366b4cf98d5aa82f3100c22d876975df
+      hear2021/libricount-v1.0.0-hear2021-full/task_metadata.json: f0f706f1a9b460b31e8482faac501f7594c4e7e28db592357afac72d54af5130
+    curation:
+      total_upstream: 5720
+      per_split:
+        fold00: {listed: 1144, staged: 1144, missing: 0}
+        fold01: {listed: 1144, staged: 1144, missing: 0}
+        fold02: {listed: 1144, staged: 1144, missing: 0}
+        fold03: {listed: 1144, staged: 1144, missing: 0}
+        fold04: {listed: 1144, staged: 1144, missing: 0}
+      excluded: {}
+      short_clips: 0              # every clip is 80 000 samples, 5.0 s
+      leakage_audit:
+        against: "LibriSpeech speakers across HEAR's 5 folds (drawn over files): the mixtures draw on 40 test-clean speakers, 40 of them in every fold; kept, HEAR's protocol"
+        excluded: 0
+      # invariant: 5 × 1144 == 5720
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold00, fold01, fold02, fold03, fold04]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/libricount"
+      description: "the unpacked LibriCount10 0dB archive: test/<count>_<6 hex>.wav (5 720 wavs, 16 kHz mono PCM_16, 5.0 s) and test/<count>_<6 hex>.json (annotations), README.md, and LibriCount10-0dB.zip itself (read by make_manifest.py); optionally hear/<HEAR's task archive> for the cross-check"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the LibriCount wav exactly as stored (RIFF PCM_16, 16 kHz, mono, 80 000 samples = 5.0 s); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # HEAR's scorer is copied into hear_score.py (heareval's wheel pins numpy 1.19 and TensorFlow); CountNet's MAE into countnet_mae.py (no package)
+
+protocol:
+  clip_seconds: 5.0             # every clip is 5.0 s (HEAR's sample_duration; its trim/pad changes nothing here)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the four other folds
+  views: none
+
+metrics:
+  headline: top1_acc_mean
+  list: [top1_acc_mean, top1_acc_std, top1_acc_per_fold, count_mae, count_mae_per_count, n_folds, n_eval]
+  floors: [top1_acc_floor]
+  controls: []
+  chance: {top1_acc_mean: 0.0909}
+  ci: {top1_acc_mean: pooled_binomial, count_mae: bootstrap_clip}
+  bootstrap: {samples: 2000, seed: 0}   # clip-level percentile bootstrap of count_mae
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - 'Headline: HEAR''s top1_acc (hear-eval-kit Top1Accuracy, copied into hear_score.py) per held-out fold, mean of 5; top1_acc_std is the sample std (ddof 1). HEAR''s mAP, d_prime, aucroc: not computed.'
+    - Folds re-derived from the archive's file names with copied hear-preprocess code (hear_split.py); equal to HEAR's own fold files (Zenodo 6332517) for all 5 720 clips, fold and label.
+    - 'Exact count only: 7 for an 8-speaker clip is wrong. count_mae (CountNet eval.py mae, countnet_mae.py) is the authors'' error of the argmax count; count_mae_per_count per true count. Lower is better.'
+    - 'Chance is 1/11 (0.091). The floor (each fold''s train-majority count) is 0.078, below chance: counts are balanced, so the train majority is rarer in the held-out fold. Under --sample: the run''s.'
+    - 'count_mae of a constant answer: 2.73 for always 5 (30/11); 3.72 for the train-majority floor (its count per fold: 9, 2, 0, 4, 5). An accuracy interval reaching the floor is no result.'
+    - 'Wilson 95 % interval over the 5 720 pooled rows: about ±0.013 at 0.5, ±0.011 at 0.75; one fold of 1 144: ±0.029. Treat accuracy gaps below 0.015 at one seed as unresolved.'
+    - 'Folds are drawn over files: all 40 speakers are in every fold. CountNet''s papers train on other speakers (unreleased) and test on these clips once: not comparable. HEAR''s MLP trains on 3 folds, not 4.'
+    - 'Mixtures are peak-normalized: RMS rises gently with the count; 0 speakers is low noise, not silence. HEAR''s 5.0 s trim/pad (a no-op) and soxr resampling are the bridge default, not protocol.'
+readout_params: {}

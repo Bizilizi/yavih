@@ -1,0 +1,83 @@
+{
+ "benchmark": "libricount",
+ "generator": 1,
+ "population": {
+  "eval": 320,
+  "floor": 0,
+  "folds": 5,
+  "train": 256
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "3ecc86996fee2ace38e6bee67f1171b80b08147c",
+  "externals": {},
+  "folder_source": {
+   "eval": "260cd5efd1933694fdddb08d2f2b0d0faa8141d0a27d4d06099d45f5dc399dea",
+   "reader": null
+  },
+  "protocol_hash": "ea07b0713eeaa18a4a5e0a446c15c455c0b88be3877eb58f03b63220f4ff95aa",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "78346c35957e587ca87589190a275487e19b37015e826f4246892fe26932aaba",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "count_mae": 0.001,
+  "count_mae_per_count": 0.001,
+  "n_eval": 0.001,
+  "n_folds": 0.001,
+  "top1_acc_floor": 0.001,
+  "top1_acc_mean": 0.001,
+  "top1_acc_per_fold": 0.001,
+  "top1_acc_std": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "count_mae": [
+     3.374921875,
+     3.925
+    ],
+    "top1_acc_mean": [
+     0.053475110981320274,
+     0.11278358553259732
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "top1_acc_floor": 0.1
+   },
+   "metrics": {
+    "count_mae": 3.65,
+    "count_mae_per_count": [
+     4.96969696969697,
+     4.607142857142857,
+     4.181818181818182,
+     2.71875,
+     2.923076923076923,
+     2.65625,
+     2.8181818181818183,
+     3.032258064516129,
+     3.4827586206896552,
+     3.9310344827586206,
+     5.32
+    ],
+    "n_eval": 320,
+    "n_folds": 5,
+    "top1_acc_mean": 0.078125,
+    "top1_acc_per_fold": [
+     0.03125,
+     0.125,
+     0.125,
+     0.03125,
+     0.078125
+    ],
+    "top1_acc_std": 0.046875
+   }
+  }
+ }
+}

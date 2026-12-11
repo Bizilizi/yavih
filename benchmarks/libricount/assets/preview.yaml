@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: fold00
+  rows:
+  - 1_aa4df2
+  - 8_b37beb

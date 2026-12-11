@@ -1,0 +1,18 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "audio",
+      "split": "fold00",
+      "rows": [
+        "1_aa4df2",
+        "8_b37beb"
+      ],
+      "source_sha256": "42348aca8c49c7ae219df29caf5f355da707c2c11e3a767116f5b7bbcfa0c9d3",
+      "files": {
+        "preview.png": 575095
+      }
+    }
+  }
+}
