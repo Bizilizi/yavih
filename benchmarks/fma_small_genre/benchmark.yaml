@@ -1,0 +1,168 @@
+# yavih benchmark folder — FMA small, top-level genre (schema 3). Rows frozen by make_manifest.py from the official
+# fma_metadata/tracks.csv (mdeff/fma); the media is the official fma_small.zip.
+schema_version: 3
+name: fma_small_genre
+aliases: []
+title: FMA small top-level genre classification (8 balanced genres, official artist-filtered split, accuracy)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: FMA Small
+  title: "FMA: A Dataset for Music Analysis"
+  venue: "Defferrard et al. · ISMIR 2017"
+  abstract: >-
+    8 000 thirty-second MP3 excerpts of Creative Commons music from the Free Music Archive, 1 000 in each of eight
+    top-level genres, split by artist into training, validation and test. The task is to name a track's genre from
+    its audio; the score is accuracy on the 800 test tracks.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: f00a7ba744b751fe22e0ec94d636a0d6af868f53e0989eb7d2fd9a156109e8fc
+    input_hash: ad69c8a54f0dbc7af33af32300d7d9810fd4dc48c2ad53a4b3cf2f24bbda5e9f
+
+source:
+  kind: public_url
+  urls:
+    - "https://github.com/mdeff/fma"
+    - "https://os.unil.cloud.switch.ch/fma/fma_metadata.zip"
+    - "https://os.unil.cloud.switch.ch/fma/fma_small.zip"
+    - "https://arxiv.org/abs/1612.01840"
+  licence: "Metadata CC BY 4.0 (mdeff/fma README); the audio is distributed under the licence each artist chose, per track in tracks.csv ('track', 'license'), mostly Creative Commons BY / BY-NC / BY-NC-SA / BY-NC-ND; code MIT"
+  revision: "607364e7d8263f890d23c838802f29637600611f"
+  bytes: 8038007316            # fma_small.zip 7 679 594 875 + fma_metadata.zip 358 412 441
+  sha256:                      # the two archives the mdeff/fma README links (its sha1s: fma_small ade154f7…, fma_metadata f0df49ff…)
+    fma_small.zip: f923bbef327820456d50965c3c320c3c7b6dab8456449429fd78f7ec96a5d02c
+    fma_metadata.zip: d9527a5297a65da31c5676484d5047c3e2b8a8060ce72a46e26158be736bf265
+    fma_metadata/tracks.csv: f73260fd112b8cd42bcd4f7c8918fc66b19d9d4c7b97f4faedce524b59e95d6b
+    fma_small/checksums: d383729de53444db45da2de2807c22fb78a06e4ed329065b619dcae92a342106   # sha1 of every mp3; prepare/02_verify.sh runs `sha1sum -c` on it
+  notes: >-
+    The official FMA object store (SWITCH), linked from the mdeff/fma README pinned at 607364e: two zip archives over
+    plain HTTPS, no account or agreement. fma_small.zip holds fma_small/<id[:3]>/<id>.mp3 (8 000 MP3 excerpts of
+    30 s), a README.txt and checksums (sha1 per mp3); fma_metadata.zip holds tracks.csv (the splits and genres) and
+    the other metadata tables. Extract with Python's zipfile or 7z (some unzip builds reject the archive's
+    compression; mdeff/fma issue 5).
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "two public zips from the official FMA object store (7.7 GB + 0.36 GB, HTTPS, no account); prepare step 01 downloads, checks and extracts them"
+budget:
+  clips: {training: 6397, validation: 800, test: 800}
+  media_gb: 7.98              # bytes of the 7 997 read mp3s (7 975 011 581 B, the census): all of fma_small/ but the three no-audio files; the two zips are 8.04 GB
+  extract_min_per_1k_clips_ref: 1.5   # an AST-shaped ViT-B over three 10 s windows, 4 decode workers, one RTX 4500 Ada: 1.23 (full training shard), 1.42 (test), 1.97 (bridge check, 32 clips)
+  probe_minutes_ref: {clf: 1.1}       # the clf probe took 2.1 min on 30 x 768 features (6 397 / 800 rows); / (30 x 768 / (16 x 768)) for the planner's scale
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 03229a6d554d5742f22dffd9345816116bff90c5f5602c11e1387e05565088f9
+  classes: classes.csv
+  classes_sha256: 61c04d25ae4e15eb1f6e96930861a2e3900703f4ed3be4e5e70cbcaeac784527
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    artist_id: {type: str, role: extra}   # ('artist', 'id') of tracks.csv; no artist spans two splits (curation.leakage_audit)
+  upstream:
+    source: "mdeff/fma @ 607364e: fma_metadata.zip tracks.csv, ('set', 'subset') == 'small'"
+    sha256: f73260fd112b8cd42bcd4f7c8918fc66b19d9d4c7b97f4faedce524b59e95d6b
+    rows: 8000
+    note: "rows = the 8 000 small-subset tracks of tracks.csv in file order (ascending track_id); split = ('set', 'split'), the official artist-filtered split; labels = ('track', 'genre_top'); no train draw; the probe selects on validation"
+    upstream_files:
+      fma_metadata/tracks.csv: f73260fd112b8cd42bcd4f7c8918fc66b19d9d4c7b97f4faedce524b59e95d6b
+    curation:
+      total_upstream: 8000
+      per_split:
+        training: {listed: 6397, staged: 6397, missing: 0}
+        validation: {listed: 800, staged: 800, missing: 0}
+        test: {listed: 800, staged: 800, missing: 0}
+      excluded: {no_audio: 3}       # 099134 (Electronic), 108925 (Rock), 133297 (Experimental): mp3s without an audio frame (mdeff/fma wiki errata)
+      short_clips: 3                # 098565, 098567, 098569 (training, Hip-Hop): 0.5–1.6 s; kept
+      leakage_audit:
+        against: "artist ids across the three official splits (tracks.csv: none shared) and identical mp3 bytes across splits (fma_small/checksums sha1: none)"
+        excluded: 0
+      # invariant: 6397 + 800 + 800 + 3 == 8000
+
+splits:
+  train: [training]            # the official training split (6 397 usable tracks); every one trains the probe
+  validation: [validation]     # the official validation split (800 tracks, 100 per genre, no artist of training): the probe chooses its epoch on it; never scored
+  eval: [test]                 # the official test split (800 tracks, 100 per genre)
+  floor: []
+  folds: null
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/fma"
+      description: "fma_small/<id[:3]>/<id>.mp3 (8 000 MP3 excerpts, 30 s) + fma_small/checksums + fma_small/README.txt (fma_small.zip); fma_metadata/tracks.csv and the other tables (fma_metadata.zip); downloads/ (the two zips)"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the FMA mp3 exactly as stored (MPEG Layer III, 30 s excerpts, mostly 44.1 kHz stereo; three training clips are 0.5–1.6 s); nothing decoded, resampled, cut or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # accuracy only: the FMA baselines score with sklearn's `score`, X-ARES with plain accuracy; acc is the registry's
+
+protocol:
+  clip_seconds: 30.0            # the nominal excerpt length (a fact); never used to cut or pad
+  train_draw: null              # uncapped: every usable training track trains the probe
+  views: none
+
+metrics:
+  headline: acc
+  list: [acc, n_eval, n_train]
+  floors: [acc_floor]
+  controls: []
+  chance: {acc: 0.125}
+  ci: {acc: binomial}
+  aggregation: null
+  notes:
+    - "acc is top-1 accuracy over the 8 genres on the 800 official test tracks, one prediction per stored excerpt; three no-audio mp3s are excluded, so 799 Electronic, Experimental and Rock tracks train."
+    - "The FMA paper proposes this task (single top genre on the balanced small subset) and reports baselines only for the medium subset (Table 6, sklearn score on test): no reference number for small."
+    - "Chance and the floor (always the train-majority class) are both 0.125: test holds 100 tracks per genre. An interval that overlaps 0.125 is no result."
+    - "Over 800 test tracks the 95 % interval is about ±0.035 at 0.5 and ±0.028 at 0.8: treat gaps below about 0.03 at one seed as unresolved; run --seeds 0,1,2."
+    - "X-ARES / ICME 2025 (xares 0.1.3) scores each complete 10 s crop as a sample (2 for 58 % of the tracks, 3 for the rest): not comparable."
+    - "X-ARES's readout is LayerNorm + Linear (Adam 1e-3, 3 epochs, batch 32, best epoch on its valid tar, the same 800 tracks as its test tar: the official validation split, none of this test split)."
+    - "yavih's clf probe trains on all 6 397 training tracks and chooses its epoch on the 800 official validation tracks, which share no artist with training or test; they are never scored."
+    - "Published FMA-small numbers mostly train or fine-tune a network on the audio; a frozen-feature probe is not comparable with them."
+
+readout_params: {}
