@@ -27,7 +27,8 @@ __all__ = ["write_matrix_skeleton", "plan_init", "skeleton_entries", "project_de
 _PLAIN = re.compile(r"^[A-Za-z0-9_./-]+$")
 
 #: ``defaults.cpus`` of a matrix ``plan init`` writes. A planned extract unit decodes with ``cpus - 1`` workers, so the
-#: ``bridge check`` commands ``plan init`` prints measure the profile at that count.
+#: ``bridge check`` commands ``plan init`` prints measure the profile at that count (a configured
+#: ``[resources] decode_workers`` below it caps both).
 SKELETON_CPUS = 8
 
 
@@ -105,7 +106,7 @@ def write_matrix_skeleton(suite: Any, *, model: str, launcher: str | None = None
         (f"  launcher: {json.dumps(launcher)}" if launcher is not None
          else "  launcher: null                    # null = the configured `launcher` (yavih-bench/yavih.toml, per site); a [launchers] name or a command"),
         "  env: {}",
-        f"  cpus: {SKELETON_CPUS}                           # per unit; a unit decodes with cpus - 1 workers: measure each profile at that count (bridge check --decode-workers)",
+        f"  cpus: {SKELETON_CPUS}                           # per unit; a unit decodes with cpus - 1 workers, or [resources] decode_workers when that is lower: measure each profile at that count (bridge check --decode-workers)",
         "  args: {}",
         "  allow_loopback: false",
         "bridges:                            # one entry per (bridge, benchmark, reading)",
@@ -227,11 +228,14 @@ def plan_init(suite: Any, *, model: str, launcher: str | None = None, out: str |
     rec["not_fetched"] = not_fetched
     rec["project"] = defaults["project"]
     rec["launcher_configured"] = defaults["launcher_configured"]
+    from yavih.resources import configured_decode_workers
+
+    workers = min(SKELETON_CPUS - 1, configured_decode_workers() or SKELETON_CPUS)  # what a unit of this matrix will decode with here
     commands = []
     for ent in rec["entries"]:
         script, profile = _shown(root / ent["script"]), _shown(root / ent["profile"])
         arg = f" --arg reading={ent['reading']}" if ent["args"] else ""
-        commands.append(f"yavih bridge check {script} --bench {ent['benchmark']}{arg} --decode-workers {SKELETON_CPUS - 1} --out {profile}")
+        commands.append(f"yavih bridge check {script} --bench {ent['benchmark']}{arg} --decode-workers {workers} --out {profile}")
     rec["plan"] = str(plan_file(model).resolve())
     commands.append(f"yavih plan build {_shown(path)} --out {_shown(Path(rec['plan']))}")
     rec["next"] = commands

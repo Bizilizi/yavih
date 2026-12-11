@@ -410,14 +410,21 @@ def _run_extract(unit: Unit, *, env: dict[str, str], log_path: str, cpus: int | 
     """Spawn ``launcher + cmd``, tee output to the log and to stderr, forward signals; returns
     ``(returncode, killed_by_signal)``. With ``cpus`` (``--cpus``, a slot's share, or the usable CPUs when fewer
     than planned) the child's ``--decode-workers`` is rewritten to ``cpus - 1`` (decode workers =
-    cpus − 1). ``launcher`` is the resolved launcher (``_run_unit`` resolves it before the unit is marked running)."""
+    cpus − 1). A configured count (``YAVIH_DECODE_WORKERS`` / ``[resources] decode_workers``) caps it either way: the
+    machine that runs the unit decides how many of its CPUs decode. ``launcher`` is the resolved launcher (``_run_unit`` resolves it before the unit is marked running)."""
     from yavih.plan.units import resolve_path
 
     argv = build_command(unit, launcher)
-    if cpus is not None and "--decode-workers" in argv:
+    if "--decode-workers" in argv:
         i = argv.index("--decode-workers")
         if i + 1 < len(argv):
-            argv[i + 1] = str(max(1, cpus - 1))
+            from yavih.resources import configured_decode_workers
+
+            cap = configured_decode_workers(env)
+            if cpus is not None:
+                argv[i + 1] = str(max(1, cpus - 1))
+            if cap is not None and argv[i + 1].isdigit() and int(argv[i + 1]) > cap:
+                argv[i + 1] = str(cap)
     cwd = resolve_path(unit, unit.cwd) if unit.cwd else None
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     with open(log_path, "ab") as log:

@@ -42,6 +42,7 @@ __all__ = [
     "memory_limit_bytes",
     "ram_budget_bytes",
     "decode_workers",
+    "configured_decode_workers",
     "describe",
 ]
 
@@ -199,6 +200,14 @@ def _workers(env: Mapping[str, str] | None, settings: Any = None) -> tuple[int, 
     n, source, allocated = cpu_limit(env, settings=settings)
     w = n - 1 if allocated else n // 2
     return max(1, min(MAX_DECODE_WORKERS, w)), f"{'cpus - 1' if allocated else 'cpus // 2'} ({source})"
+
+
+def configured_decode_workers(env: Mapping[str, str] | None = None) -> int | None:
+    """The decode workers someone configured (``YAVIH_DECODE_WORKERS``, read from ``env`` first when given, or
+    ``[resources] decode_workers``), else ``None``. ``exec`` caps a planned unit's ``--decode-workers`` at it: the
+    matrix says how many CPUs a unit asks for, the machine that runs it says how many of them may decode."""
+    conf = (_configured("decode_workers", env) if env is not None else None) or _configured("decode_workers", None)
+    return max(1, min(MAX_DECODE_WORKERS, int(conf[0]))) if conf is not None else None
 
 
 def decode_workers(env: Mapping[str, str] | None = None) -> int:

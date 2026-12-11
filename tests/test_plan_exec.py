@@ -209,6 +209,17 @@ def test_slots_run_concurrently_with_gpu_and_cpu_packing(workspace):
     assert U.check_done(us[0]) is None and U.check_done(us[2]) == "done"
 
 
+def test_a_configured_decode_worker_count_caps_the_planned_one(workspace, monkeypatch):
+    root, script = workspace
+    us = [fake_unit(root, script, mode="env", shard=(i, 2), launcher=python_launcher(), extra_argv=["--decode-workers", "3"]) for i in range(2)]
+    plan = _plan(root, *us)
+    res = X.exec_unit(plan, index=0)
+    assert "ARGV=--decode-workers 3" in open(res["log"]).read()  # nothing configured: as planned
+    monkeypatch.setenv("YAVIH_DECODE_WORKERS", "2")
+    res = X.exec_unit(plan, index=1)
+    assert res["status"] == "done" and "ARGV=--decode-workers 2" in open(res["log"]).read()  # the machine's cap wins
+
+
 def test_slots_exit_code_is_the_worst(workspace):
     root, script = workspace
     a = fake_unit(root, script, mode="ok", shard=(0, 2), launcher=python_launcher())

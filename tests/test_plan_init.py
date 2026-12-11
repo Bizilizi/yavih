@@ -50,6 +50,15 @@ def test_skeleton_written_and_bridges_created(tmp_path, runs_dir):
     assert "--bench vggsounder --arg reading=v --decode-workers 7 --out " in nxt[3] and nxt[3].endswith("toy-vggsounder-v.profile.json")
 
 
+def test_the_printed_bridge_check_respects_a_configured_worker_count(tmp_path, runs_dir, monkeypatch):
+    monkeypatch.setenv("YAVIH_DECODE_WORKERS", "4")  # a smaller machine: units of this matrix decode with 4, not cpus - 1
+    rec = plan_init("minimal", model="toy", launcher="python", out=tmp_path / "matrix.yaml")
+    assert all(" --decode-workers 4 " in c for c in rec["next"][:-1]), rec["next"]
+    monkeypatch.setenv("YAVIH_DECODE_WORKERS", "12")  # more than the matrix's cpus leave: cpus - 1
+    rec = plan_init("minimal", model="toy", launcher="python", out=tmp_path / "matrix.yaml", force=True)
+    assert all(" --decode-workers 7 " in c for c in rec["next"][:-1]), rec["next"]
+
+
 def test_skeleton_loads_through_load_matrix_once_profiles_exist(tmp_path, runs_dir):
     m = tmp_path / "matrix.yaml"
     rec = plan_init("default", model="toy", launcher="python", out=m)
