@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: fold00
+  rows:
+  - MHMCfJnGaZ4__U__S500---1025.570-1040.840
+  - z8agurCW810__U__S14---0149.190-0157.050

@@ -1,0 +1,181 @@
+# yavih benchmark folder — VoxLingua107 spoken language identification in HEAR 2021's vox_lingua_top10 task (schema 3).
+schema_version: 3
+name: voxlingua107
+aliases: []
+title: VoxLingua107 spoken language identification (HEAR 2021 top-10 dev languages, 5-fold CV, mean top-1 accuracy)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: VoxLingua107
+  title: "VoxLingua107: a Dataset for Spoken Language Recognition"
+  venue: "Valk & Alumäe · IEEE SLT 2021"
+  abstract: >-
+    Short speech segments cut from YouTube videos, labelled with the language of the video. HEAR 2021 takes the
+    972 human-validated development clips of its ten most frequent languages; the task is to name a clip's
+    language, and the score is top-1 accuracy averaged over HEAR's five cross-validation folds.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: d5f890ea3a9f14b1338938d3c10042f174137a2d9340730d82b7b7b44ded84b2
+    input_hash: 26acdbb76a2df37c340f8e87578c5c7e3558defaee6dccc757e3729f2b4fc671
+
+source:
+  kind: public_url
+  urls:
+    - "https://cs.taltech.ee/staff/tanel.alumae/data/voxlingua107/"
+    - "https://cs.taltech.ee/staff/tanel.alumae/data/voxlingua107/dev.zip"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+    - "https://zenodo.org/records/6332517"
+  licence: "Creative Commons Attribution 4.0 International (CC BY 4.0); the copyright of the audio remains with the owners of the source videos (dataset page)"
+  revision: "dev.zip md5 07fbd4732c97f28c10ec8dcfed4f600e"   # the file HEAR 2021 pinned; served unchanged (Last-Modified 2023-03-30)
+  bytes: 444130458            # dev.zip (1 609 wavs of 33 languages); the 972 extracted wavs are 308 319 562 B
+  sha256:
+    dev.zip: 54c352d2ecbcbc03a4bb24151750a287573a5c2738636387a2240700bb89d2d2
+    dev.zip.members: c8061d397c8c0df2211c6bc1135cd8bc0ab0c9216a67377a0a581be571a92de9   # sha256 of `unzip -Z1 dev.zip` (the member names, archive order)
+    dev.sha256sum: a0e84f10be781a6f1f36394737cc0f88e3c9aa87af1355ddc4f4d28aea6b0df8   # sha256 of `sha256sum` over the 972 extracted wavs, C-locale path order (02_verify.sh)
+  notes: >-
+    VoxLingua107's development set, downloaded from the dataset's own page at TalTech (no account or agreement):
+    one zip of 1 609 human-validated wavs of 33 languages, 16 kHz mono. HEAR 2021 pinned its md5
+    (07fbd4732c97f28c10ec8dcfed4f600e) at an earlier address that no longer answers (bark.phon.ioc.ee); the file
+    the dataset page serves today has that md5. make_manifest.py re-derives HEAR's top-10 selection and folds from
+    the archive's member names; HEAR's own build of the task is public (Zenodo record 6332517,
+    hear2021-vox_lingua_top10-hear2021-full-48000.tar.gz, 0.86 GB, md5 7fdbe75cbae48f30374c9186a3b841cf), and
+    make_manifest.py --hear-archive compares its fold files with the manifest clip by clip: run 2026-12-08 on the
+    md5-verified archive, all 972 clips are in HEAR's fold with HEAR's label (195 / 195 / 194 / 194 / 194), none
+    missing or extra.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "one public download of dev.zip (0.44 GB) from the dataset page at TalTech and the extraction of 972 wavs, by yavih bench prepare voxlingua107 01"
+budget:
+  clips: {fold00: 195, fold01: 195, fold02: 194, fold03: 194, fold04: 194}
+  media_gb: 0.308             # measured: the 972 staged wavs, 308 319 562 B (dev.zip itself, 0.44 GB, can be deleted after step 01)
+  extract_min_per_1k_clips_ref: 0.5   # TODO: not measured (no model run on the staged data yet); crema_d's value, 5 s clips: these are 18.64 s
+  probe_minutes_ref: {clf: 5}         # TODO: not measured (no model run on the staged data yet); crema_d's value, 7 438 clips: these are 972
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 817528b0349229658cafdbf982503e73f62e531593aec6a92dc7f7e81e964fab
+  classes: classes.csv
+  classes_sha256: 1c7f8e3bf5491aa1c8e72649cfcad8236f5e69d00234461f1b22def0b3a01d42
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    video_id: {type: str, role: extra}     # the source YouTube video; HEAR's folds are drawn over files, so a video's clips can span several folds
+  upstream:
+    source: "VoxLingua107 dev.zip (cs.taltech.ee/staff/tanel.alumae/data/voxlingua107/dev.zip, HEAR's md5 07fbd473…): its member list"
+    sha256: 54c352d2ecbcbc03a4bb24151750a287573a5c2738636387a2240700bb89d2d2
+    rows: 1609
+    note: "rows = dev.zip's wavs in archive order, the ten most frequent languages kept; clip_id = the file stem (HEAR's unique_filestem); split = HEAR's fold (re-derived, make_manifest.py; equal to HEAR's fold files, --hear-archive); labels = the language folder; no train draw"
+    upstream_files:
+      voxlingua107/dev.zip: 54c352d2ecbcbc03a4bb24151750a287573a5c2738636387a2240700bb89d2d2
+      voxlingua107/dev.zip.members: c8061d397c8c0df2211c6bc1135cd8bc0ab0c9216a67377a0a581be571a92de9
+      # read by make_manifest.py --hear-archive (the cross-check, not the freeze): HEAR's archive (md5 7fdbe75cbae48f30374c9186a3b841cf) and its fold files
+      zenodo/6332517/hear2021-vox_lingua_top10-hear2021-full-48000.tar.gz: 8bcdd670b5153192de9c00e4fba781b86959d858691c6ca6f65c72297a05a5c9
+      hear2021/vox_lingua_top10-hear2021-full/fold00.json: 2b7661e0305c026200368fedc0e3b672605e1a16643bb6f65d4d481bc5efab7d
+      hear2021/vox_lingua_top10-hear2021-full/fold01.json: bef795757cce60cdd83da18dfeaac24f485874b3d16216b40a12fc320dd72f54
+      hear2021/vox_lingua_top10-hear2021-full/fold02.json: 4f2c9330766f8a161e5971e5c4b0c218c46a7c21a0b6c7698fca724588df37ae
+      hear2021/vox_lingua_top10-hear2021-full/fold03.json: 96be3d8e59545c43d450e5f44ee5496ebb0d72f1893f0bb0ce3527830c68f8d6
+      hear2021/vox_lingua_top10-hear2021-full/fold04.json: e23b064a430793a9595e0511dac68a911483c9551336140a67d5e866901732cf
+      hear2021/vox_lingua_top10-hear2021-full/labelvocabulary.csv: 25ccbd62c47586cd886b6021f6dd947d1fc46fc87bb4968c230fdfc48ec5a53c
+      hear2021/vox_lingua_top10-hear2021-full/task_metadata.json: 551b979cf0fd67e19795a79da6f7c9d1ef2837268e2be096e1a2241fa751cf96
+    curation:
+      total_upstream: 1609
+      per_split:
+        fold00: {listed: 195, staged: 195, missing: 0}
+        fold01: {listed: 195, staged: 195, missing: 0}
+        fold02: {listed: 194, staged: 194, missing: 0}
+        fold03: {listed: 194, staged: 194, missing: 0}
+        fold04: {listed: 194, staged: 194, missing: 0}
+      excluded:
+        "language not among the 10 most frequent of the dev set (HEAR's select_top_k_categories)": 637
+      short_clips: 0              # no protocol clip length (clip_seconds null); 1.70–19.93 s clips, HEAR trims or pads them to 18.64 s
+      leakage_audit:
+        against: "source YouTube videos across HEAR's 5 folds (drawn over files, not videos): 131 of 758 videos in several folds; kept, HEAR's protocol"
+        excluded: 0
+      # invariant: 2 × 195 + 3 × 194 + 637 == 1609
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold00, fold01, fold02, fold03, fold04]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/voxlingua107"
+      description: "the staged development set: dev/<language>/<YouTube id>__U__S<n>---<start>-<end>.wav (972 wavs of the ten languages, 16 kHz mono PCM_16, 1.70–19.93 s), extracted from dev.zip, which step 01 keeps next to it unless KEEP_ZIP=0"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the VoxLingua107 dev wav exactly as stored (RIFF PCM_16, 16 kHz, mono, 1.70 to 19.93 s); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # HEAR's scorer is copied into hear_score.py (heareval's wheel pins numpy 1.19 and TensorFlow)
+
+protocol:
+  clip_seconds: null            # clips vary from 1.70 to 19.93 s; HEAR trims or pads each to 18.64 s in its own preprocessing (a bridge default here)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the four other folds
+  views: none
+
+metrics:
+  headline: top1_acc_mean
+  list: [top1_acc_mean, top1_acc_std, top1_acc_per_fold, n_folds, n_eval]
+  floors: [top1_acc_floor]
+  controls: []
+  chance: {top1_acc_mean: 0.1}
+  ci: {top1_acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: HEAR's top1_acc (hear-eval-kit Top1Accuracy, copied into hear_score.py) per held-out fold, mean of 5; top1_acc_std is the sample std (ddof 1). HEAR's mAP, d_prime, aucroc: not computed."
+    - "Task and folds re-derived from dev.zip's member names with copied hear-preprocess code (hear_split.py); equal to HEAR's fold files (Zenodo 6332517): 972 of 972 clips, same fold, same language."
+    - "Chance is 0.100 (10 languages), above the floor here: the floor (each fold's train-majority language) is 0.083 on the full set (--sample: top1_acc_floor). An interval reaching 0.100: no result."
+    - "Wilson 95 % interval over the 972 pooled rows: about ±0.031 at 0.5, ±0.027 at 0.75, ±0.019 at 0.9; one fold of 195 rows: about ±0.07. Treat gaps below 0.03 at one seed as unresolved."
+    - "HEAR's folds are drawn over files: 131 of the 758 source YouTube videos have clips in several folds, so channel and speaker identity can help; numbers are optimistic against a video-grouped split."
+    - "HEAR's leaderboard trains an MLP on 3 folds (the next fold validates, grid search); this probe trains on 4 and carves validation rows from them: close, not identical numbers."
+    - "Not comparable: the paper's protocol (107-language training set, error rate on the 33-language dev set), X-ARES' voxlingua33, MTEB/MAEB's VoxLingua107_Top10 (same ten languages, own random CV)."
+    - "HEAR feeds every model the first 18.64 s of a clip, zero-padded to 18.64 s (47 of 972 clips are longer), resampled with soxr: the bridge template's default, declared per model, not the protocol."
+readout_params: {}
