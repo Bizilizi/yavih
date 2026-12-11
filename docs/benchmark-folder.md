@@ -772,29 +772,37 @@ The full index with descriptions, media and sources is [benchmarks/README.md](..
 | ave_causal | stream | none | video, audio | `sec_acc_gru` | yes |
 | avrobustbench (alias `vggsound_2c`) | clf | single | video, audio (materialized) | `macc` | yes |
 | avsync | clf | single | video, audio (materialized) | `acc` | yes |
+| charades | clf | multi | video | `map` |  |
 | crema_d | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
 | diving48 | clf | single | video | `acc` |  |
 | epic100_anticipation_stream | stream | none | video, audio | `mt5r_action_gru` | yes |
 | epic_sounds_det (alias `epic_sounds_detection`) | epic_sounds_det | multi | audio | `map_avg` | yes |
 | esc50 | clf (5 folds) | single | audio | `acc_mean` |  |
+| fma_small_genre | clf | single | audio | `acc` |  |
+| fsd18_kaggle | clf | single | audio | `map_at_3` | yes |
 | fsd50k | clf | multi | audio | `map` |  |
 | in1k (aliases `imagenet1k`, `imagenet`) | clf | single | image | `acc` |  |
 | k400 | clf | single | video | `acc` |  |
+| libricount | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
 | llp_avvp | llp_avvp | multi | video, audio | `seg_type_av` | yes |
 | mimetics | clf | single | video | `acc` | yes |
 | nsynth | clf | single | audio | `pitch_acc` | yes |
 | nyuv2_depth | grid | none (targets) | image | `d1` | yes |
 | perception_test_action_loc | perception_test_action_loc | multi | video, audio | `tmap` | yes |
 | perception_test_sound_loc | perception_test_sound_loc | multi | video, audio | `tmap` | yes |
+| ravdess_emotion | clf (5 folds) | single | video, audio | `acc_mean` |  |
 | speech_commands | clf | single | audio | `top1_acc` | yes |
 | ssv2 | clf | single | video | `acc` |  |
 | thumos14_oad | stream | none | video, audio | `frame_map_gru` | yes |
+| ucf101 | ucf101 (4 folds) | single | video | `acc_mean` | yes |
 | unav100 | unav100 | multi | video, audio | `map_avg` | yes |
 | unav100_causal | stream | none | video, audio | `map_gru` | yes |
+| urbansound8k | clf (10 folds) | single | audio | `acc_mean` |  |
 | vggsound_retrieval | vggsound_retrieval | none | video, audio | `r@1` | yes |
 | vggsounder | clf | multi_sets | video, audio | `auc_pr` | yes, `external` |
 | vggsounder_retrieval | vggsounder_retrieval | none | video, audio | `r@1` | yes |
 | vggsounder_v2a | vggsounder_v2a | none | video (materialized) | `fd_passt` | yes, `external` |
 | vggss_box | box | box | video, audio | `iou_mean` |  |
 | vggss_loc | vggss_loc | none | video, audio | `ciou@0.5` | yes |
+| voxlingua107 | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
 <!-- yavih:bench-table folder end -->

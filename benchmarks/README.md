@@ -11,7 +11,7 @@ Grouped by each folder's `benchmark.yaml` `capability` tags (the vocabulary suit
 capabilities is listed under each.
 
 <!-- yavih:bench-table index begin (generated from each folder's benchmark.yaml: python -m yavih.doctables --write) -->
-### audio (8)
+### audio (14)
 
 | Benchmark | Description | Readout | Media | Source |
 |---|---|---|---|---|
@@ -19,25 +19,34 @@ capabilities is listed under each.
 | [crema_d](crema_d/README.md) | CREMA-D speech emotion recognition (6 emotions, HEAR 2021 5-fold CV, mean top-1 accuracy) | clf | audio | public (obtain: auto) |
 | [epic_sounds_det](epic_sounds_det/README.md) | EPIC-SOUNDS audio-based interaction detection (untrimmed kitchen recordings, 44 classes); alias `epic_sounds_detection` | epic_sounds_det | audio | public (obtain: auto) |
 | [esc50](esc50/README.md) | ESC-50 environmental sound classification (50 classes, official 5-fold CV, mean accuracy) | clf | audio | public (obtain: auto) |
+| [fma_small_genre](fma_small_genre/README.md) | FMA small top-level genre classification (8 balanced genres, official artist-filtered split, accuracy) | clf | audio | public (obtain: auto) |
+| [fsd18_kaggle](fsd18_kaggle/README.md) | FSDKaggle2018 41-class sound-event classification (Freesound clips, DCASE 2018 Task 2; accuracy and MAP@3) | clf | audio | public (obtain: auto) |
 | [fsd50k](fsd50k/README.md) | FSD50K 200-class multi-label audio tagging (Freesound clips, macro mAP) | clf | audio | public (obtain: auto) |
+| [libricount](libricount/README.md) | LibriCount speaker count estimation (0 to 10 speakers, HEAR 2021 5-fold CV, mean top-1 accuracy) | clf | audio | public (obtain: auto) |
 | [nsynth](nsynth/README.md) | NSynth Pitch (HEAR nsynth_pitch 5h) — 88-way pitch classification of 4 s synthesized notes, pitch and chroma accuracy | clf | audio | public (obtain: auto) |
 | [perception_test_sound_loc](perception_test_sound_loc/README.md) | Perception Test temporal sound localisation (challenge train / valid) | perception_test_sound_loc | video + audio | public (obtain: auto) |
+| [ravdess_emotion](ravdess_emotion/README.md) | RAVDESS acted emotion classification (8 emotions, audio / video / audio-visual, MVEB 5-fold CV, mean accuracy) | clf | video + audio | public (obtain: auto) |
 | [speech_commands](speech_commands/README.md) | Speech Commands v0.02 keyword spotting (HEAR 2021 speech_commands-v0.0.2-5h, 12 classes, top-1 accuracy) | clf | audio | public (obtain: auto) |
+| [urbansound8k](urbansound8k/README.md) | UrbanSound8K urban sound classification (10 classes, official 10-fold CV, mean accuracy) | clf | audio | public (obtain: auto) |
+| [voxlingua107](voxlingua107/README.md) | VoxLingua107 spoken language identification (HEAR 2021 top-10 dev languages, 5-fold CV, mean top-1 accuracy) | clf | audio | public (obtain: auto) |
 
-### visual (8)
+### visual (11)
 
 | Benchmark | Description | Readout | Media | Source |
 |---|---|---|---|---|
+| [charades](charades/README.md) | Charades 157-class multi-label activity classification (official v1 split, 7 811 train / 1 814 test videos, macro mAP) | clf | video | public (obtain: auto) |
 | [diving48](diving48/README.md) | Diving48 fine-grained dive classification (official V2 splits, 15 027 train / 1 970 test, 48 classes) | clf | video | public (obtain: auto) |
 | [in1k](in1k/README.md) | ImageNet-1K image classification (frozen 50/class train draw, full 50k val); aliases `imagenet1k`, `imagenet` | clf | image | manual portal (obtain: needs-licence) |
 | [k400](k400/README.md) | Kinetics-400 action recognition (Academic-Torrents _256 release, 400 classes, video-only probe) | clf | video | torrent (obtain: auto) |
 | [mimetics](mimetics/README.md) | Mimetics out-of-context action recognition (713 mimed YouTube clips of 50 Kinetics-400 classes; probe trained on Kinetics-400, video only) | clf | video | public (obtain: auto) |
 | [nyuv2_depth](nyuv2_depth/README.md) | NYUv2 dense depth (12 000 GeoNet train frames, 654 labelled test images, 14x14 grid) | grid | image | manual portal (obtain: manual-download) |
 | [perception_test_action_loc](perception_test_action_loc/README.md) | Perception Test temporal action localisation (challenge train / valid) | perception_test_action_loc | video + audio | public (obtain: auto) |
+| [ravdess_emotion](ravdess_emotion/README.md) | RAVDESS acted emotion classification (8 emotions, audio / video / audio-visual, MVEB 5-fold CV, mean accuracy) | clf | video + audio | public (obtain: auto) |
 | [ssv2](ssv2/README.md) | Something-Something-v2 temporal action classification (frozen 20k class-balanced train draw, full 24 777 val) | clf | video | manual portal (obtain: needs-licence) |
 | [thumos14_oad](thumos14_oad/README.md) | THUMOS'14 online action detection (streaming; 20 actions + background, per-frame mAP at 4 fps) | stream | video + audio | public (obtain: auto) |
+| [ucf101](ucf101/README.md) | UCF101 action recognition (the authors' three train/test splits, 13 320 clips, 101 classes) | ucf101 | video | public (obtain: auto) |
 
-### audio-visual (18)
+### audio-visual (19)
 
 | Benchmark | Description | Readout | Media | Source |
 |---|---|---|---|---|
@@ -51,6 +60,7 @@ capabilities is listed under each.
 | [llp_avvp](llp_avvp/README.md) | LLP audio-visual video parsing (25 classes, per-second audio and visual events, weakly supervised) | llp_avvp | video + audio | public (obtain: auto) |
 | [perception_test_action_loc](perception_test_action_loc/README.md) | Perception Test temporal action localisation (challenge train / valid) | perception_test_action_loc | video + audio | public (obtain: auto) |
 | [perception_test_sound_loc](perception_test_sound_loc/README.md) | Perception Test temporal sound localisation (challenge train / valid) | perception_test_sound_loc | video + audio | public (obtain: auto) |
+| [ravdess_emotion](ravdess_emotion/README.md) | RAVDESS acted emotion classification (8 emotions, audio / video / audio-visual, MVEB 5-fold CV, mean accuracy) | clf | video + audio | public (obtain: auto) |
 | [unav100](unav100/README.md) | UnAV-100 dense audio-visual event localization in untrimmed videos | unav100 | video + audio | public (obtain: auto) |
 | [unav100_causal](unav100_causal/README.md) | UnAV-100 causal audio-visual event recognition (streaming; 100 classes, one-second bins, multilabel) | stream | video + audio | public (obtain: auto) |
 | [vggsound_retrieval](vggsound_retrieval/README.md) | VGGSound test-set audio–video retrieval (A→V and V→A R@1 over 15 440 clips; the CAV-MAE Sync 1 545-clip subset alongside) | vggsound_retrieval | video + audio | public (obtain: needs-data-owner) |
@@ -60,7 +70,7 @@ capabilities is listed under each.
 | [vggss_box](vggss_box/README.md) | VGG-SS audio-conditioned single-box regression | box | video + audio | public (obtain: needs-data-owner) |
 | [vggss_loc](vggss_loc/README.md) | VGG-SS training-free sound-source localization (cIoU@0.5, AUC on heatmaps) | vggss_loc | video + audio | public (obtain: needs-data-owner) |
 
-### temporal (13)
+### temporal (14)
 
 | Benchmark | Description | Readout | Media | Source |
 |---|---|---|---|---|
@@ -68,6 +78,7 @@ capabilities is listed under each.
 | [ave](ave/README.md) | AVE audio-visual event localization (28 events + background, per-second labels) | seq | video + audio | public (obtain: auto) |
 | [ave_causal](ave_causal/README.md) | AVE causal per-second event recognition (streaming; 28 events + background) | stream | video + audio | public (obtain: auto) |
 | [avsync](avsync/README.md) | AV synchronization-offset classification (9 offsets, transient VGGSound clips, stationary floor) | clf | video + audio (materialized at prepare time) | derived (obtain: needs-data-owner) |
+| [charades](charades/README.md) | Charades 157-class multi-label activity classification (official v1 split, 7 811 train / 1 814 test videos, macro mAP) | clf | video | public (obtain: auto) |
 | [diving48](diving48/README.md) | Diving48 fine-grained dive classification (official V2 splits, 15 027 train / 1 970 test, 48 classes) | clf | video | public (obtain: auto) |
 | [epic100_anticipation_stream](epic100_anticipation_stream/README.md) | EPIC-KITCHENS-100 streaming action anticipation (tau_a = 1 s; verb, noun, action class-mean top-5 recall) | stream | video + audio | public (obtain: auto) |
 | [epic_sounds_det](epic_sounds_det/README.md) | EPIC-SOUNDS audio-based interaction detection (untrimmed kitchen recordings, 44 classes); alias `epic_sounds_detection` | epic_sounds_det | audio | public (obtain: auto) |
@@ -144,31 +155,39 @@ Read the folder's `setup.md` first, before downloading anything or writing a bri
 [ave_causal](ave_causal/setup.md) ·
 [avrobustbench](avrobustbench/setup.md) ·
 [avsync](avsync/setup.md) ·
+[charades](charades/setup.md) ·
 [crema_d](crema_d/setup.md) ·
 [diving48](diving48/setup.md) ·
 [epic100_anticipation_stream](epic100_anticipation_stream/setup.md) ·
 [epic_sounds_det](epic_sounds_det/setup.md) ·
 [esc50](esc50/setup.md) ·
+[fma_small_genre](fma_small_genre/setup.md) ·
+[fsd18_kaggle](fsd18_kaggle/setup.md) ·
 [fsd50k](fsd50k/setup.md) ·
 [in1k](in1k/setup.md) ·
 [k400](k400/setup.md) ·
+[libricount](libricount/setup.md) ·
 [llp_avvp](llp_avvp/setup.md) ·
 [mimetics](mimetics/setup.md) ·
 [nsynth](nsynth/setup.md) ·
 [nyuv2_depth](nyuv2_depth/setup.md) ·
 [perception_test_action_loc](perception_test_action_loc/setup.md) ·
 [perception_test_sound_loc](perception_test_sound_loc/setup.md) ·
+[ravdess_emotion](ravdess_emotion/setup.md) ·
 [speech_commands](speech_commands/setup.md) ·
 [ssv2](ssv2/setup.md) ·
 [thumos14_oad](thumos14_oad/setup.md) ·
+[ucf101](ucf101/setup.md) ·
 [unav100](unav100/setup.md) ·
 [unav100_causal](unav100_causal/setup.md) ·
+[urbansound8k](urbansound8k/setup.md) ·
 [vggsound_retrieval](vggsound_retrieval/setup.md) ·
 [vggsounder](vggsounder/setup.md) ·
 [vggsounder_retrieval](vggsounder_retrieval/setup.md) ·
 [vggsounder_v2a](vggsounder_v2a/setup.md) ·
 [vggss_box](vggss_box/setup.md) ·
-[vggss_loc](vggss_loc/setup.md).
+[vggss_loc](vggss_loc/setup.md) ·
+[voxlingua107](voxlingua107/setup.md).
 <!-- yavih:bench-table setup_links end -->
 
 ## Adding a benchmark, and the checks that pin these documents
