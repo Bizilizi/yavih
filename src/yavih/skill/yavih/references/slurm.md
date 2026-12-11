@@ -5,8 +5,8 @@ No SLURM? Skip to [Without SLURM](#without-slurm-workstation-docker-kubernetes):
 sbatch; everything below is a template you adapt.
 
 Paths follow the project layout: the matrix is `yavih-bench/matrices/<model>.yaml` (its `out: null` = the
-configured runs root), plan files are run state under `$R/_plans/` with `R=$(yavih config get runs.root)` (never in
-`yavih-bench/`), and the report reads `"$R/*"`. Below, `plan.jsonl` is the full plan `$R/_plans/<model>.jsonl` and
+configured runs root), plan files are run state under `$R/_plans/` with `R=$(yavih config get runs.root)` (by default
+`yavih-bench/runs`, which git ignores; never next to the matrices or bridges), and the report reads `"$R/*"`. Below, `plan.jsonl` is the full plan `$R/_plans/<model>.jsonl` and
 `pending.<kind>.jsonl` a pending file next to it.
 
 The unit of scheduling is one line of `plan.jsonl`; one array task runs
@@ -96,7 +96,7 @@ mkdir -p yavih-bench/logs                         # sbatch --output lands there 
 MODEL=mymodel                                     # your model name
 M=yavih-bench/matrices/$MODEL.yaml                # paths in the matrix are relative to it
 R=$(yavih config get runs.root)                   # the configured runs root (the matrix's out: null)
-P=$R/_plans                                       # plan files are run state: under the runs root, never in yavih-bench/
+P=$R/_plans                                       # plan files are run state: under the runs root, never among the committed files
 yavih plan build "$M" --out "$P/$MODEL.jsonl"     # full plan; plan status reads this one
 for KIND in extract probe report; do
   while :; do
@@ -316,7 +316,7 @@ a second task on the same shard (a requeue while the first still runs, a pod res
 The plan, `exec` and the records are the same everywhere; only who starts the units differs.
 
 ```bash
-P=$(yavih config get runs.root)/_plans                 # plan files: under the runs root, never in yavih-bench/
+P=$(yavih config get runs.root)/_plans                 # plan files: under the runs root, never among the committed files
 yavih plan build yavih-bench/matrices/mymodel.yaml --out $P/mymodel.jsonl
 yavih plan run $P/mymodel.jsonl --local                # every pending unit, dependencies first, one at a time
 yavih plan run $P/mymodel.jsonl --local --slots 2      # two at a time, unit g on the g-th visible GPU

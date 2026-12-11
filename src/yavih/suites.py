@@ -565,7 +565,7 @@ def completeness(suite: Suite | str, records: Iterable[Mapping[str, Any]], *, mo
                     found = seen.get((e.benchmark, model, r), [])
                     row["status"] = "done" if found else "missing"
                     if not found and (e.benchmark, model, r) in partial:
-                        row["note"] = "partial only (plan build --sample)"
+                        row["note"] = "partial only (a smoke or --sample run)"
                     elif found and not any(x.get("status") == "ok" for x in found):
                         row["note"] = ", ".join(sorted({str(x.get("status")) for x in found}))
                     elif found and not any(x.get("standard") for x in found if x.get("status") == "ok"):

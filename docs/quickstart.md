@@ -156,7 +156,7 @@ bridges:
 
 ```bash
 M=yavih-bench/matrices/mymodel.yaml
-P=$RUNS/_plans                            # plan files are run state: under the runs root, never in yavih-bench/
+P=$RUNS/_plans                            # plan files are run state: under the runs root, never among the committed files
 yavih plan smoke $M --out $P/mymodel-smoke.jsonl && yavih plan run $P/mymodel-smoke.jsonl --local   # the smoke run first: a few rows per split, the ones each benchmark names
 yavih plan build $M --out $P/mymodel.jsonl                 # extract shards (GPU) -> probe (CPU/GPU) -> report
 yavih exec $P/mymodel.jsonl --index $SLURM_ARRAY_TASK_ID --deadline slurm   # one unit; idempotent; exit 4 = resubmit

@@ -179,7 +179,9 @@ wav, sr = audio(a, ranges)                            # float32 [L, C] at the na
 With `canaries=K` the reader yields, after a shard's regular rows, `K` Samples that are exact copies of regular
 rows of the same shard. They are drawn without replacement by
 `default_rng(sha256(f"{manifest_hash}:{split}:{shard_index}:{canary_seed}"))` from rows at least `2 * batch_size`
-positions before the end of the shard; the effective count is `min(K, n_rows_in_shard // 4)`. A canary carries
+positions before the end of the shard; the effective count is `min(K, n_rows_in_shard // 4)`. A shard too short
+for that has none, as most shards of a smoke run: `_meta.json` then records `canary.n: 0`, and its `max_rel_l2` of 0
+is no measurement (`bridge check` made the batch and order passes before). A canary carries
 the private `_canary_of = row` (never in `meta`: a bridge cannot tell a canary from its original) and its own
 opaque `path` handles, so a feature cache keyed on the path cannot replay the original. A cache keyed on a hash
 of the bytes cannot be detected this way and stays forbidden by the guardrails.

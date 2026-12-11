@@ -47,7 +47,9 @@ the box head does as well with another clip's audio tokens (visual saliency, not
 model whose video tokens are computed without the audio; for a model that mixes audio into its video
 tokens the control decides nothing, since those tokens still carry the clip's own audio: declare
 `describe()["fused"]: true` and both controls are recorded `null`, not run). The report
-greys such rows (`~~value~~` in md, `flag=below_floor` in csv) — never un-grey them by hand.
+greys such rows (`~~value~~` in md, `flag=below_floor` in csv) — never un-grey them by hand. The flag is about
+the interval: a value above its floor whose CI lower bound reaches the floor is `below_floor` too, which is the
+usual reading of a smoke or `--sample` run (a few rows, and the floor of those rows, not the full split's).
 
 ## Eligibility (decided by `validate`, never by the probe)
 
