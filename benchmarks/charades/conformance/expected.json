@@ -1,0 +1,48 @@
+{
+ "benchmark": "charades",
+ "generator": 1,
+ "population": {
+  "eval": 256,
+  "floor": 0,
+  "folds": 0,
+  "train": 256
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "b4118a7dcaaeae661a341988fdcc3ca09ce5cca7+dirty",
+  "externals": {},
+  "folder_source": {
+   "eval": null,
+   "reader": null
+  },
+  "protocol_hash": "64dc4caae140d36d813e9e87344557b56e3703d0ccc61d7c79921414afca1b6d",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "0a3d2a8f3392e813cab0b5bafba9be98e57bc7c902f09844789dc928141c032d",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "effective_pos_classes": 0.001,
+  "map": 0.001,
+  "map_floor": 0.001,
+  "n_eval": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {},
+   "controls": {},
+   "floors": {
+    "map_floor": 0.05777269108280255
+   },
+   "metrics": {
+    "effective_pos_classes": 155,
+    "map": 0.07711093812256058,
+    "n_eval": 256
+   }
+  }
+ }
+}

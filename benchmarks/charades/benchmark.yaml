@@ -1,0 +1,185 @@
+# charades: people read README.md, the agent reads setup.md first.
+# Values under `manifest` are produced by make_manifest.py from the official Charades v1 annotation files
+# (`--check` confirms them). The protocol is the official video-level classification of Charades_v1_classify.m
+# (in Charades.zip): the v1 train/test split, the 157 classes, MAP over the labelled test videos.
+schema_version: 3
+name: charades
+aliases: []
+title: Charades 157-class multi-label activity classification (official v1 split, 7 811 train / 1 814 test videos, macro mAP)
+capability: [visual, temporal]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: Charades
+  title: "Hollywood in Homes: Crowdsourcing Data Collection for Activity Understanding"
+  venue: "Sigurdsson et al. · ECCV 2016"
+  abstract: >-
+    About 9 800 videos of everyday indoor activities, each acted out at home by a crowd worker following a
+    script, about 30 seconds long. Every video shows several of 157 actions at once (holding a cup, opening a
+    door, sitting in a chair), and the task is to name all actions that occur anywhere in it.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-08"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 64dc4caae140d36d813e9e87344557b56e3703d0ccc61d7c79921414afca1b6d
+    input_hash: 7d4abdf1cf2738b0c56c11c71e03c35791d4d7c55053d0479f90b8f765d494cd
+
+source:
+  kind: public_url
+  urls:
+    - "https://prior.allenai.org/projects/charades"
+    - "https://ai2-public-datasets.s3-us-west-2.amazonaws.com/charades/Charades.zip"
+    - "https://ai2-public-datasets.s3-us-west-2.amazonaws.com/charades/Charades_v1_480.zip"
+  licence: >-
+    Charades licence for non-commercial use (license.txt in Charades.zip, The Allen Institute for Artificial
+    Intelligence 2016): use by academic, non-profit or government-sponsored researchers, and for evaluation
+    elsewhere; no use in a for-profit enterprise, no modified public release and no distribution of the data to
+    third parties; only short segments or still images may be published, where needed to present results.
+  revision: "Charades v1 (annotations of 2017-05-15 in Charades.zip; Charades_v1_480.zip), AI2 bucket, Last-Modified 2021-02-04"
+  bytes: 16343066355           # Charades.zip (3 519 822 B) + Charades_v1_480.zip (16 339 546 533 B)
+  sha256:
+    "Charades.zip": "c616913ef79c2ddde06d9c562eae57bb8901d459d7568a0d27bf09cbf33ae866"
+    "Charades_v1_480.zip": "6e8325ffe5d9247dc89cdb507f552927836b24c8565b691dee22e3828a8a73c7"
+    "Charades_v1_train.csv": "59273c6dc2139ec7eb95b980fd26bc8529774b1ede0602f6ca90b546ed12f0fc"
+    "Charades_v1_test.csv": "8b8b207b55fb95b949018027f69d83bd46cd844d15834f8f592ee8e7446173eb"
+    "Charades_v1_classes.txt": "7b95127e60300d6a69849d161869eb3e9657fa320fc9e92b6f2c9403b49c1887"
+  notes: >-
+    The project page links AI2's public bucket. Charades.zip holds the annotations, the official scorers
+    (Charades_v1_classify.m, Charades_v1_localize.m), README.txt and license.txt. Charades_v1_480.zip holds
+    Charades_v1_480/<id>.mp4, the 9 848 videos scaled to 480p at their original frame rates (deflated members,
+    so the archive is extracted). Not used: the original-resolution Charades_v1.zip (58.8 GB), the 24 fps JPEG
+    frames Charades_v1_rgb.tar that SEVERE reads, the flow and fc7 feature archives, and the Charades Challenge
+    2017 hidden test set.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "Public download from AI2's bucket (3.5 MB annotations + 16.3 GB 480p videos, no account); yavih bench prepare charades 01-03 runs unattended"
+budget:
+  clips: {train: 7811, test: 1814}
+  media_gb: 16.23              # 16 233 936 472 B: the 9 625 Charades_v1_480/*.mp4 the manifest reads (stat of the staged files)
+  extract_min_per_1k_clips_ref: 0.9  # measured with the template's default (16 frames spread over the whole video): MAE ViT-B/16 per frame, RTX 4500 Ada (shared), 4 decode workers: all 9 625 clips in 498 s of extract wall (19.3 clips/s)
+  probe_minutes_ref: {clf: 1}         # measured: full clf probe, seed 0, on those 16 x 768 fp16 tokens (7 811 train / 1 814 test): 57.7 s wall (fit 51.4 s)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: "1669957bee33aa74d7a3fee87a0e868ed84ef301b7149f5d9783f7aadce8f34d"
+  classes: classes.csv
+  classes_sha256: "729f42dc20a93fc083c500deac0b04686be4670e44bf18e792f6c48871bec53d"
+  key: clip_id
+  label:
+    column: labels
+    kind: multi
+    sep: ";"
+    class_key: mid
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_media: {type: str, role: media, stream: video}   # Charades_v1_480/<id>.mp4
+    length_s: {type: float, role: extra}                  # the official `length` column, seconds (as published)
+    verified: {type: str, role: extra}                    # the official `verified` column, Yes | No (provenance; never handed over)
+  upstream:
+    source: "official Charades v1 release (AI2), Charades.zip: Charades_v1_train.csv + Charades_v1_test.csv + Charades_v1_classes.txt"
+    sha256: "8b8b207b55fb95b949018027f69d83bd46cd844d15834f8f592ee8e7446173eb"
+    rows: 9848
+    note: >-
+      One row per labelled video, in file order (Charades_v1_train.csv then Charades_v1_test.csv): clip_id = id,
+      rel_media = Charades_v1_480/<id>.mp4, labels = the distinct classes of the actions field (c000-c156) sorted
+      by index, length_s and verified as published. The 174 train and 49 test videos with an empty actions field
+      are excluded, as the official scorer (it never assigns them an id) and SEVERE's frame lists (7 811 / 1 814)
+      drop them. verified = No videos (363 train / 90 test listed) stay. No cap. Train and test share no id and no
+      subject (214 / 53 subjects); every class has a positive in both splits (test: 6 to 430).
+    upstream_files:
+      "Charades.zip": "c616913ef79c2ddde06d9c562eae57bb8901d459d7568a0d27bf09cbf33ae866"
+      "Charades_v1_train.csv": "59273c6dc2139ec7eb95b980fd26bc8529774b1ede0602f6ca90b546ed12f0fc"
+      "Charades_v1_test.csv": "8b8b207b55fb95b949018027f69d83bd46cd844d15834f8f592ee8e7446173eb"
+      "Charades_v1_classes.txt": "7b95127e60300d6a69849d161869eb3e9657fa320fc9e92b6f2c9403b49c1887"
+    curation:
+      total_upstream: 9848
+      per_split:
+        train: {listed: 7811, staged: 7811, missing: 0}
+        test: {listed: 1814, staged: 1814, missing: 0}
+      excluded:
+        train_no_actions: 174
+        test_no_actions: 49
+      short_clips: 0
+      leakage_audit: {against: "train/test id and subject overlap of the two CSVs (asserted empty)", excluded: 0}
+
+splits:
+  train: [train]
+  eval: [test]
+  floor: []
+  folds: null
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  video:
+    storage: file
+    kind: video
+    media_column: rel_media
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/charades"
+      description: >-
+        Charades root: Charades_v1_480/<id>.mp4 (the directory of Charades_v1_480.zip, 9 848 files, 16.6 GB; the
+        manifest uses 9 625) next to Charades/ (the 13 files of Charades.zip: Charades_v1_train.csv,
+        Charades_v1_test.csv, Charades_v1_classes.txt, Charades_v1_classify.m, license.txt, ...) and the two zips.
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    video: >-
+      the Charades 480p mp4 exactly as stored (h264 video with an AAC audio track; 480 pixels on the longer side, aspect and orientation kept: 480x270 for 4 189 videos, 270x480 for 1 898, 480x360 for 1 874, 360x480 for 749, 16 other shapes for 915; 2.37-194.39 s, median 30.6 s; 32 to 3 944 frames at the source's own rate, 6 to 120 fps, about 30 for most), byte for byte; nothing decoded, cut, re-timed, resized or cropped
+  info:
+    video: [duration_s, fps, n_frames, width, height, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                  # the official scorer is MATLAB (Charades_v1_classify.m); yavih's core map computes its MAP
+
+protocol:
+  clip_seconds: null          # videos run 2.3-194 s (train) and 3.1-72 s (test), about 30 s typically
+  train_draw: null            # all 7 811 labelled train videos; no cap
+  views: none
+
+metrics:
+  headline: map
+  list: [map, effective_pos_classes, n_eval]
+  floors: [map_floor]
+  controls: []
+  chance: {map: 0.057181}       # macro AP of constant scores = mean per-class test prevalence (16 285 positives / (157 × 1 814)) = map_floor; random scores average 0.0609
+  ci: {}
+  aggregation: null
+  notes:
+    - "map is the MAP of the official Charades_v1_classify.m: per-class non-interpolated AP over the 1 814 labelled test videos, unweighted mean over the 157 classes."
+    - "The official script ranks tied scores in file order; yavih's map scores a tie group at one threshold (sklearn). 4 pairs of test videos are the same file, so they always tie: a difference near 1e-5."
+    - "The floor scores every video with the train class prevalence (one constant per class): AP = test prevalence, map_floor = 0.0572. Random scores earn more, about 0.061: rare classes lift a random AP."
+    - "No interval is reported: the clip bootstrap of macro AP lies above the estimate here (map 0.107 gave [0.107, 0.117]). Its width, 0.010 at 0.11 and 0.015 at 0.19, says gaps below 0.01 are unresolved."
+    - "SEVERE fine-tunes end to end (PySlowFast, 10 x 3 views max-pooled); VideoGLUE trains a frozen attention pooler on 6 fps clips (4 x 3 views). Neither number is a one-view frozen probe."
+    - "VideoGLUE reports tf_keras AUC(curve='PR'), an interpolated 200-threshold PR area, on unreleased clip-level TFRecords: not the quantity or the population of map."
+    - "The official script also prints WAP (AP weighted by class size); it is not reported. 363 train / 90 test videos have verified = No and are scored, as in every protocol."
+
+readout_params: {}

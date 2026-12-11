@@ -1,0 +1,12 @@
+# charades: README figures (python -m yavih.previews charades). The Charades licence (license.txt in Charades.zip)
+# forbids distributing the data to third parties and grants publishing stills only in an academic publication, and
+# the videos show private people in their homes: the page uses the data-free `classes` kind and shows no media.
+schema_version: 1
+figures:
+- id: preview
+  kind: classes
+  split: test
+  rows: []
+  options:
+    n: 32
+    seed: 0

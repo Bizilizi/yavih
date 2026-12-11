@@ -1,0 +1,158 @@
+index,name,mid
+0,Holding some clothes,c000
+1,Putting clothes somewhere,c001
+2,Taking some clothes from somewhere,c002
+3,Throwing clothes somewhere,c003
+4,Tidying some clothes,c004
+5,Washing some clothes,c005
+6,Closing a door,c006
+7,Fixing a door,c007
+8,Opening a door,c008
+9,Putting something on a table,c009
+10,Sitting on a table,c010
+11,Sitting at a table,c011
+12,Tidying up a table,c012
+13,Washing a table,c013
+14,Working at a table,c014
+15,Holding a phone/camera,c015
+16,Playing with a phone/camera,c016
+17,Putting a phone/camera somewhere,c017
+18,Taking a phone/camera from somewhere,c018
+19,Talking on a phone/camera,c019
+20,Holding a bag,c020
+21,Opening a bag,c021
+22,Putting a bag somewhere,c022
+23,Taking a bag from somewhere,c023
+24,Throwing a bag somewhere,c024
+25,Closing a book,c025
+26,Holding a book,c026
+27,Opening a book,c027
+28,Putting a book somewhere,c028
+29,Smiling at a book,c029
+30,Taking a book from somewhere,c030
+31,Throwing a book somewhere,c031
+32,Watching/Reading/Looking at a book,c032
+33,Holding a towel/s,c033
+34,Putting a towel/s somewhere,c034
+35,Taking a towel/s from somewhere,c035
+36,Throwing a towel/s somewhere,c036
+37,Tidying up a towel/s,c037
+38,Washing something with a towel,c038
+39,Closing a box,c039
+40,Holding a box,c040
+41,Opening a box,c041
+42,Putting a box somewhere,c042
+43,Taking a box from somewhere,c043
+44,Taking something from a box,c044
+45,Throwing a box somewhere,c045
+46,Closing a laptop,c046
+47,Holding a laptop,c047
+48,Opening a laptop,c048
+49,Putting a laptop somewhere,c049
+50,Taking a laptop from somewhere,c050
+51,Watching a laptop or something on a laptop,c051
+52,Working/Playing on a laptop,c052
+53,Holding a shoe/shoes,c053
+54,Putting shoes somewhere,c054
+55,Putting on shoe/shoes,c055
+56,Taking shoes from somewhere,c056
+57,Taking off some shoes,c057
+58,Throwing shoes somewhere,c058
+59,Sitting in a chair,c059
+60,Standing on a chair,c060
+61,Holding some food,c061
+62,Putting some food somewhere,c062
+63,Taking food from somewhere,c063
+64,Throwing food somewhere,c064
+65,Eating a sandwich,c065
+66,Making a sandwich,c066
+67,Holding a sandwich,c067
+68,Putting a sandwich somewhere,c068
+69,Taking a sandwich from somewhere,c069
+70,Holding a blanket,c070
+71,Putting a blanket somewhere,c071
+72,Snuggling with a blanket,c072
+73,Taking a blanket from somewhere,c073
+74,Throwing a blanket somewhere,c074
+75,Tidying up a blanket/s,c075
+76,Holding a pillow,c076
+77,Putting a pillow somewhere,c077
+78,Snuggling with a pillow,c078
+79,Taking a pillow from somewhere,c079
+80,Throwing a pillow somewhere,c080
+81,Putting something on a shelf,c081
+82,Tidying a shelf or something on a shelf,c082
+83,Reaching for and grabbing a picture,c083
+84,Holding a picture,c084
+85,Laughing at a picture,c085
+86,Putting a picture somewhere,c086
+87,Taking a picture of something,c087
+88,Watching/looking at a picture,c088
+89,Closing a window,c089
+90,Opening a window,c090
+91,Washing a window,c091
+92,Watching/Looking outside of a window,c092
+93,Holding a mirror,c093
+94,Smiling in a mirror,c094
+95,Washing a mirror,c095
+96,Watching something/someone/themselves in a mirror,c096
+97,Walking through a doorway,c097
+98,Holding a broom,c098
+99,Putting a broom somewhere,c099
+100,Taking a broom from somewhere,c100
+101,Throwing a broom somewhere,c101
+102,Tidying up with a broom,c102
+103,Fixing a light,c103
+104,Turning on a light,c104
+105,Turning off a light,c105
+106,Drinking from a cup/glass/bottle,c106
+107,Holding a cup/glass/bottle of something,c107
+108,Pouring something into a cup/glass/bottle,c108
+109,Putting a cup/glass/bottle somewhere,c109
+110,Taking a cup/glass/bottle from somewhere,c110
+111,Washing a cup/glass/bottle,c111
+112,Closing a closet/cabinet,c112
+113,Opening a closet/cabinet,c113
+114,Tidying up a closet/cabinet,c114
+115,Someone is holding a paper/notebook,c115
+116,Putting their paper/notebook somewhere,c116
+117,Taking paper/notebook from somewhere,c117
+118,Holding a dish,c118
+119,Putting a dish/es somewhere,c119
+120,Taking a dish/es from somewhere,c120
+121,Wash a dish/dishes,c121
+122,Lying on a sofa/couch,c122
+123,Sitting on sofa/couch,c123
+124,Lying on the floor,c124
+125,Sitting on the floor,c125
+126,Throwing something on the floor,c126
+127,Tidying something on the floor,c127
+128,Holding some medicine,c128
+129,Taking/consuming some medicine,c129
+130,Putting groceries somewhere,c130
+131,Laughing at television,c131
+132,Watching television,c132
+133,Someone is awakening in bed,c133
+134,Lying on a bed,c134
+135,Sitting in a bed,c135
+136,Fixing a vacuum,c136
+137,Holding a vacuum,c137
+138,Taking a vacuum from somewhere,c138
+139,Washing their hands,c139
+140,Fixing a doorknob,c140
+141,Grasping onto a doorknob,c141
+142,Closing a refrigerator,c142
+143,Opening a refrigerator,c143
+144,Fixing their hair,c144
+145,Working on paper/notebook,c145
+146,Someone is awakening somewhere,c146
+147,Someone is cooking something,c147
+148,Someone is dressing,c148
+149,Someone is laughing,c149
+150,Someone is running somewhere,c150
+151,Someone is going from standing to sitting,c151
+152,Someone is smiling,c152
+153,Someone is sneezing,c153
+154,Someone is standing up from somewhere,c154
+155,Someone is undressing,c155
+156,Someone is eating something,c156

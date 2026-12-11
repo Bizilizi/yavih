@@ -1,0 +1,15 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "classes",
+      "split": "test",
+      "rows": [],
+      "source_sha256": "8acfd61a982ebb2fb602006f33fbbec17d486c6bbcfc349516fc1a60c604d1c5",
+      "files": {
+        "preview.png": 362480
+      }
+    }
+  }
+}
