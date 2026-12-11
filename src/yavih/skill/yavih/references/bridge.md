@@ -406,7 +406,10 @@ a `describe()` with the `input` block to fill, `used` reporting, `grid_pos` with
    line by line (a `custom` rule with a one-line description where the vocabulary does not fit). The
    template's values are one common recipe, not the benchmark's: a model that reads the whole clip
    declares `{"rule": "full", "max_s": None, "pad_to_s": None}`, one that resizes or crops nothing
-   `"resize": None` / `"crop": None`, one that normalizes nothing `"norm": {"source": "none: <why>"}`.
+   `"resize": None` / `"crop": None` (`interp` and `antialias` then describe nothing: any text and either
+   boolean), one that normalizes nothing `"norm": {"source": "none: <why>"}`. A stream's `input` entry holds these
+   rule blocks and nothing else; how inputs become tokens (patching, the tap, pooling) goes in `describe()`'s
+   top-level keys, which are free.
 5. **`prepare()` / `encode()`**: `prepare` evaluates your rule on `s.streams[x].info` and decodes
    exactly that (plus the CPU transform); `encode` runs the model on `s.prepared`, reports `used`,
    builds pos; stack to `[B, N, D]`. `NotApplicable("audio-only bridge: no audio stream")`
