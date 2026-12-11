@@ -4,7 +4,7 @@ One protocol, one scorer per benchmark (`benchmark.yaml[scorer]`): the probes `c
 The probe is pinned (`ProbeConfig.pinned(readout)`); any other config needs `YAVIH_TESTING=1` and
 marks the result `standard: false` (never comparable). Features are read from validated shards
 (`_meta.json` required); train rows = union of `splits.train` present rows, eval = `splits.eval`,
-floor = `splits.floor`, `folds` → one probe per held-out fold. Validation = a seeded 10 % of TRAIN;
+floor = `splits.floor`, `folds` → one probe per held-out fold. Selection rows = a seeded 10 % of TRAIN (whole groups with `protocol.holdout_groups`), or the rows of `splits.validation`;
 selection on val loss; early stopping; AdamW, cosine; fp32 probe math; deterministic algorithms
 (`warn_only=True`: on CUDA the attention backward has no deterministic fp32 kernel, so probe reruns
 agree to float rounding, not bit for bit; yavih captures torch's warning, names the ops in

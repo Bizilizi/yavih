@@ -458,7 +458,7 @@ def _run(real: Any, work: Path, *, readout_fast: bool, bridge: str, n_eval: int,
 
 def _role_splits(roles: dict) -> list[str]:
     out: list[str] = []
-    for role in ("train", "eval", "floor", "folds"):
+    for role in ("train", "eval", "floor", "folds", "validation"):
         for s in roles.get(role) or []:
             if s not in out:
                 out.append(s)

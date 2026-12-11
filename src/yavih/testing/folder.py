@@ -201,7 +201,7 @@ def assert_splits_assigned_once(spec: dict, rows: list[dict[str, str]]) -> Count
     """Every split is assigned to exactly one role, the assigned splits are exactly the manifest's, and ``clip_id``
     is unique. Returns the rows per split, for the folder's own count pins."""
     s = spec["splits"]
-    assigned = [*s["train"], *s["eval"], *s["floor"], *s["unused"], *(s.get("folds") or [])]
+    assigned = [*s["train"], *s["eval"], *s["floor"], *s["unused"], *(s.get("folds") or []), *(s.get("validation") or [])]
     assert len(assigned) == len(set(assigned)), assigned
     assert sorted(assigned) == sorted({r["split"] for r in rows})
     assert len({r["clip_id"] for r in rows}) == len(rows), "clip_id is not unique"

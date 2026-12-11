@@ -517,7 +517,7 @@ class _BenchView:
                 self.stream_kinds[str(sname)] = str(kind)
 
     def role_of(self, split: str) -> str | None:
-        for role in ("train", "eval", "floor", "folds", "unused"):
+        for role in ("train", "validation", "eval", "floor", "folds", "unused"):
             if split in tuple(self.splits.get(role) or ()):
                 return role
         return None

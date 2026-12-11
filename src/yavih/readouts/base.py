@@ -1170,13 +1170,14 @@ def _roles(spec: Any) -> dict[str, list[str]]:
         "eval": list(s.eval),
         "floor": list(s.floor or ()),
         "folds": list(s.folds or ()),
+        "validation": list(getattr(s, "validation", None) or ()),
     }
 
 
 def _role_splits(roles: Mapping[str, list[str]]) -> list[str]:
     out: list[str] = []
-    for role in ("train", "eval", "floor", "folds"):
-        for s in roles[role]:
+    for role in ("train", "eval", "floor", "folds", "validation"):
+        for s in roles.get(role) or []:
             if s not in out:
                 out.append(s)
     return out
@@ -1818,7 +1819,7 @@ def _probe(
     for s in needed:
         d = features_root / s
         if not d.is_dir():
-            role = "eval" if s in roles["eval"] else "train" if s in roles["train"] else "floor" if s in roles["floor"] else "fold"
+            role = "eval" if s in roles["eval"] else "train" if s in roles["train"] else "floor" if s in roles["floor"] else "validation" if s in roles.get("validation", ()) else "fold"
             raise ProbeRefused("E_SPLIT_MISSING", f"{role} split {s!r} has no features directory {d}")
         na = _read_na(d)
         if na is not None:
@@ -1928,7 +1929,7 @@ def _probe(
         na = next(iter(nas.values()))
         reason = str(na.get("reason") or "bridge declared NotApplicable")
         features = _features_block(metas) if metas else _empty_features_block()
-        coverage = {role: _coverage_nominal(bench, metas, roles[role]) for role in ("train", "eval", "floor")}
+        coverage = {role: _coverage_nominal(bench, metas, roles[role]) for role in ("train", "eval", "floor", *(("validation",) if roles.get("validation") else ()))}
         if roles["folds"]:
             coverage["folds"] = {f: _coverage_nominal(bench, metas, [f]) for f in roles["folds"]}
         for seed in seeds:
@@ -1960,6 +1961,8 @@ def _probe(
             "eval": _coverage_union(metas, roles["eval"], None),
             "floor": _coverage_union(metas, roles["floor"], None),
         }
+        if roles.get("validation"):
+            coverage["validation"] = _coverage_union(metas, roles["validation"], None)
         if roles["folds"]:
             coverage["folds"] = {f: _coverage_from_meta(metas[f]) for f in roles["folds"]}
         for seed in seeds:
@@ -2009,7 +2012,7 @@ def _probe(
     deadline_ts = resolve_deadline(deadline)
 
     # -- scratch staging: only when bytes_train exceeds the RAM budget
-    bytes_train = sum(int((metas[s].get("features") or {}).get("bytes") or 0) for s in (roles["train"] + roles["folds"]))
+    bytes_train = sum(int((metas[s].get("features") or {}).get("bytes") or 0) for s in (roles["train"] + roles["folds"] + list(roles.get("validation") or [])))
     staged: _ScratchCopy | None = None
     unit_id = os.environ.get("YAVIH_UNIT_ID") or hashing.unit_id(
         kind="probe", benchmark=bench.name, model=model, reading=reading, split=None, shard=None,
@@ -2170,6 +2173,8 @@ def _ok_result(ctx: ReadoutContext, blocks: Mapping[str, Any], *, bridge: dict, 
             "eval": _coverage_union(ctx.metas, ctx.roles["eval"], ctx),
             "floor": _coverage_union(ctx.metas, ctx.roles["floor"], ctx),
         }
+        if ctx.roles.get("validation"):
+            coverage["validation"] = _coverage_union(ctx.metas, ctx.roles["validation"], ctx)
         if ctx.roles["folds"]:
             coverage["folds"] = {f: _coverage_from_meta(ctx.metas[f]) for f in ctx.roles["folds"]}
     return {

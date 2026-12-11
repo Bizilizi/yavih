@@ -676,7 +676,7 @@ def test_folder():
     assert hashlib.sha256(raw).hexdigest() == spec["manifest"]["sha256"]
     rows = list(csv.DictReader(io.StringIO(raw.decode())))
     roles = spec["splits"]
-    assigned = roles["train"] + roles["eval"] + roles["floor"] + roles["unused"] + (roles["folds"] or [])
+    assigned = roles["train"] + roles["eval"] + roles["floor"] + roles["unused"] + (roles["folds"] or []) + (roles.get("validation") or [])
     assert sorted(set(assigned)) == sorted({r["split"] for r in rows})
     cur = spec["manifest"]["upstream"]["curation"]
     assert sum(v["listed"] for v in cur["per_split"].values()) + sum(cur["excluded"].values()) == cur["total_upstream"]
@@ -873,7 +873,8 @@ def _own_scorer(folder: Path, spec: dict, real: Any) -> None:
     spec["budget"]["probe_minutes_ref"] = {name: 1}
     sc = registry.get(name)
     eval_mod = real.eval_module()
-    keys = set(sc.protocol_keys) | set(getattr(eval_mod, "PROTOCOL_KEYS", ()) or ())
+    # holdout_groups names columns of the real manifest: a stand-in carves its selection rows row-wise
+    keys = (set(sc.protocol_keys) | set(getattr(eval_mod, "PROTOCOL_KEYS", ()) or ())) - {"holdout_groups"}
     for k in sorted(keys):
         if k not in spec["protocol"] and k in real.spec.protocol:
             spec["protocol"][k] = real.spec.protocol[k]

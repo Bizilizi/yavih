@@ -227,8 +227,10 @@ manifest:
       # invariant: sum(per_split.*.listed) + sum(excluded.*) == total_upstream
 
 splits:                            # every manifest split value in exactly one role
-  train: [train]                   # rows the probe trains on (val is carved from these)
+  train: [train]                   # rows the probe trains on (its selection rows are carved from these unless `validation` is given)
   eval: [val]                      # scored, never trained on
+  # validation: [dev]              # optional (clf): rows the probe selects its epoch on, when the dataset ships a validation
+                                   #   split; every train row then trains. Extracted like train, never scored (readouts.md)
   floor: []                        # optional: scored with the same probe as a validity floor
   folds: null                      # optional: cross-validation values (>= 2), each held out once; train and eval then empty
   unused: []                       # optional: present in the manifest, never read
@@ -325,6 +327,8 @@ protocol:                          # label facts only, JSON values (finite numbe
     seed: 0
     balance: class                 # class | first_label | session | null; the draw's description is manifest.upstream.draw
   views: none                      # none | rows: whether several rows derive from one source clip
+  # holdout_groups: [recording]    # optional (clf): manifest columns whose equal values mark rows the probe holds out together
+                                   #   when it carves its selection rows from train (readouts.md, "Selection rows")
   # Every other key is a per-benchmark label fact and must be consumed: named by a resolved metric, by the
   # readout, by eval.py PROTOCOL_KEYS, or by input_contract.facts. target_region, when present, is
   # [y0, x0, y1, x1] in full-frame fractions with 0 <= y0 < y1 <= 1 and 0 <= x0 < x1 <= 1.

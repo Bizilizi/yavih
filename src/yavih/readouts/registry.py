@@ -127,6 +127,9 @@ class Scorer:
     family: str | None = None
     protocol_keys: frozenset[str] = frozenset()
     param_keys: frozenset[str] = frozenset()
+    #: Whether the driver chooses the probe's selection rows as the folder declares them: the rows of ``splits.validation``,
+    #: or whole groups of ``protocol.holdout_groups`` (``yavih.readouts._fit.holdout``). ``False``: neither may be declared.
+    holdout: bool = False
     targets: bool = False
     full_frame: bool = False
     requires_t_bins: bool | None = None

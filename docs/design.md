@@ -213,7 +213,7 @@ and benchmarks that need it declare **validity controls**. A number is reported 
 at all, and the report greys out rows that do not clear the floor or trip a control. A non-pinned probe
 configuration is accepted only in testing mode and marks its result `standard: false`.
 
-Train and eval roles come from `benchmark.yaml`, never from the user: validation is carved from train only,
+Train and eval roles come from `benchmark.yaml`, never from the user: the selection rows are carved from train (or are a validation split the folder declares),
 floors use train targets only, eval splits are never capped, and the probe refuses train ∩ eval ≠ ∅.
 The train population is a frozen draw committed in the manifest, so extraction never touches rows the
 probe would discard and the trained population is certified by the manifest hash. Every metric carries

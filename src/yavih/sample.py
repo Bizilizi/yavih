@@ -555,7 +555,7 @@ def _spec_get(obj: Any, key: str, default: Any = None) -> Any:
 def _roles(spec: Any) -> dict[str, list[str]]:
     splits = _spec_get(spec, "splits")
     out: dict[str, list[str]] = {}
-    for role in ("train", "eval", "floor", "folds", "unused"):
+    for role in ("train", "validation", "eval", "floor", "folds", "unused"):
         vals = _spec_get(splits, role)
         if vals:
             out[role] = list(vals)

@@ -203,6 +203,7 @@ before training) · `E_META_MISSING` · `E_VALIDATION` · `E_FORMAT` (a feature 
 `E_HASH_INPUT` (features extracted for another benchmark input side; re-extract) · `E_HASH_PROTOCOL`
 (a plan-time `not_applicable` unit planned under another benchmark protocol: re-run `plan build`) ·
 `E_LEAKAGE` · `E_COVERAGE` (`--allow-low-coverage` → `W_COVERAGE` in the result) · `E_FOLDS` ·
+`E_HOLDOUT_GROUPS` the train rows cannot be held out by `protocol.holdout_groups` (one group only, or a column the manifest lacks) ·
 `E_METRICS_INCOMPLETE` · `E_NONSTANDARD_CONFIG` (exit 1) · `E_RESULTS_ROOT` (exit 1, before training: the run dir is not `<runs root>/<benchmark>/<model>/<reading>` and no `--results` / `YAVIH_RESULTS` / `[results] root`) · warning `W_NONDETERMINISTIC` in `result.json` (ops without a deterministic kernel ran; `probe_fit.json` `determinism` names them) · deadline / preemption (exit 4,
 `probe_ckpt.pt` written, resume on rerun).
 

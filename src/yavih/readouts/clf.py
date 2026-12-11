@@ -81,17 +81,31 @@ def _fit_and_score(ctx: ReadoutContext, train_splits: list[str], eval_splits: li
         raise ProbeRefused("E_SPLIT_MISSING", f"no present train rows in {train_splits}")
     if len(ev) == 0:
         raise ProbeRefused("E_SPLIT_MISSING", f"no present eval rows in {eval_splits}")
+    # The probe's selection rows: the validation role's rows (appended after the train rows; every train row then
+    # trains), whole groups of the train rows (protocol.holdout_groups), or the trainer's row-wise carve.
+    fit_x, fit_t, n_val_rows = train, train_t, 0
+    if ctx.roles.get("validation"):
+        va, va_t, _, _ = _role_rows(ctx, ctx.roles["validation"], num_classes=num_classes, role="train")
+        if len(va) == 0:
+            raise ProbeRefused("E_SPLIT_MISSING", f"no present validation rows in {ctx.roles['validation']}")
+        fit_x, fit_t, n_val_rows = _fit.FeatureRows([*train.segments, *va.segments]), _concat_targets([train_t, va_t]), len(va)
+    held, held_rec = _fit.holdout(ctx, train_splits, len(train), n_val_rows)
     ctx.timing["materialize_s"] = ctx.timing.get("materialize_s", 0.0) + (time.time() - t0)
-    res = _fit.fit(ctx, train, train_t, build_head=_build_head(ctx, num_classes), loss=ctx.cfg.loss, tag=tag)
+    res = _fit.fit(ctx, fit_x, fit_t, build_head=_build_head(ctx, num_classes), loss=ctx.cfg.loss, tag=tag, holdout=held, holdout_record=held_rec)
     t1 = time.time()
     logits = _fit.score(ctx, res.head, ev)
     floor_out = _fit.floor_outputs(ctx, train_t, len(ev), num_classes=num_classes)
     ctx.timing["score_s"] = ctx.timing.get("score_s", 0.0) + (time.time() - t1)
     return {
-        "head": res.head, "fit": res, "train_targets": train_t, "n_train": len(train), "backend": train.backend,
+        "head": res.head, "fit": res, "train_targets": train_t, "n_train": len(train), "backend": fit_x.backend,
         "outputs": logits, "targets": eval_t, "rows": eval_rows, "clip_ids": eval_ids, "floor_outputs": floor_out,
-        "eval_splits": list(eval_splits),
+        "eval_splits": list(eval_splits), "holdout": held_rec,
     }
+
+
+def _holdout_block(rec: dict[str, Any]) -> dict[str, Any]:
+    """``{"holdout": rec}`` for the ``fit`` block when the selection rows are not the trainer's row-wise carve."""
+    return {} if rec.get("kind") == "rows" else {"holdout": dict(rec)}
 
 
 def _base_meta(ctx: ReadoutContext, num_classes: int) -> dict[str, Any]:
@@ -150,7 +164,7 @@ def run_clf(ctx: ReadoutContext) -> dict:
     return {
         **blocks,
         "probe": fit_rec,
-        "fit": {**fit_rec, "lr_grid": list(ctx.cfg.lr_grid), "device": ctx.device},
+        "fit": {**fit_rec, "lr_grid": list(ctx.cfg.lr_grid), "device": ctx.device, **_holdout_block(arm["holdout"])},
         "eval_outputs": arm["outputs"],
         "eval_rows": arm["rows"],
         "extra_arrays": extra,
@@ -177,7 +191,7 @@ def _run_folds(ctx: ReadoutContext, num_classes: int) -> dict:
         rows.append(arm["rows"])
         fold_idx.append(np.full(len(arm["rows"]), k, dtype=np.int64))
         floor_outs.append(np.asarray(arm["floor_outputs"]))
-        fits.append({"fold": f, **_fit.fit_record(arm["fit"])})
+        fits.append({"fold": f, **_fit.fit_record(arm["fit"]), **_holdout_block(arm["holdout"])})
         train_ts.append(arm["train_targets"])
         backend = backend or arm["backend"]
     outputs = np.concatenate(outs, axis=0)
@@ -256,7 +270,7 @@ def _floor_outputs(train_targets: Any, n_eval: int, *, protocol: dict, label_kin
 
 SCORER = Scorer(
     name="clf", version=VERSION, module=__name__, kind="probe", label_kinds=frozenset({"single", "multi", "multi_sets"}),
-    requires_t_bins=False, requires_grid=False, dense=False,
+    requires_t_bins=False, requires_grid=False, dense=False, holdout=True, protocol_keys=frozenset({"holdout_groups"}),
     train=_CLF_TRAIN, head=_head, loss=_loss, geometry=_geometry,
     head_families=frozenset({"attentive_probe_v1"}), losses=frozenset({"ce", "bce"}), floor_outputs=_floor_outputs,
 )

@@ -189,10 +189,29 @@ actually used go to `result.json[external]` and the results file's `config.exter
 A clip id in both train and eval is `E_LEAKAGE`. Leakage between the eval source and the train draw is a
 freeze-time fact (`manifest.upstream.curation.leakage_audit`), not a probe-time check.
 
-### Validation carve and selection
+### Selection rows
 
-The validation rows are carved from TRAIN only: a seeded permutation (`torch.Generator().manual_seed(seed)`)
-of the train rows, `n_val = max(1, round(val_fraction · n_train))` capped at `n_train − 1`. Every lr of
+The probe keeps the epoch (and the learning rate) with the lowest loss on its selection rows. The folder says where
+they come from; the eval rows never take part.
+
+| the folder declares | selection rows | trains on |
+|---|---|---|
+| nothing (the default) | a seeded random `val_fraction` of the train rows: a permutation (`torch.Generator().manual_seed(seed)`), `n_val = max(1, round(val_fraction · n_train))` capped at `n_train − 1` | the rest of the train rows |
+| `protocol.holdout_groups: [column, ...]` | whole groups of train rows: rows with equal values in those manifest columns (a source recording, a video, an artist) are held out together. A seeded permutation of the groups is walked until the held-out rows reach `n_val`; a group larger than `n_val` that would take them past `1.5 · n_val` is passed over while smaller ones can make them up; one group at least is held out and one stays | the rest of the train rows |
+| `splits.validation: [split, ...]` | every present row of those splits | every train row |
+
+Declare what the benchmark's own source prescribes: a validation split the dataset ships is `splits.validation`.
+Where the source is silent and several rows are cut from one source, a row-wise carve puts near-copies of the
+training rows among the selection rows: their loss keeps falling, early stopping never acts and the headline moves
+with it. `protocol.holdout_groups` names the column that keeps them together (with the label column where the two
+together name the source; the label column alone is refused, since it would hold out whole classes). Both are part of the protocol
+(`splits` is hashed on the input side, since a bridge then extracts the validation rows too; `holdout_groups` on the
+scoring side), and `probe_fit.json` records the choice as `holdout`: `{kind: split, splits}` or `{kind: groups,
+columns, n_groups, n_groups_val}`. Under `folds` each fit carves from its own training folds, so only
+`holdout_groups` applies. Of the core scorers `clf` honours both (`Scorer.holdout`); a folder that declares either
+for another scorer is refused at load.
+
+Every lr of
 `lr_grid` (or the single `lr` when the grid is empty) trains its own arm on the same split and init; each arm
 keeps its best state by val loss and stops early after `patience` epochs without improvement; the arm with
 the lowest val loss is selected and its best state restored. `probe.selected_lr`, `epochs_run`,
@@ -276,6 +295,7 @@ happens in the report ([results](results.md#yavih-report)), never in the probe.
 | `E_HASH_MANIFEST`, `E_HASH_INPUT` | 2 | the features' manifest or input hash differs from the loaded benchmark's; the message names the writer versions |
 | `E_FOLDS` | 2 | fold splits present ≠ `len(splits.folds)` |
 | `E_SPLIT_MISSING` | 2 | a role split has no features directory or no present rows |
+| `E_HOLDOUT_GROUPS` | 2 | the train rows cannot be held out by `protocol.holdout_groups`: one group only, or a column the manifest does not carry |
 | `E_METRICS_INCOMPLETE` | 2 | a listed metric, floor, control or interval was not produced |
 | `E_POS_MISSING`, `E_DURATIONS` | 2 | a dense readout got no `pos`; a timed token's stream has no `duration_s` (`seq`; `box` with `requires.annotated_frame`) |
 | `E_NO_FEATURES` | 3 | no `features/` directory or no split directory |

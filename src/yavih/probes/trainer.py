@@ -21,7 +21,7 @@ import os
 import re
 import time
 import warnings
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any
@@ -47,6 +47,7 @@ __all__ = [
     "ProbeDeadline",
     "ProbeInterrupted",
     "val_split",
+    "val_split_groups",
     "lr_lambda",
     "precision_scope",
     "determinism_record",
@@ -150,6 +151,53 @@ def val_split(n_train: int, val_fraction: float, seed: int) -> tuple[Tensor, Ten
         return perm, perm.clone()
     n_val = min(max(1, int(round(val_fraction * n_train))), n_train - 1)
     return perm[: n_train - n_val], perm[n_train - n_val :]
+
+
+def val_split_groups(groups: Sequence[Any], val_fraction: float, seed: int) -> tuple[Tensor, Tensor]:
+    """:func:`val_split` over whole groups: rows that share a key in ``groups`` (one key per train row: a source
+    recording, a video, an artist) are held out together or not at all. A seeded permutation of the distinct keys (in
+    order of first appearance) is walked until the held-out rows reach the count :func:`val_split` would hold out
+    (``want``); a group larger than ``want`` that would take them past ``want + max(1, want // 2)`` is passed over,
+    so one large group does not become the selection rows while smaller ones can make them up (the held-out rows
+    then stay under ``2 * want``). When every group is that large the smallest one is held out (the first of the
+    permutation among equals). At least one group is held out and at
+    least one stays. Both index tensors are ascending. With a single group there is nothing to carve by group:
+    ``ValueError``."""
+    index: dict[Any, int] = {}
+    ids = [index.setdefault(g, len(index)) for g in groups]
+    n, n_groups = len(ids), len(index)
+    if n_groups < 2:
+        raise ValueError(f"val_split_groups: {n} train rows in {n_groups} group(s); holding out whole groups needs at least two")
+    gid = torch.tensor(ids, dtype=torch.long)
+    sizes = torch.bincount(gid, minlength=n_groups)
+    want = min(max(1, int(round(val_fraction * n))), n - 1)
+    perm = torch.randperm(n_groups, generator=torch.Generator().manual_seed(int(seed)))
+    order = perm.tolist()
+    cap = want + max(1, want // 2)
+    held, n_held, k = torch.zeros(n_groups, dtype=torch.bool), 0, 0
+    for g in order:
+        if n_held >= want or k == n_groups - 1:
+            break
+        if int(sizes[g]) > want and n_held + int(sizes[g]) > cap:
+            continue
+        held[g] = True
+        n_held += int(sizes[g])
+        k += 1
+    if k == 0:
+        held[min(order, key=lambda g: int(sizes[g]))] = True
+    val = held[gid]
+    return torch.nonzero(~val).flatten(), torch.nonzero(val).flatten()
+
+
+def _explicit_holdout(holdout: tuple[Any, Any], n: int) -> tuple[Tensor, Tensor]:
+    """``(train_idx, val_idx)`` handed to :func:`train_head`: two disjoint, non-empty sets of rows in ``[0, n)``."""
+    train_idx, val_idx = (torch.as_tensor(np.asarray(x), dtype=torch.long).flatten() for x in holdout)
+    if len(train_idx) == 0 or len(val_idx) == 0:
+        raise ValueError(f"train_head: holdout needs train and selection rows, got {len(train_idx)} and {len(val_idx)}")
+    both = torch.cat([train_idx, val_idx])
+    if int(both.min()) < 0 or int(both.max()) >= n or len(torch.unique(both)) != len(both):
+        raise ValueError(f"train_head: holdout rows must be distinct rows of [0, {n})")
+    return train_idx, val_idx
 
 
 def lr_lambda(total_steps: int, warmup_fraction: float) -> Callable[[int], float]:
@@ -602,10 +650,13 @@ def _eval_loss(head: nn.Module, features: Any, targets: Tensor, idx: Tensor, *, 
 def train_head(features: Any, targets: Any, *, build_head, cfg, seed: int, loss: str | None = None,
                deadline: float | None = None, ckpt_path: str | None = None, device: str | None = None,
                loader_workers: int | None = None, stop_flag=None, pos: Any = None,
-               ckpt_hashes: dict | None = None) -> FitResult:
+               ckpt_hashes: dict | None = None, holdout: tuple[Any, Any] | None = None) -> FitResult:
     """One probe fit per lr in ``cfg.lr_grid or (cfg.lr,)``; every arm re-forks and re-seeds so each sees the
     same split and init. Selection = lowest val loss across arms
     (val loss per lr).
+
+    The selection rows are ``val_split(n, cfg.val_fraction, seed)`` unless ``holdout = (train_idx, val_idx)`` names
+    them: whole groups (:func:`val_split_groups`) or the rows of a validation split appended to ``features``.
 
     ``features``: row gather ``(n, N, D)`` (see module docstring); ``targets``: ``[n, ...]`` (int64 or float
     with NaN = invalid); ``pos``: ``None``, ``[N, 4]`` or a per-sample gather ``(n, N, 4)``; ``build_head(dim)``
@@ -629,7 +680,7 @@ def train_head(features: Any, targets: Any, *, build_head, cfg, seed: int, loss:
     hashes.setdefault("seed", int(seed))
     workers = int(loader_workers) if loader_workers is not None else 1
 
-    train_idx, val_idx = val_split(n, cfg.val_fraction, seed)
+    train_idx, val_idx = val_split(n, cfg.val_fraction, seed) if holdout is None else _explicit_holdout(holdout, n)
     grid = cfg.lr_grid or (cfg.lr,)
 
     # Arms finished before a resume live in the checkpoint; skip them (same seed → same numbers).

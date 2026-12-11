@@ -271,10 +271,10 @@ class BenchmarkInfo:
     uncensused_frame_streams: tuple[str, ...] = ()
 
     def role_splits(self) -> list[str]:
-        """Manifest split values the extraction covers: ``train + eval + floor + folds``, in
+        """Manifest split values the extraction covers: ``train + eval + floor + folds + val``, in
         role order, each once. ``unused`` splits are never read."""
         out: list[str] = []
-        for role in ("train", "eval", "floor", "folds"):
+        for role in ("train", "eval", "floor", "folds", "validation"):
             for s in self.roles.get(role) or []:
                 if s not in out:
                     out.append(s)
@@ -284,7 +284,7 @@ class BenchmarkInfo:
         """Splits the probe may train on: ``train`` plus every fold (each fold is a train split in all
         but one rotation), for ``bytes_train``."""
         out = list(self.roles.get("train") or [])
-        for s in self.roles.get("folds") or []:
+        for s in [*(self.roles.get("folds") or []), *(self.roles.get("validation") or [])]:
             if s not in out:
                 out.append(s)
         return out
@@ -299,7 +299,7 @@ def benchmark_info(bench: Any) -> BenchmarkInfo:
     spec = bench.spec
     roles = bench.roles()
     splits = []
-    for role in ("train", "eval", "floor", "folds"):
+    for role in ("train", "eval", "floor", "folds", "validation"):
         splits.extend(roles.get(role) or [])
     n_rows = {s: int(bench.n_rows(s)) for s in dict.fromkeys(splits)}
     ref = spec.budget.probe_minutes_ref

@@ -59,7 +59,7 @@ def make_spec(d: dict) -> NS:
         ),
         splits=NS(train=tuple(sp["train"]), eval=tuple(sp["eval"]), floor=tuple(sp.get("floor") or ()),
                   folds=(tuple(sp["folds"]) if sp.get("folds") else None), unused=tuple(sp.get("unused") or ()),
-                  min_eval_coverage=float(sp.get("min_eval_coverage", 0.95))),
+                  min_eval_coverage=float(sp.get("min_eval_coverage", 0.95)), validation=tuple(sp.get("validation") or ())),
         streams=dict(d["streams"]), targets=d.get("targets"), protocol=dict(d["protocol"]),
         metrics=NS(headline=me["headline"], list=tuple(me["list"]), floors=tuple(me["floors"]), controls=tuple(me["controls"]),
                    chance=dict(me["chance"]), ci=dict(me["ci"]), bootstrap=(dict(me["bootstrap"]) if me.get("bootstrap") else None),
@@ -137,7 +137,8 @@ class FakeBench:
 
 
 def clf_yaml(name: str, *, n_classes: int, train=("train",), eval=("val",), floor=(), folds=None, metrics=None, floors=None,
-             controls=None, chance=None, ci=None, protocol_extra=None, label=None, aggregation=None, min_eval_coverage=0.95) -> dict:
+             controls=None, chance=None, ci=None, protocol_extra=None, label=None, aggregation=None, min_eval_coverage=0.95,
+             validation=()) -> dict:
     return {
         "schema_version": 2, "name": name, "aliases": [], "title": name, "scorer": "clf", "protocol_version": 2,
         "manifest": {"file": "manifest.csv.gz", "sha256": "0" * 64, "classes": "classes.csv", "classes_sha256": "0" * 64, "key": "clip_id",
@@ -145,7 +146,7 @@ def clf_yaml(name: str, *, n_classes: int, train=("train",), eval=("val",), floo
                                         "allow_unknown": False, "empty_ok": False},
                      "columns": {}},
         "splits": {"train": list(train), "eval": list(eval), "floor": list(floor), "folds": (list(folds) if folds else None), "unused": [],
-                   "min_eval_coverage": min_eval_coverage},
+                   "min_eval_coverage": min_eval_coverage, **({"validation": list(validation)} if validation else {})},
         "streams": {"video": {"kind": "video", "media_column": "rel_media", "root": "media_root", "layout": "dir", "layout_params": {},
                               "required": True}},
         "targets": None,
@@ -330,7 +331,8 @@ def make_fake_train_head(record: list[dict] | None = None, *, behaviour: str = "
                    loader_workers=None, stop_flag=None, pos=None, **kw):
         if record is not None:
             record.append({"n": int(features.shape[0]), "loss": loss or cfg.loss, "seed": seed, "pos": None if pos is None else np.asarray(pos).shape,
-                           "features": features, "targets": targets, "ckpt_path": ckpt_path, "pos_obj": pos})
+                           "features": features, "targets": targets, "ckpt_path": ckpt_path, "pos_obj": pos, "holdout": kw.get("holdout"),
+                           "ckpt_hashes": kw.get("ckpt_hashes")})
         if behaviour == "stop":
             stop_flag.set(signal.SIGTERM)
             return fake_fit(ConstHead(np.zeros(1)), int(features.shape[0]))
@@ -888,6 +890,59 @@ def test_clf_folds(tmp_path, fakes):
     out = Path(result_dir(run, bench.protocol_hash, hashing.probe_hash(clf_cfg(4)), 0))
     assert np.load(out / "eval_logits.npy").shape == (24, 4) and np.load(out / "eval_fold_index.npy").tolist() == [0] * 8 + [1] * 8 + [2] * 8
     assert len(json.loads((out / "probe_fit.json").read_text())["folds"]) == 3
+
+
+def test_clf_selects_on_the_validation_split(tmp_path, fakes):
+    """``splits.validation``: every train row trains, the validation rows select, and they are never scored."""
+    d = clf_yaml("with_dev", n_classes=3, validation=("dev",))
+    rows = clf_rows("train", 12, 3) + clf_rows("dev", 6, 3) + clf_rows("val", 9, 3)
+    bench = FakeBench(d, rows, classes_list(3))
+    run = tmp_path / "run"
+    for split, n in (("train", 12), ("dev", 6), ("val", 9)):
+        write_fake_features(run, split, bench=bench, feats=clf_features(np.arange(n) % 3, 3, seed=n))
+    rec = probe(run, bench=bench, cfg=clf_cfg(3))[0].result
+    (call,) = fakes
+    assert call["n"] == 18  # the train rows, then the validation rows
+    assert [np.asarray(x).tolist() for x in call["holdout"]] == [list(range(12)), list(range(12, 18))]
+    assert call["ckpt_hashes"]["holdout"] == {"kind": "split", "splits": ["dev"], "n_val": 6}
+    assert rec["status"] == "ok" and rec["metrics"]["n_eval"] == 9
+    assert rec["coverage"]["validation"]["present"] == 6 and rec["coverage"]["train"]["present"] == 12
+    out = Path(result_dir(run, bench.protocol_hash, hashing.probe_hash(clf_cfg(3)), 0))
+    assert json.loads((out / "probe_fit.json").read_text())["holdout"] == {"kind": "split", "splits": ["dev"]}
+    # without the validation split's features there is nothing to select on
+    import shutil
+
+    shutil.rmtree(run / "features" / "dev")
+    with pytest.raises(ProbeRefused) as ei:
+        probe(run, bench=bench, cfg=clf_cfg(3), seeds=(1,))
+    assert ei.value.code == "E_SPLIT_MISSING" and "validation split 'dev'" in str(ei.value)
+
+
+def test_clf_holds_out_whole_groups(tmp_path, fakes):
+    """``protocol.holdout_groups``: the selection rows are whole groups of the named manifest columns, in every fit."""
+    d = clf_yaml("grouped", n_classes=3, protocol_extra={"holdout_groups": ["recording"]})
+    d["manifest"]["columns"] = {"recording": {"type": "str", "role": "extra"}}
+    train = [{**r, "extra": {"recording": f"rec{k // 4}"}} for k, r in enumerate(clf_rows("train", 40, 3))]
+    bench = FakeBench(d, train + clf_rows("val", 6, 3), classes_list(3))
+    run = tmp_path / "run"
+    write_fake_features(run, "train", bench=bench, feats=clf_features(np.arange(40) % 3, 3, seed=1))
+    write_fake_features(run, "val", bench=bench, feats=clf_features(np.arange(6) % 3, 3, seed=2))
+    rec = probe(run, bench=bench, cfg=clf_cfg(3))[0].result
+    (call,) = fakes
+    tr, va = (set(np.asarray(x).tolist()) for x in call["holdout"])
+    assert tr | va == set(range(40)) and not tr & va and len(va) == 4  # 10 % of 40 rows = one recording of four
+    assert {k // 4 for k in tr}.isdisjoint({k // 4 for k in va})
+    assert rec["status"] == "ok"
+    out = Path(result_dir(run, bench.protocol_hash, hashing.probe_hash(clf_cfg(3)), 0))
+    assert json.loads((out / "probe_fit.json").read_text())["holdout"] == {"kind": "groups", "columns": ["recording"], "n_groups": 10, "n_groups_val": 1}
+    # the label column is a group column too; a column the manifest does not carry is refused, never ignored
+    bench.spec.protocol["holdout_groups"] = ["label", "recording"]
+    probe(run, bench=bench, cfg=clf_cfg(3), seeds=(1,))
+    assert len(fakes) == 2 and fakes[1]["holdout"] is not None
+    bench.spec.protocol["holdout_groups"] = ["nope"]
+    with pytest.raises(ProbeRefused) as ei:
+        probe(run, bench=bench, cfg=clf_cfg(3), seeds=(2,))
+    assert ei.value.code == "E_HOLDOUT_GROUPS"
 
 
 def test_clf_folds_count_mismatch_is_refused(tmp_path, fakes):

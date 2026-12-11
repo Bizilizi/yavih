@@ -20,7 +20,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.slow]
 HEADLINE = {"clf": ("acc", "acc_floor"), "seq": ("seg_acc", "seg_acc_floor"), "grid": ("d1", "d1_floor"), "box": ("iou_mean", "iou_floor")}
 
 
-def _pipeline(tmp_path: Path, readout: str, *, bridge_kind: str, n_train: int, n_eval: int, seeds=(0,), **probe_kw):
+def _pipeline(tmp_path: Path, readout: str, *, bridge_kind: str, n_train: int, n_eval: int, seeds=(0,), mutate=None, **probe_kw):
     """The REAL chain; every sibling is implemented, so a NotImplementedError anywhere in it FAILS the
     contract test instead of skipping it."""
     from yavih.benchmark import Benchmark
@@ -30,6 +30,12 @@ def _pipeline(tmp_path: Path, readout: str, *, bridge_kind: str, n_train: int, n
     from yavih.testing import make_synthetic_benchmark, oracle_bridge, random_bridge
 
     folder = make_synthetic_benchmark(tmp_path, readout, n_train=n_train, n_eval=n_eval, media="tiny")
+    if mutate is not None:  # a declaration the fixture does not carry
+        import yaml
+
+        spec = yaml.safe_load((folder / "benchmark.yaml").read_text(encoding="utf-8"))
+        mutate(spec)
+        (folder / "benchmark.yaml").write_text(yaml.safe_dump(spec, sort_keys=False), encoding="utf-8")
     bench = Benchmark.from_dir(folder)
     make = oracle_bridge if bridge_kind == "oracle" else random_bridge
     bridge = make(bench, N=4, D=16)
@@ -61,6 +67,21 @@ def _check_store(res, bench) -> None:
     assert doc["configs"][key]["eval_hash"] == res[0].result["eval_hash"]
     lines = res[0].samples_file.read_text().splitlines()
     assert len(lines) == res[0].result["metrics"]["n_eval"]
+
+
+def test_clf_holds_out_whole_groups_end_to_end(tmp_path):
+    """``protocol.holdout_groups`` through the real chain: the trainer selects on whole groups (here: a class and a
+    file, so each row is its own group)."""
+    plain = _pipeline(tmp_path / "plain", "clf", bridge_kind="oracle", n_train=24, n_eval=12)
+    bench, run, cfg, res = _pipeline(tmp_path / "grouped", "clf", bridge_kind="oracle", n_train=24, n_eval=12,
+                                     mutate=lambda s: s["protocol"].__setitem__("holdout_groups", [s["manifest"]["label"]["column"], *s["manifest"]["columns"]][:2]))
+    assert [r.status for r in res] == ["ok"]
+    assert bench.input_hash == plain[0].input_hash and bench.scoring_hash != plain[0].scoring_hash  # the same features, another protocol
+    fit = json.loads((res[0].path.parent / "probe_fit.json").read_text())
+    held = fit["holdout"]
+    assert held["kind"] == "groups" and len(held["columns"]) == 2 and held["n_groups"] == 24 and held["n_groups_val"] == fit["n_val"]
+    assert fit["n_train"] + fit["n_val"] == 24 and fit["n_val"] >= 2
+    assert "holdout" not in json.loads((plain[3][0].path.parent / "probe_fit.json").read_text())  # the default carve records nothing new
 
 
 def test_clf_oracle_clears_floor_and_random_does_not(tmp_path):

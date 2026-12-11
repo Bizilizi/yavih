@@ -290,7 +290,7 @@ def benchmark_entry(results: Sequence[Mapping[str, Any]], *, bench: Any = None, 
 
     roles: dict[str, Any] = {}
     splits = getattr(spec, "splits", None)
-    for role in ("train", "eval", "floor", "folds"):
+    for role in ("train", "eval", "floor", "folds", "validation"):
         names = list(getattr(splits, role, None) or ()) if splits is not None else []
         n = present("eval" if role == "folds" else role)
         if names or (n is not None and role != "folds"):

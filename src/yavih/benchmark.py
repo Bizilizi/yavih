@@ -410,21 +410,24 @@ class SplitsSpec:
     folds: tuple[str, ...] | None = None
     unused: tuple[str, ...] = ()
     min_eval_coverage: float = 0.95
+    #: ``splits.validation`` (optional): the split values a probe selects its epoch and learning rate on, in place of rows
+    #: carved from ``train``. They are read and extracted like ``train``; they never train and are never scored.
+    validation: tuple[str, ...] = ()
 
     def role_of(self, split: str) -> str | None:
-        """``"train" | "eval" | "floor" | "folds" | "unused"`` for a manifest split value."""
-        for role in ("train", "eval", "floor", "folds", "unused"):
+        """``"train" | "validation" | "eval" | "floor" | "folds" | "unused"`` for a manifest split value."""
+        for role in ("train", "validation", "eval", "floor", "folds", "unused"):
             values = getattr(self, role)
             if values is not None and split in values:
                 return role
         return None
 
     def all_values(self) -> tuple[str, ...]:
-        return tuple(self.train) + tuple(self.eval) + tuple(self.floor) + tuple(self.folds or ()) + tuple(self.unused)
+        return tuple(self.train) + tuple(self.validation) + tuple(self.eval) + tuple(self.floor) + tuple(self.folds or ()) + tuple(self.unused)
 
     def read_values(self) -> tuple[str, ...]:
         """Split values the harness reads (everything but ``unused``)."""
-        return tuple(self.train) + tuple(self.eval) + tuple(self.floor) + tuple(self.folds or ())
+        return tuple(self.train) + tuple(self.validation) + tuple(self.eval) + tuple(self.floor) + tuple(self.folds or ())
 
 
 def _per_split(value: Any, split: str, role: str | None, what: str) -> Any:
@@ -1122,8 +1125,9 @@ def _parse_manifest(v: Any, path: str) -> ManifestSpec:
 
 def _parse_splits(v: Any, path: str) -> SplitsSpec:
     d = _expect_mapping(v, path)
-    _check_keys(d, path, ["train", "eval"], ["floor", "folds", "unused", "min_eval_coverage"])
+    _check_keys(d, path, ["train", "eval"], ["validation", "floor", "folds", "unused", "min_eval_coverage"])
     train = _str_list(d["train"], f"{path}.train")
+    val = _str_list(d.get("validation", []), f"{path}.validation")
     ev = _str_list(d["eval"], f"{path}.eval")
     floor = _str_list(d.get("floor", []), f"{path}.floor")
     folds = _str_list(d.get("folds"), f"{path}.folds", nullable=True)
@@ -1133,7 +1137,7 @@ def _parse_splits(v: Any, path: str) -> SplitsSpec:
         raise SchemaError(f"{path}.min_eval_coverage: must be in (0, 1], got {cov}")
     # Every split value is assigned exactly once.
     seen: dict[str, str] = {}
-    for role, values in (("train", train), ("eval", ev), ("floor", floor), ("folds", folds or ()), ("unused", unused)):
+    for role, values in (("train", train), ("validation", val), ("eval", ev), ("floor", floor), ("folds", folds or ()), ("unused", unused)):
         for s in values:
             if s in seen:
                 raise SchemaError(f"{path}: split value {s!r} appears in both {seen[s]!r} and {role!r}")
@@ -1141,17 +1145,19 @@ def _parse_splits(v: Any, path: str) -> SplitsSpec:
     if folds is not None:
         if len(folds) < 2:
             raise SchemaError(f"{path}.folds: cross-validation needs at least two folds")
-        if train or ev:
-            raise SchemaError(f"{path}: with `folds` every fold is held out once; `train` and `eval` must be empty")
+        if train or ev or val:
+            raise SchemaError(f"{path}: with `folds` every fold is held out once; `train`, `validation` and `eval` must be empty")
     else:
         if not ev:
             raise SchemaError(f"{path}: `eval` must name at least one split value (or use `folds`)")
-    return SplitsSpec(train=train, eval=ev, floor=floor, folds=folds, unused=unused, min_eval_coverage=cov)
+        if val and not train:
+            raise SchemaError(f"{path}.validation: validation rows select a probe trained on `train`; `train` is empty")
+    return SplitsSpec(train=train, eval=ev, floor=floor, folds=folds, unused=unused, min_eval_coverage=cov, validation=val)
 
 
 def _split_keys_ok(keys: Sequence[str], splits: SplitsSpec) -> bool:
     """True iff every key is a manifest split value or a role word (per-split dict detection)."""
-    allowed = set(splits.all_values()) | {"train", "eval", "floor", "folds", "unused"}
+    allowed = set(splits.all_values()) | {"train", "validation", "eval", "floor", "folds", "unused"}
     return bool(keys) and all(k in allowed for k in keys)
 
 
@@ -1335,6 +1341,30 @@ def _check_protocol(proto: Mapping[str, Any], path: str) -> None:
     _enum(proto["views"], f"{path}.views", VIEWS)
     if "target_region" in proto:
         _check_region(proto["target_region"], f"{path}.target_region")
+
+
+def _check_holdout_groups(proto: Mapping[str, Any], splits: SplitsSpec, manifest: Any, readout: str, rdesc: Any) -> None:
+    """``protocol.holdout_groups`` (optional): the manifest columns whose equal values mark rows a probe holds out
+    together when it carves its selection rows from ``train`` (a source recording, a video, an artist). A non-empty
+    list of declared ``manifest.columns`` names, the label column among them if wanted (never alone: that would hold
+    out whole classes, which the probe then never fits); never with ``splits.validation``."""
+    if "holdout_groups" not in proto:
+        return
+    path = "protocol.holdout_groups"
+    if not rdesc.holdout:
+        raise SchemaError(f"{path}: scorer {readout!r} does not carve its selection rows by groups (scorers that do: {sorted(n for n, x in _RegistryView('holdout').items() if x)})")
+    cols = _str_list(proto["holdout_groups"], path)
+    if not cols or len(set(cols)) != len(cols):
+        raise SchemaError(f"{path}: a non-empty list of distinct manifest column names, got {list(cols)}")
+    known = set(manifest.columns) | ({manifest.label.column} if manifest.label.column else set())
+    unknown = [c for c in cols if c not in known]
+    if unknown:
+        raise SchemaError(f"{path}: {unknown} are not declared in manifest.columns (nor the label column); declared: {sorted(known)}")
+    if list(cols) == [manifest.label.column]:
+        raise SchemaError(f"{path}: the label column alone holds out whole classes, which the probe would never be fitted on; "
+                          "name the column of the source (a recording, a video, an artist), with the label column if the two together name it")
+    if splits.validation:
+        raise SchemaError(f"{path}: with `splits.validation` nothing is carved from train; declare one of the two")
 
 
 _KIND_RE = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -1952,11 +1982,14 @@ def parse_spec(raw: Any, *, origin: str = "benchmark.yaml", hooks: FolderHooks |
         raise SchemaError("manifest.label.kind: must be none when labels come from targets")
     if rdesc.is_probe and not splits.train and not splits.folds:
         raise SchemaError(f"splits.train: scorer {readout!r} trains a probe and needs at least one train split value (or use `folds`)")
+    if splits.validation and not rdesc.holdout:
+        raise SchemaError(f"splits.validation: scorer {readout!r} does not select on a validation split (scorers that do: {sorted(n for n, x in _RegistryView('holdout').items() if x)})")
     if manifest.label.kind not in rdesc.label_kinds:
         own = "" if manifest.label.kind in LABEL_KINDS else " (a kind outside the core vocabulary is valid only for a scorer that lists it in label_kinds)"
         raise SchemaError(f"manifest.label.kind: readout {readout} needs kind {' or '.join(sorted(rdesc.label_kinds))}, got {manifest.label.kind!r}{own}")
     proto = _expect_mapping(d["protocol"], "protocol")
     _check_protocol(proto, "protocol")
+    _check_holdout_groups(proto, splits, manifest, readout, rdesc)
     input_contract = _parse_input_contract(d["input_contract"], "input_contract", streams, proto, manifest.columns, cells)
     output_contract = _parse_output_contract(d["output_contract"], "output_contract", readout, streams, hooks.codecs)
     af = output_contract.requires.annotated_frame
@@ -3053,9 +3086,11 @@ class Benchmark:
         return len(self._classes) if self._classes is not None else 0
 
     def roles(self) -> dict[str, list[str]]:
-        """``{"train": [...], "eval": [...], "floor": [...], "folds": [...]}``."""
+        """``{"train": [...], "eval": [...], "floor": [...], "folds": [...]}``, plus ``"validation": [...]`` when the
+        folder declares ``splits.validation``."""
         s = self.spec.splits
-        return {"train": list(s.train), "eval": list(s.eval), "floor": list(s.floor), "folds": list(s.folds or ())}
+        out = {"train": list(s.train), "eval": list(s.eval), "floor": list(s.floor), "folds": list(s.folds or ())}
+        return {**out, "validation": list(s.validation)} if s.validation else out
 
     def targets(self, split: str) -> TargetReader:
         return TargetReader(self, split)

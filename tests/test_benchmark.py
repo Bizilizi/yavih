@@ -256,6 +256,39 @@ def test_load_hashes_match_oracle(tmp_path):
     assert repr(b) == "Benchmark('synth_clf')"
 
 
+def test_validation_split_and_holdout_groups(tmp_path):
+    """``splits.validation`` and ``protocol.holdout_groups``: optional, declared by the folder, hashed where they act."""
+    rows = [*BASE_ROWS, ["d0", "dev", "a", "dev/d0.mp4"], ["d1", "dev", "b", "dev/d1.mp4"]]
+    plain = Benchmark.from_dir(make_folder(tmp_path / "plain", rows=rows, mutate=lambda s: s["splits"].__setitem__("unused", ["dev"])))
+    assert plain.roles() == {"train": ["train"], "eval": ["val"], "floor": [], "folds": []} and "dev" not in plain.spec.splits.read_values()
+
+    def with_dev(s):
+        s["splits"].update(unused=[], validation=["dev"])
+
+    dev = Benchmark.from_dir(make_folder(tmp_path / "dev", rows=rows, mutate=with_dev))
+    assert dev.roles()["validation"] == ["dev"] and dev.spec.splits.role_of("dev") == "validation"
+    assert "dev" in dev.spec.splits.read_values()
+    assert dev.input_hash != plain.input_hash  # the bridge is handed the validation rows too
+
+    def with_groups(s):
+        s["splits"]["unused"] = ["dev"]
+        s["protocol"]["holdout_groups"] = ["label", "rel_media"]
+
+    grp = Benchmark.from_dir(make_folder(tmp_path / "grp", rows=rows, mutate=with_groups))
+    assert grp.input_hash == plain.input_hash and grp.scoring_hash != plain.scoring_hash  # a scoring-side choice
+
+    def bad(name, mutate, match):
+        with pytest.raises(SchemaError, match=match):
+            Benchmark.from_dir(make_folder(tmp_path / name, rows=rows, mutate=mutate))
+
+    bad("twice", lambda s: s["splits"].update(unused=["dev"], validation=["dev"]), "appears in both")
+    bad("both", lambda s: (with_dev(s), s["protocol"].__setitem__("holdout_groups", ["rel_media"])), "one of the two")
+    bad("classes", lambda s: (with_groups(s), s["protocol"].__setitem__("holdout_groups", ["label"])), "holds out whole classes")
+    bad("column", lambda s: (with_groups(s), s["protocol"].__setitem__("holdout_groups", ["nope"])), "not declared in manifest.columns")
+    bad("empty", lambda s: (with_groups(s), s["protocol"].__setitem__("holdout_groups", [])), "non-empty list")
+    bad("notrain", lambda s: s["splits"].update(unused=[], validation=["dev"], train=[], eval=["val", "train"]), "splits")
+
+
 def test_metrics_notes_are_short_prose_outside_the_hash(tmp_path):
     """``metrics.notes``: one string or a list of at most 16, each non-empty and at most 400 characters; never hashed."""
     b0 = Benchmark.from_dir(make_folder(tmp_path / "a"))

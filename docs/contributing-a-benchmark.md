@@ -122,7 +122,10 @@ Every key is described in the [schema](benchmark-folder.md#benchmarkyaml). Decid
    the label facts (`input_contract.facts`). Hand over the stored file; transform it only when the label
    requires it.
 4. **Labels, splits and the readout.** `manifest.label`, `splits` roles (`train`, `eval`, `floor`, `folds`,
-   `unused`), `readout`, `readout_params`, `targets` (grid only).
+   `unused`), `readout`, `readout_params`, `targets` (grid only). Say what a trained probe selects its epoch on
+   ([selection rows](readouts.md#selection-rows)): a validation split the dataset ships is `splits.validation`; where
+   several rows are cut from one recording, video or artist and the source prescribes nothing, name that manifest
+   column in `protocol.holdout_groups`, so that the selection rows are not near-copies of the training rows.
 5. **The output contract.** `requires` (position axes, stream tags, grid coverage or scored seconds) and
    `target_frame`.
 6. **Metrics.** Headline, list, floors, controls, chance, intervals. Every name resolves in the metric registry or

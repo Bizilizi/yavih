@@ -80,7 +80,8 @@ specs, feature readers, deadline, device) and calls the driver. The driver:
 
 - reads features only through the context (`ctx.reader(split)`, present rows, clip ids) and targets from
   the manifest or `ctx.bench.targets(split)`;
-- honours the roles: trains on `train` only (validation is carved from it), scores `eval`, scores `floor`
+- honours the roles: trains on `train` only (its selection rows are carved from it, or are the rows of `splits.validation`
+  and whole `protocol.holdout_groups` groups when the scorer sets `holdout=True`: `yavih.readouts._fit.holdout`), scores `eval`, scores `floor`
   splits with the same trained probe, loops over `folds` when declared;
 - calls the folder's `eval.py` hooks when present (`ctx.hook_targets`, `ctx.scorer`) so a benchmark can
   supply targets or the authors' scorer;

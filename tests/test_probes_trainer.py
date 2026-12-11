@@ -26,6 +26,7 @@ from yavih.probes.trainer import (
     predict,
     train_head,
     val_split,
+    val_split_groups,
 )
 
 D, N = 16, 4
@@ -88,6 +89,44 @@ def test_val_split_rules() -> None:
     assert len(va) == 1 and len(tr) == 1  # capped at n - 1
     tr, va = val_split(1, 0.1, seed=0)
     assert len(tr) == 1 and len(va) == 1  # nothing to carve: val = train
+
+
+def test_val_split_groups_holds_out_whole_groups() -> None:
+    groups = [f"rec{k // 5}" for k in range(100)]  # 20 recordings of 5 clips
+    tr, va = val_split_groups(groups, 0.1, seed=3)
+    assert sorted(torch.cat([tr, va]).tolist()) == list(range(100)) and len(va) == 10  # the rows val_split holds out
+    assert {groups[i] for i in tr.tolist()}.isdisjoint({groups[i] for i in va.tolist()})
+    tr2, va2 = val_split_groups(groups, 0.1, seed=3)
+    assert torch.equal(tr, tr2) and torch.equal(va, va2)
+    assert not torch.equal(va, val_split_groups(groups, 0.1, seed=4)[1])
+    # any hashable key; groups of unequal size are taken until the held-out rows reach the row target
+    sized = [("a", 1)] * 30 + [("b", 2)] * 3 + [("c", 3)] * 3 + [("d", 4)] * 4
+    for seed in range(8):
+        tr, va = val_split_groups(sized, 0.1, seed=seed)
+        held = {sized[i] for i in va.tolist()}
+        assert 4 <= len(va) <= 7 and ("a", 1) not in held and held.isdisjoint({sized[i] for i in tr.tolist()})  # never the group of 30
+    # when every group is larger than the target, the smallest one is the selection rows
+    tr, va = val_split_groups(["big"] * 50 + ["mid"] * 30 + ["small"] * 20, 0.1, seed=0)
+    assert va.tolist() == list(range(80, 100)) and len(tr) == 80
+    # one group always stays to train on; a single group cannot be carved
+    tr, va = val_split_groups(["x", "y"], 0.9, seed=0)
+    assert len(tr) == 1 and len(va) == 1
+    with pytest.raises(ValueError, match="at least two"):
+        val_split_groups(["x"] * 5, 0.1, seed=0)
+
+
+def test_train_head_uses_the_selection_rows_it_is_given() -> None:
+    feats, labels = _oracle_clf(96, 3)
+    cfg = _cfg_clf(3)
+    tr, va = val_split_groups([k // 8 for k in range(96)], cfg.val_fraction, seed=0)
+    r = train_head(feats, labels, build_head=build_head_for(cfg), cfg=cfg, seed=0, device="cpu", holdout=(tr, va))
+    assert r.n_train == len(tr) == 80 and r.n_val == len(va) == 16  # two groups of 8 reach the 10 rows asked for
+    # appended validation rows: every earlier row trains
+    r = train_head(feats, labels, build_head=build_head_for(cfg), cfg=cfg, seed=0, device="cpu", holdout=(np.arange(80), np.arange(80, 96)))
+    assert r.n_train == 80 and r.n_val == 16
+    for bad in ((np.arange(80), np.arange(79, 96)), (np.arange(96), np.arange(0)), (np.arange(80), np.arange(80, 97))):
+        with pytest.raises(ValueError, match="holdout"):
+            train_head(feats, labels, build_head=build_head_for(cfg), cfg=cfg, seed=0, device="cpu", holdout=bad)
 
 
 def test_lr_lambda_warmup_then_cosine() -> None:

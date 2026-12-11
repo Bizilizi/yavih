@@ -14,7 +14,7 @@ head with its best state restored.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +22,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from yavih.readouts.base import ProbeInterrupted, ProbeRefused, ReadoutContext
+from yavih.readouts.base import ProbeInterrupted, ProbeRefused, ReadoutContext, _manifest_index
 
 __all__ = [
     "FeatureRows",
@@ -359,7 +359,57 @@ def ckpt_path_for(ctx: ReadoutContext, tag: str = "") -> Path:
     return ctx.out_dir / (f"probe_ckpt{('.' + tag) if tag else ''}.pt")
 
 
-def fit(ctx: ReadoutContext, features: Any, targets: Any, *, build_head: Callable[[int], Any], loss: str, pos: Any = None, tag: str = "") -> Any:
+def group_keys(ctx: ReadoutContext, splits: Sequence[str], columns: Sequence[str]) -> list[tuple]:
+    """One key per present train row of ``splits`` (in :class:`FeatureRows` order): the row's values in the manifest
+    ``columns`` named by ``protocol.holdout_groups``. A declared ``manifest.columns`` entry is read as parsed; the
+    label column reads the row's label ids. Rows of different splits with equal values share a group."""
+    label_col = ctx.spec.manifest.label.column
+    keys: list[tuple] = []
+    for s in splits:
+        m = ctx.manifest(s)
+        for i in _manifest_index(m, ctx.present_rows(s)).tolist():
+            key = []
+            for c in columns:
+                if c in m.extra[i]:
+                    key.append(m.extra[i][c])
+                elif c == label_col:
+                    lab = m.label_ids[i]
+                    key.append(tuple(lab) if isinstance(lab, list) else lab)
+                else:
+                    raise ProbeRefused("E_HOLDOUT_GROUPS", f"protocol.holdout_groups: {c!r} is neither a declared manifest column nor the label column")
+            keys.append(tuple(key))
+    return keys
+
+
+def holdout(ctx: ReadoutContext, train_splits: Sequence[str], n_train: int, n_val_rows: int = 0) -> tuple[tuple[Any, Any] | None, dict[str, Any]]:
+    """The probe's selection rows for a fit over ``n_train`` train rows followed by ``n_val_rows`` rows of the
+    validation role: ``(train_idx, val_idx)`` for :func:`fit` (``None`` = the trainer's own row-wise carve) and the
+    record of how they were chosen (``result.json`` ``fit.holdout``).
+
+    * ``splits.validation`` (``n_val_rows > 0``): every train row trains, the validation rows select;
+    * ``protocol.holdout_groups``: a ``val_fraction`` of the train rows, held out as whole groups of those manifest
+      columns (``yavih.probes.trainer.val_split_groups``);
+    * neither: a seeded random ``val_fraction`` of the train rows."""
+    from yavih.probes import trainer
+
+    if n_val_rows:
+        return ((np.arange(n_train, dtype=np.int64), np.arange(n_train, n_train + n_val_rows, dtype=np.int64)),
+                {"kind": "split", "splits": list(ctx.roles.get("validation") or [])})
+    columns = list(ctx.protocol.get("holdout_groups") or [])
+    if not columns:
+        return None, {"kind": "rows"}
+    keys = group_keys(ctx, train_splits, columns)
+    if len(keys) != n_train:
+        raise ProbeRefused("E_HOLDOUT_GROUPS", f"protocol.holdout_groups: {len(keys)} group keys for {n_train} train rows")
+    try:
+        tr, va = trainer.val_split_groups(keys, float(ctx.cfg.val_fraction), int(ctx.seed))
+    except ValueError as e:
+        raise ProbeRefused("E_HOLDOUT_GROUPS", f"protocol.holdout_groups {columns}: {e}") from e
+    return (tr, va), {"kind": "groups", "columns": columns, "n_groups": len(set(keys)), "n_groups_val": len({keys[i] for i in va.tolist()})}
+
+
+def fit(ctx: ReadoutContext, features: Any, targets: Any, *, build_head: Callable[[int], Any], loss: str, pos: Any = None, tag: str = "",
+        holdout: tuple[Any, Any] | None = None, holdout_record: Mapping[str, Any] | None = None) -> Any:
     """``yavih.probes.trainer.train_head`` under the common readout rules; the trainer's deadline/preemption
     exceptions become ``ProbeInterrupted`` (exit 4) after it wrote ``probe_ckpt.pt``.
 
@@ -376,6 +426,8 @@ def fit(ctx: ReadoutContext, features: Any, targets: Any, *, build_head: Callabl
     device = ctx.device or prepare(ctx)
     ckpt = ckpt_path_for(ctx, tag)
     hashes = {"fit": tag or "main", "features_fingerprint": ctx.features_fingerprint, "n_rows": int(len(features))}
+    if holdout is not None:  # a fit never resumes a checkpoint written with other selection rows
+        hashes["holdout"] = {**dict(holdout_record or {}), "n_val": int(len(holdout[1]))}
     t0 = time.time()
     try:
         res = trainer.train_head(
@@ -392,6 +444,7 @@ def fit(ctx: ReadoutContext, features: Any, targets: Any, *, build_head: Callabl
             stop_flag=ctx.stop_flag,
             pos=pos,
             ckpt_hashes=hashes,
+            **({} if holdout is None else {"holdout": holdout}),
         )
     except TimeoutError as e:  # trainer.ProbeDeadline
         raise ProbeInterrupted(getattr(e, "code", "E_DEADLINE"), f"{e}; probe_ckpt.pt written, resubmit") from e
