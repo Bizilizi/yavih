@@ -257,12 +257,14 @@ def test_load_hashes_match_oracle(tmp_path):
 
 
 def test_metrics_notes_are_short_prose_outside_the_hash(tmp_path):
-    """``metrics.notes``: one string or a list of at most 8, each non-empty and at most 200 characters; never hashed."""
+    """``metrics.notes``: one string or a list of at most 16, each non-empty and at most 400 characters; never hashed."""
     b0 = Benchmark.from_dir(make_folder(tmp_path / "a"))
     b1 = Benchmark.from_dir(make_folder(tmp_path / "b", mutate=lambda s: s["metrics"].__setitem__("notes", "Gaps below 0.02 are noise.")))
     assert b0.spec.metrics.notes == () and b1.spec.metrics.notes == ("Gaps below 0.02 are noise.",)
     assert b0.protocol_hash == b1.protocol_hash and b0.input_hash == b1.input_hash
-    for i, bad in enumerate((["x"] * 9, [""], ["x" * 201], [3], {"a": "b"})):
+    ok = Benchmark.from_dir(make_folder(tmp_path / "full", mutate=lambda s: s["metrics"].__setitem__("notes", ["x" * 400] * 16)))
+    assert len(ok.spec.metrics.notes) == 16
+    for i, bad in enumerate((["x"] * 17, [""], ["x" * 401], [3], {"a": "b"})):
         with pytest.raises(SchemaError, match="metrics.notes"):
             Benchmark.from_dir(make_folder(tmp_path / f"bad{i}", mutate=lambda s, v=bad: s["metrics"].__setitem__("notes", v)))
 

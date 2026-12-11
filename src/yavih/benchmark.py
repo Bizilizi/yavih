@@ -1742,7 +1742,7 @@ def _parse_metrics(v: Any, path: str, readout: str, label: LabelSpec, splits: Sp
 
 
 #: ``metrics.notes`` bounds: at most this many entries, each at most this many characters.
-METRICS_NOTES_MAX, METRICS_NOTE_CHARS = 8, 200
+METRICS_NOTES_MAX, METRICS_NOTE_CHARS = 16, 400
 
 
 def _parse_notes(v: Any, path: str) -> tuple[str, ...]:

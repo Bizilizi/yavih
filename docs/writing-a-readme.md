@@ -117,7 +117,7 @@ own kind in `preview.py` ([adding a kind](design-system.md#adding-a-kind)).
 | content | its home | printed by |
 |---|---|---|
 | split names, roles and row counts; headline id, chance, floors, controls; `protocol_version`; aliases | `benchmark.yaml` (and the generated glance block) | `yavih bench info <name>`, `yavih bench show <name> yaml` |
-| floor values, CI widths, noise, the smallest gap that means something, "a number near the floor on one fold means …" | `benchmark.yaml` `metrics.notes` (at most 8 sentences of at most 200 characters) | `yavih bench info <name>` (`note:` lines), `yavih report build` |
+| floor values, CI widths, noise, the smallest gap that means something, "a number near the floor on one fold means …" | `benchmark.yaml` `metrics.notes` (at most 16 sentences of at most 400 characters) | `yavih bench info <name>` (`note:` lines), `yavih report build` |
 | how the manifest is re-frozen: upstream files and pins, curation, audits, the commands (`--check`) | the `make_manifest.py` module docstring | `yavih bench show <name> make_manifest`, `make_manifest.py --help` |
 | what the bridge gets and returns, decoding and preprocessing pitfalls | `setup.md` "Input contract", "Output contract", "Gotchas" | `yavih bench show <name> setup` |
 | dependencies, and where the folder's scorer transcribes the authors' code (and how it differs) | `setup.md` "Dependencies" (and "Gotchas") | `yavih bench show <name> setup` |
