@@ -45,6 +45,10 @@ media_root = "/path/to/datasets/ucf101"
 Staged layout: `<media_root>/UCF-101/<Class>/v_<Class>_g<GG>_c<CC>.avi` (101 class directories) next to
 `<media_root>/ucfTrainTestlist/` (`classInd.txt`, `trainlist0{1,2,3}.txt`, `testlist0{1,2,3}.txt`).
 
+A tree that is already staged in this layout, a shared read-only copy included: set `media_root` to it, skip steps
+01 and 02 and run step 03 alone. Step 03 only reads the data root; what it writes (the census, the data status)
+goes under `$YAVIH_HOME`.
+
 ## Dependencies
 
 None. UCF101 uses no original-author code (`external: []`): the authors publish the split lists and ask for
