@@ -217,6 +217,37 @@
    "scorer": "clf",
    "title": "AV synchronization-offset classification (9 offsets, transient VGGSound clips, stationary floor)"
   },
+  "charades": {
+   "aliases": [],
+   "capability": [
+    "visual",
+    "temporal"
+   ],
+   "clips": {
+    "test": 1814,
+    "train": 7811
+   },
+   "core": ">=1.2,<2",
+   "header_title": "Hollywood in Homes: Crowdsourcing Data Collection for Activity Understanding",
+   "media_gb": 16.23,
+   "name": "charades",
+   "obtain": "auto",
+   "path": "benchmarks/charades",
+   "protocol_hash": "64dc4caae140d36d813e9e87344557b56e3703d0ccc61d7c79921414afca1b6d",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "3ae55d7024119911cd632a095ffa3457d654d953",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/charades",
+     "protocol_hash": "64dc4caae140d36d813e9e87344557b56e3703d0ccc61d7c79921414afca1b6d",
+     "protocol_version": 1,
+     "tree": "e190a3e7fc29d051dd2b9f55a482c0b990a7dac0"
+    }
+   ],
+   "scorer": "clf",
+   "title": "Charades 157-class multi-label activity classification (official v1 split, 7 811 train / 1 814 test videos, macro mAP)"
+  },
   "crema_d": {
    "aliases": [],
    "capability": [
@@ -387,6 +418,67 @@
    "scorer": "clf",
    "title": "ESC-50 environmental sound classification (50 classes, official 5-fold CV, mean accuracy)"
   },
+  "fma_small_genre": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "test": 800,
+    "training": 6397,
+    "validation": 800
+   },
+   "core": ">=1.2,<2",
+   "header_title": "FMA: A Dataset for Music Analysis",
+   "media_gb": 7.98,
+   "name": "fma_small_genre",
+   "obtain": "auto",
+   "path": "benchmarks/fma_small_genre",
+   "protocol_hash": "f00a7ba744b751fe22e0ec94d636a0d6af868f53e0989eb7d2fd9a156109e8fc",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "8b9339bc3d187b75abe6831e3fc2c1388d149b50",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/fma_small_genre",
+     "protocol_hash": "f00a7ba744b751fe22e0ec94d636a0d6af868f53e0989eb7d2fd9a156109e8fc",
+     "protocol_version": 1,
+     "tree": "ed35f6d55ad08922d64e558fe95c81e8c34491c8"
+    }
+   ],
+   "scorer": "clf",
+   "title": "FMA small top-level genre classification (8 balanced genres, official artist-filtered split, accuracy)"
+  },
+  "fsd18_kaggle": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "test": 1600,
+    "train": 9473
+   },
+   "core": ">=1.2,<2",
+   "header_title": "General-purpose Tagging of Freesound Audio with AudioSet Labels: Task Description, Dataset, and Baseline",
+   "media_gb": 6.41,
+   "name": "fsd18_kaggle",
+   "obtain": "auto",
+   "path": "benchmarks/fsd18_kaggle",
+   "protocol_hash": "b0f8f6c68f298d817233d591dc632a63ee950fc4590f34a727eca47bdaad9c18",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "249c3bb1a8af6a24fcc2c2fbe4993786acd1840e",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/fsd18_kaggle",
+     "protocol_hash": "b0f8f6c68f298d817233d591dc632a63ee950fc4590f34a727eca47bdaad9c18",
+     "protocol_version": 1,
+     "tree": "2a3da68e64a3c26d544610df9f2b8f44342016ee"
+    }
+   ],
+   "scorer": "clf",
+   "title": "FSDKaggle2018 41-class sound-event classification (Freesound clips, DCASE 2018 Task 2; accuracy and MAP@3)"
+  },
   "fsd50k": {
    "aliases": [],
    "capability": [
@@ -479,6 +571,39 @@
    ],
    "scorer": "clf",
    "title": "Kinetics-400 action recognition (Academic-Torrents _256 release, 400 classes, video-only probe)"
+  },
+  "libricount": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "fold00": 1144,
+    "fold01": 1144,
+    "fold02": 1144,
+    "fold03": 1144,
+    "fold04": 1144
+   },
+   "core": ">=1.2,<2",
+   "header_title": "Classification vs. Regression in Supervised Learning for Single Channel Speaker Count Estimation",
+   "media_gb": 0.915,
+   "name": "libricount",
+   "obtain": "auto",
+   "path": "benchmarks/libricount",
+   "protocol_hash": "ea07b0713eeaa18a4a5e0a446c15c455c0b88be3877eb58f03b63220f4ff95aa",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "2d42b62240b1f3acc77feb0e5cba3338367da005",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/libricount",
+     "protocol_hash": "ea07b0713eeaa18a4a5e0a446c15c455c0b88be3877eb58f03b63220f4ff95aa",
+     "protocol_version": 1,
+     "tree": "1679094bde14c4668f498fdd362a357f85b0c95a"
+    }
+   ],
+   "scorer": "clf",
+   "title": "LibriCount speaker count estimation (0 to 10 speakers, HEAR 2021 5-fold CV, mean top-1 accuracy)"
   },
   "llp_avvp": {
    "aliases": [],
@@ -667,6 +792,41 @@
    "scorer": "perception_test_sound_loc",
    "title": "Perception Test temporal sound localisation (challenge train / valid)"
   },
+  "ravdess_emotion": {
+   "aliases": [],
+   "capability": [
+    "audio-visual",
+    "audio",
+    "visual"
+   ],
+   "clips": {
+    "fold0": 288,
+    "fold1": 288,
+    "fold2": 288,
+    "fold3": 288,
+    "fold4": 288
+   },
+   "core": ">=1.2,<2",
+   "header_title": "The Ryerson Audio-Visual Database of Emotional Speech and Song (RAVDESS)",
+   "media_gb": 6.807,
+   "name": "ravdess_emotion",
+   "obtain": "auto",
+   "path": "benchmarks/ravdess_emotion",
+   "protocol_hash": "efaa728143d3226b2e8c4d4df9c07605f7d3eb7b6e9a9cb33d6fee126c3cd5c3",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "a82f24f9705212edf6a22f028cf7445a8e9600e5",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/ravdess_emotion",
+     "protocol_hash": "efaa728143d3226b2e8c4d4df9c07605f7d3eb7b6e9a9cb33d6fee126c3cd5c3",
+     "protocol_version": 1,
+     "tree": "01fa8b32f94a1584090ead70c6cc596bd2034857"
+    }
+   ],
+   "scorer": "clf",
+   "title": "RAVDESS acted emotion classification (8 emotions, audio / video / audio-visual, MVEB 5-fold CV, mean accuracy)"
+  },
   "speech_commands": {
    "aliases": [],
    "capability": [
@@ -760,6 +920,38 @@
    "scorer": "stream",
    "title": "THUMOS'14 online action detection (streaming; 20 actions + background, per-frame mAP at 4 fps)"
   },
+  "ucf101": {
+   "aliases": [],
+   "capability": [
+    "visual"
+   ],
+   "clips": {
+    "g01_07": 3783,
+    "g08_14": 3734,
+    "g15_21": 3696,
+    "g22_25": 2107
+   },
+   "core": ">=1.2,<2",
+   "header_title": "UCF101: A Dataset of 101 Human Actions Classes From Videos in The Wild",
+   "media_gb": 7.19,
+   "name": "ucf101",
+   "obtain": "auto",
+   "path": "benchmarks/ucf101",
+   "protocol_hash": "68b02583ad58638b2f371da80b1237230427df2f5967cbcd038f76f9c28034e2",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "e2613ec6d29503e8545323a649810f47b165c3bd",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/ucf101",
+     "protocol_hash": "68b02583ad58638b2f371da80b1237230427df2f5967cbcd038f76f9c28034e2",
+     "protocol_version": 1,
+     "tree": "0ab69039a269713d70c10d7e8a0eefd1e8987b4b"
+    }
+   ],
+   "scorer": "ucf101",
+   "title": "UCF101 action recognition (the authors' three train/test splits, 13 320 clips, 101 classes)"
+  },
   "unav100": {
    "aliases": [],
    "capability": [
@@ -822,6 +1014,44 @@
    ],
    "scorer": "stream",
    "title": "UnAV-100 causal audio-visual event recognition (streaming; 100 classes, one-second bins, multilabel)"
+  },
+  "urbansound8k": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "1": 873,
+    "10": 837,
+    "2": 888,
+    "3": 925,
+    "4": 990,
+    "5": 936,
+    "6": 823,
+    "7": 838,
+    "8": 806,
+    "9": 816
+   },
+   "core": ">=1.2,<2",
+   "header_title": "A Dataset and Taxonomy for Urban Sound Research",
+   "media_gb": 7.09,
+   "name": "urbansound8k",
+   "obtain": "auto",
+   "path": "benchmarks/urbansound8k",
+   "protocol_hash": "304d73d540c506bef426260aa12f1b85c4cd05bf58fb022cacc7ab8ab1ad7a74",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "a83f1f2d321f15ac39cc9440eaf81a640a2959cc",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/urbansound8k",
+     "protocol_hash": "304d73d540c506bef426260aa12f1b85c4cd05bf58fb022cacc7ab8ab1ad7a74",
+     "protocol_version": 1,
+     "tree": "0fcc2d6ba4d64619038b02555be7be40ed050813"
+    }
+   ],
+   "scorer": "clf",
+   "title": "UrbanSound8K urban sound classification (10 classes, official 10-fold CV, mean accuracy)"
   },
   "vggsound_retrieval": {
    "aliases": [],
@@ -1011,9 +1241,42 @@
    ],
    "scorer": "vggss_loc",
    "title": "VGG-SS training-free sound-source localization (cIoU@0.5, AUC on heatmaps)"
+  },
+  "voxlingua107": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "fold00": 195,
+    "fold01": 195,
+    "fold02": 194,
+    "fold03": 194,
+    "fold04": 194
+   },
+   "core": ">=1.2,<2",
+   "header_title": "VoxLingua107: a Dataset for Spoken Language Recognition",
+   "media_gb": 0.308,
+   "name": "voxlingua107",
+   "obtain": "auto",
+   "path": "benchmarks/voxlingua107",
+   "protocol_hash": "d5f890ea3a9f14b1338938d3c10042f174137a2d9340730d82b7b7b44ded84b2",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "a6d70db0f3441c22f0cd8edb749f1511d1f7a09f",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/voxlingua107",
+     "protocol_hash": "d5f890ea3a9f14b1338938d3c10042f174137a2d9340730d82b7b7b44ded84b2",
+     "protocol_version": 1,
+     "tree": "231346a39e7d3def9740691417d917578156bfa4"
+    }
+   ],
+   "scorer": "clf",
+   "title": "VoxLingua107 spoken language identification (HEAR 2021 top-10 dev languages, 5-fold CV, mean top-1 accuracy)"
   }
  },
  "catalog_version": 1,
- "commit": "39d765f1fd83e70b19eef5c000c59f133440c78a",
+ "commit": "bb8f57af97d3ebe19acdac13c9aca7a26c3d431f",
  "repo": "Bizilizi/yavih"
 }
