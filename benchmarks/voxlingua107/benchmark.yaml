@@ -54,7 +54,7 @@ obtain:   # who must act before the data can be staged here (yavih bench list); 
 budget:
   clips: {fold00: 195, fold01: 195, fold02: 194, fold03: 194, fold04: 194}
   media_gb: 0.308             # measured: the 972 staged wavs, 308 319 562 B (dev.zip itself, 0.44 GB, can be deleted after step 01)
-  extract_min_per_1k_clips_ref: 0.5   # TODO: not measured on a GPU yet (crema_d's value, 5 s clips: these are 18.64 s). On CPU (8 threads, 4 decode workers), wav2vec2-base (95 M) at HEAR's 18.64 s input, one clip per forward: 452 s for the 972 clips (7.8)
+  extract_min_per_1k_clips_ref: 0.8   # measured: wav2vec2-base (95 M) at HEAR's 18.64 s input, one clip per forward, shared 24 GB GPU (RTX 4500 Ada), 4 decode workers: 46 s of extract wall for the 972 clips over five fold runs. On CPU (8 threads) the same run takes 452 s (7.8)
   probe_minutes_ref: {clf: 1}         # measured: eval run, five probes on mean-pooled [1, 768] features, about 700 fitted rows each, on CPU (8 threads): 42 s, and 50 s on a second set of features
 
 manifest:
