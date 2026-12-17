@@ -23,12 +23,14 @@ in HEAR's fold with HEAR's label (48 / 47 / 47 / 47 / 47), none missing or extra
 Inputs (all read-only): ``<media_root>/beijing_opera_percussion_instrument_1.0.zip`` (or ``--metadata``; its
 sha256 is pinned and another file is refused) and, unless ``--no-media``, the 236 unpacked wavs
 ``<media_root>/beijing_opera_percussion_instrument_1.0/<stem>.wav`` (presence and header facts: 44.1 kHz, mono,
-32-bit float; and the one pair of strokes whose decoded samples are identical, ``DUPLICATE_AUDIO``).
+32-bit float; the one pair of strokes whose decoded samples are identical, ``DUPLICATE_AUDIO``; and the strokes
+longer than HEAR's 4.77 s, ``LONG_STROKES``).
 
 Rows, in archive order: ``clip_id`` = the file stem; ``labels`` = HEAR's class; ``split`` = the HEAR fold;
 ``rel_path`` = ``beijing_opera_percussion_instrument_1.0/<stem>.wav``; extra ``freesound_id`` (the number before the
 first ``__``, the stroke's page ``https://freesound.org/s/<id>/``); ``smoke`` = the smoke run's rows
-(``yavih.freeze.smoke_marks``: the first stroke of each class in each fold, 20 rows). ``classes.csv`` = the four
+(``yavih.freeze.smoke_marks``: the first stroke of each class and the first stroke longer than 4.77 s,
+``LONG_STROKES``, in each fold, 25 rows). ``classes.csv`` = the four
 classes in HEAR's ``labelvocabulary.csv`` order (sorted). No exclusion, no train draw: every row of the four other
 folds trains each fold's probe.
 
@@ -102,6 +104,16 @@ UPSTREAM_SOURCE = "Zenodo 1285212 beijing_opera_percussion_instrument_1.0.zip (m
 # each): checked on the staged media unless --no-media. HEAR keeps both, so does the manifest.
 DUPLICATE_AUDIO = ("222217__ajaysm__daluo-30", "222218__ajaysm__daluo-31")
 
+# The 12 strokes longer than HEAR's 4.77 s (``hear_split.generic_task_config["sample_duration"]``; every fold holds
+# one to four): HEAR trims them, every other stroke is zero-padded. One per fold is a smoke row, so a smoke run meets
+# both branches of the default input rule and a frame-wise bridge has tokens that are not padding in every row.
+# Checked against the staged wavs' headers unless --no-media.
+LONG_STROKES = frozenset({
+    "222192__ajaysm__daluo-05", "222194__ajaysm__daluo-07", "222228__ajaysm__daluo-41", "222230__ajaysm__daluo-43",
+    "222231__ajaysm__daluo-44", "222233__ajaysm__daluo-46", "222245__ajaysm__naobo-09", "222246__ajaysm__naobo-10",
+    "222247__ajaysm__naobo-11", "222248__ajaysm__naobo-12", "222249__ajaysm__naobo-13", "222266__ajaysm__naobo-30",
+})
+
 # HEAR's published task (``--hear-archive``): Zenodo record 6332517 (version 2021.3, 2022-01-21) lists this file
 # at 36 433 633 B with this md5.
 HEAR_ARCHIVE_NAME = "hear2021-beijing_opera-v1.0-hear2021-full-48000.tar.gz"
@@ -161,6 +173,14 @@ def wav_facts(path: str) -> tuple[int, int, str]:
 
     i = sf.info(path)
     return i.samplerate, i.channels, i.subtype
+
+
+def wav_seconds(path: str) -> float:
+    """``frames / samplerate`` of one wav, from its header."""
+    import soundfile as sf
+
+    i = sf.info(path)
+    return i.frames / i.samplerate
 
 
 def same_samples(a: str, b: str) -> bool:
@@ -358,9 +378,16 @@ def main(argv: list[str] | None = None) -> int:
         if not same_samples(a, b):
             raise SystemExit(f"{DUPLICATE_AUDIO}: their decoded samples differ; the staged copy is not the archive's")
         log(f"wavs: {dict(facts)} (rate, channels, subtype); {DUPLICATE_AUDIO[0]} == {DUPLICATE_AUDIO[1]} sample for sample")
+        hear_s = hear_split.generic_task_config["sample_duration"]
+        long_ = {r["stem"] for r, p in zip(derived, paths, strict=True) if wav_seconds(p) > hear_s}
+        if long_ != LONG_STROKES:
+            raise SystemExit(f"strokes longer than {hear_s} s: {sorted(long_)}, expected LONG_STROKES {sorted(LONG_STROKES)} "
+                             f"(extra {sorted(long_ - LONG_STROKES)}, missing {sorted(LONG_STROKES - long_)})")
+        log(f"{len(long_)} strokes longer than {hear_s} s: LONG_STROKES")
 
     # 4. manifest.csv.gz + classes.csv.
-    smoke = smoke_marks([r["fold"] for r in derived], [[r["label"]] for r in derived])
+    smoke = smoke_marks([r["fold"] for r in derived],
+                        [[r["label"], *(["long"] if r["stem"] in LONG_STROKES else [])] for r in derived])
     rows_out = [[r["stem"], r["label"], r["fold"], r["relpath"], r["stem"].split("__")[0], mark]
                 for r, mark in zip(derived, smoke, strict=True)]
     manifest_data = csv_bytes(MANIFEST_COLUMNS, rows_out)

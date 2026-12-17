@@ -93,13 +93,19 @@ def test_classes_are_hears_vocabulary(classes: list[dict[str, str]], rows: list[
 
 
 def test_smoke_rows(rows: list[dict[str, str]]):
-    """The first stroke of each class in each fold (yavih.freeze.smoke_marks), 4 per fold."""
+    """The first stroke of each class and the first stroke longer than 4.77 s in each fold (yavih.freeze.smoke_marks),
+    5 per fold."""
     from yavih.freeze import smoke_marks
 
-    assert [r["smoke"] for r in rows] == smoke_marks([r["split"] for r in rows], [[r["labels"]] for r in rows])
+    long_ = F.load_module(HERE / "make_manifest.py").LONG_STROKES
+    assert len(long_) == 12 and long_ <= {r["clip_id"] for r in rows}
+    groups = [[r["labels"], *(["long"] if r["clip_id"] in long_ else [])] for r in rows]
+    assert [r["smoke"] for r in rows] == smoke_marks([r["split"] for r in rows], groups)
     for f in FOLDS:
-        marked = [r["labels"] for r in rows if r["split"] == f and r["smoke"] == "1"]
-        assert sorted(marked) == LABELS
+        marked = [r for r in rows if r["split"] == f and r["smoke"] == "1"]
+        assert {r["labels"] for r in marked} == set(LABELS)
+        assert any(r["clip_id"] in long_ for r in marked)
+        assert len(marked) == 5
 
 
 def test_curation_sums(spec: dict, rows: list[dict[str, str]]):
