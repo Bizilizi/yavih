@@ -11,7 +11,7 @@
 | **Headline** | `top1_acc_mean` · chance 25 % |
 | **Data** | Public download; fetched unattended · 0.069 GB of media · how: [setup.md](setup.md) |
 | **Licence** | CC BY 4.0 (Zenodo record 1285212); the archive's Freesound readme names CC BY 3.0 for each stroke |
-| **Protocol** | Version 1 · scorer `clf` · needs yavih >=1.2,<2 · `yavih bench fetch beijing_opera` |
+| **Protocol** | Version 1 · scorer `beijing_opera` (the folder's own) · needs yavih >=1.2,<2 · `yavih bench fetch beijing_opera` |
 <!-- yavih:glance end -->
 
 ## The task
@@ -53,7 +53,7 @@ stroke), so a model near 50 % may be hearing duration rather than timbre.
 Not this benchmark: the paper's own task, onset detection of each instrument in ensemble recordings; the
 `BeijingOpera` task of the Massive Audio Embedding Benchmark (mteb), which scores the same 236 strokes with its own
 random cross-validation; and HEAR's leaderboard, which trains an MLP on three folds with a grid search where this
-probe trains on four, so its numbers are close relatives, not the same numbers.
+probe trains on four, so its numbers are not the same numbers.
 
 ## Citation
 

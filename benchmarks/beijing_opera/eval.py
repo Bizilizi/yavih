@@ -1,7 +1,17 @@
 """``beijing_opera``: HEAR's score of the task on the core ``clf`` probe's five held-out folds.
 
 The probe is the core ``clf`` readout under ``splits.folds`` (one probe per held-out fold, trained on the other
-four). What turns its outputs into the number is HEAR 2021's own scorer, copied into ``hear_score.py`` next to this
+four) under this folder's scorer ``beijing_opera`` (:data:`SCORER`): the core ``clf`` scorer with one difference, its
+training block :data:`TRAIN` (batches of 32, up to 100 epochs, early stopping with patience 20, lr 1e-4, no lr grid,
+weight decay 1e-4). The core ``clf`` block (batches of 256, 30 epochs, patience 5) is one gradient step per epoch on
+the about 170 rows a fold's probe fits here, so the probe stops long before it converges and its seed moves the
+number more than the features do. HEAR's own source trains its probe until validation stops improving
+(hear-eval-kit @ 855964977238e89dfc76394aa11c37010edb6f20, ``heareval/predictions/task_predictions.py``
+``PARAM_GRID``: up to 500 epochs, patience 20 checks, lr grid 3.2e-3 / 1e-3 / 3.2e-4 / 1e-4); its rates above 1e-4
+are unstable on the attentive head, so the rate stays 1e-4 and the batch is 32. Head, loss, targets, floor, metrics
+and the fold driver stay the core's (``family="clf"``).
+
+What turns the probe's outputs into the number is HEAR 2021's own scorer, copied into ``hear_score.py`` next to this
 file (hear-eval-kit ``Top1Accuracy`` and ``aggregate_test_results``):
 
 * ``top1_acc_mean`` (headline): HEAR's ``top1_acc`` of each held-out fold (argmax of the outputs against the
@@ -19,6 +29,7 @@ the folds in ``splits.folds`` order); the HEAR functions slice them back with th
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import sys
@@ -29,6 +40,8 @@ import numpy as np
 
 from yavih.metrics import EmptyGroup
 from yavih.metrics.registry import MetricSpec
+from yavih.readouts import clf as _clf
+from yavih.readouts.registry import Scorer
 
 
 def _sibling(name: str):
@@ -50,7 +63,7 @@ def _sibling(name: str):
 
 hear_score = _sibling("hear_score.py")
 
-__all__ = ["METRICS", "fold_scores", "top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
+__all__ = ["METRICS", "SCORER", "fold_scores", "top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
 
 
 def _one_hot(outputs: Any, num_classes: int) -> np.ndarray:
@@ -150,3 +163,13 @@ METRICS: dict[str, MetricSpec] = {
         floor_of=("top1_acc_mean",),
         description="top1_acc_mean of each fold's train-majority class (label-only floor)"),
 }
+
+
+#: The probe's training block: HEAR trains to early stopping (patience 20); batches of 32 give a fold's ~170 fitted
+#: rows several gradient steps per epoch, and lr 1e-4 is the rate of HEAR's grid that is stable on the attentive head.
+TRAIN = dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=100, batch_size=32, patience=20, warmup_fraction=0.0)
+
+#: The core ``clf`` scorer under this folder's name, with :data:`TRAIN` as its pinned training block.
+SCORER: Scorer = dataclasses.replace(
+    _clf.SCORER, name="beijing_opera", version=1, module=__name__, family="clf", score=_clf.run_clf, train=TRAIN,
+)

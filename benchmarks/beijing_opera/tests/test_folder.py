@@ -131,14 +131,33 @@ def test_duplicate_strokes_are_the_waived_rows(rows: list[dict[str, str]]):
 
 
 def test_metric_names_resolve(spec: dict):
-    F.assert_metric_names_resolve(HERE, spec)
+    """Every listed metric is the folder's (``eval.py`` ``METRICS``) or a core metric of the scorer's families
+    (``beijing_opera``, ``clf``): ``yavih.testing.folder``'s ``assert_metric_names_resolve`` checks the scorer's own
+    name only, so the family is checked here."""
+    from yavih.metrics.registry import REGISTRY, allows
+
+    ev = _eval()
+    families = ev.SCORER.families()
+    assert families == {"beijing_opera", "clf"}
     m = spec["metrics"]
-    assert spec["scorer"] == "clf" and m["headline"] == "top1_acc_mean"
+    for name in [*m["list"], *m["floors"], *m["controls"]]:
+        assert name in ev.METRICS or (name in REGISTRY and allows(REGISTRY[name], families)), name
+    assert spec["scorer"] == "beijing_opera" and m["headline"] == "top1_acc_mean"
     assert m["list"] == ["top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "n_folds", "n_eval"]
     assert m["floors"] == ["top1_acc_floor"] and m["controls"] == []
     assert m["ci"] == {"top1_acc_mean": "pooled_binomial"}
     assert m["chance"] == {"top1_acc_mean": pytest.approx(0.25)}
     assert m["aggregation"] == {"over": "folds", "report": ["mean", "pstd", "per_fold"]}
+
+
+def test_scorer_training_block():
+    """The folder scorer's pinned block (``eval.py`` ``TRAIN``): batches of 32, up to 100 epochs, patience 20, lr 1e-4."""
+    from yavih import Benchmark
+    from yavih.readouts.base import pinned_config
+
+    cfg = pinned_config("beijing_opera", Benchmark.load(str(HERE)))
+    assert (cfg.batch_size, cfg.max_epochs, cfg.patience, cfg.lr) == (32, 100, 20, 1e-4)
+    assert tuple(cfg.lr_grid) == ()
 
 
 def test_yaml_identity(spec: dict):

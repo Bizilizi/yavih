@@ -13,15 +13,15 @@ header:
     236 single strokes of the percussion instruments of Beijing Opera, recorded in a studio at 44.1 kHz: clapper
     drum (bangu), cymbals (naobo), large gong (daluo) and small gong (xiaoluo). The task is to name a stroke's
     instrument class; the score is HEAR 2021's top-1 accuracy averaged over its five cross-validation folds.
-scorer: clf
+scorer: beijing_opera
 protocol_version: 1
 changelog:
   - version: 1
     date: "2026-12-17"
     reason: Initial release.
     invalidates: false
-    protocol_hash: edbc370c76ff1ad2c1fe71ea0b45752e6c4d3ebc8fc8b8a2222e0e98617d8a4a
-    input_hash: 6689a976da48e48c63b8332865adb07772b73065b88131f5a12eff0d162ea658
+    protocol_hash: 76362c4ab7e6ef4d630e72711d90ae3d5e68e02d08ec56252bed036108ca37c1
+    input_hash: abde9c1c826c3993987ebd74b13595748fa24c231a609b82e551990454d4de02
 
 source:
   kind: public_url
@@ -54,7 +54,7 @@ budget:
   clips: {fold00: 48, fold01: 47, fold02: 47, fold03: 47, fold04: 47}
   media_gb: 0.069             # measured: the 236 unpacked wavs, 69 359 512 B (the archive, kept next to them, adds 0.03 GB)
   extract_min_per_1k_clips_ref: 1.0   # measured: wav2vec2-base (95 M), 4.77 s input resampled to 16 kHz, one clip per forward, shared 24 GB GPU, 4 decode workers: 13.6 s of extract wall for 236 clips in 5 shards (0.96; model load included; bridge check: 61.6 clips/s)
-  probe_minutes_ref: {clf: 1}         # measured: eval run, five attentive probes on 25 x 768 fp16 tokens, 188-189 train rows each, shared GPU: 17.9 s (result.json timing.wall_s)
+  probe_minutes_ref: {beijing_opera: 1}         # measured: eval run, five attentive probes on 25 x 768 fp16 tokens, 188-189 train rows each, shared GPU: 17.9 s (result.json timing.wall_s)
 
 manifest:
   file: manifest.csv.gz
@@ -174,6 +174,6 @@ metrics:
     - "Stroke length is a strong cue (every bangu stroke is under 0.6 s): a classifier on log duration alone scores about 0.51 here. HEAR keeps it (zero-padding to 4.77 s); a model scoring near 0.5 may only hear length."
     - "Folds are drawn over files: one player, two or three instruments per class, all in every fold. Numbers are optimistic and not instrument-independent."
     - "Two daluo files hold identical audio (fold03 rows 28-29): validate reports E_DUPLICATE_CLIPS for them and bridge_template.py waives it in describe(). A duplicate on any other row is a bridge bug."
-    - "HEAR's leaderboard trains an MLP on 3 folds (the next fold validates, grid search); this probe trains on 4 and carves validation rows from them: close, not identical numbers. mteb's BeijingOpera uses its own random CV: not comparable."
+    - "HEAR's leaderboard trains an MLP on 3 folds (the next fold validates, grid search); this attentive probe (batches of 32, up to 100 epochs, patience 20, lr 1e-4: eval.py TRAIN) trains on 4 and carves validation rows from them. These are not HEAR's leaderboard numbers. mteb's BeijingOpera uses its own random CV: not comparable."
     - "HEAR feeds every model 4.77 s clips (trim or zero-pad; 12 strokes are longer) resampled from 44.1 kHz with soxr; here that is the bridge template's default, declared per model, not part of the protocol."
 readout_params: {}

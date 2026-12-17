@@ -60,7 +60,10 @@ official code of the suite that defines the task, not usable as a wheel):
   `610d864b2c0f7064eaeced98ee8992d3914d58f1`, v2021.1.1, Apache-2.0)
   `hearpreprocess/secrettasks/hearsecrettasks/beijing_opera.py` (task config, label) and `hearpreprocess/pipeline.py`
   (file stem, `split_k_folds`) -> `hear_split.py`, called by `make_manifest.py` (prepare time only);
-* readout: yavih's core `clf` probe (no HEAR code: HEAR trains its own MLP with a grid search).
+* readout: the folder scorer `beijing_opera` (`eval.py` `SCORER`): yavih's core `clf` probe (attentive head,
+  `ce`, core fold driver) with the folder's training block `TRAIN`: batches of 32, up to 100 epochs, early stopping
+  with patience 20, lr 1e-4, no lr grid (no HEAR code: HEAR trains its own MLP with a grid search; the core `clf`
+  block is one gradient step per epoch on a fold's ~170 fitted rows).
 
 Prepare-time tools: `curl`, `md5sum`, `sha256sum`, and a python with `numpy` and `soundfile` for steps 01 to 03
 (the yavih `[media]` extra has it). The bridge decodes with its own stack (the template uses `soundfile`).
@@ -98,15 +101,15 @@ materialize: null
 
 ## Output contract
 
-`[N, D]` per clip, `N` and `D` fixed for every row of every fold (`shape: fixed`); `dtype` float16 or float32.
-Readout `clf` needs no positions (`requires.pos: []`, `requires.streams: []`), so `pos_mode: none` is fine; a
-bridge that keeps time × frequency tokens may write `per_sample` pos in media coordinates (`t` = token centre /
-`duration_s`, `-1` for a token centred in padding the bridge added; `y = x = -1` for audio). No spatial targets
-(`target_frame: null`). What validate checks on every member: the reported audio ranges lie inside
-`[0, n_samples]` (`E_TIMES_OUT_OF_MEDIA`), they and the padding equal the declared rule evaluated on the row's
-`info` within one sample (`E_RULE_MISMATCH`; a `custom` rule is a legitimate opt-out, noted as `N_RULE_CUSTOM`),
-canaries re-encoded in another batch composition agree within `1e-5` rel-L2 (`E_BATCH_INVARIANCE`), pos in
-`[0, 1] ∪ {-1}`. Eligibility for `clf` is the default.
+`[N, D]` per clip, `N` and `D` fixed for every row of every fold (`shape: fixed`); `dtype` float16 or float32. The
+scorer `beijing_opera` (the core `clf` probe) needs no positions (`requires.pos: []`, `requires.streams: []`), so
+`pos_mode: none` is fine; a bridge that keeps time × frequency tokens may write `per_sample` pos in media
+coordinates (`t` = token centre / `duration_s`, `-1` for a token centred in padding the bridge added; `y = x = -1`
+for audio). No spatial targets (`target_frame: null`). What validate checks on every member: the reported audio
+ranges lie inside `[0, n_samples]` (`E_TIMES_OUT_OF_MEDIA`), they and the padding equal the declared rule evaluated
+on the row's `info` within one sample (`E_RULE_MISMATCH`; a `custom` rule is a legitimate opt-out, noted as
+`N_RULE_CUSTOM`), canaries re-encoded in another batch composition agree within `1e-5` rel-L2
+(`E_BATCH_INVARIANCE`), pos in `[0, 1] ∪ {-1}`. Eligibility for `clf` is the default.
 
 ```yaml
 shape: fixed
