@@ -58,8 +58,8 @@ obtain:   # who must act before the data can be staged here (yavih bench list); 
 budget:
   clips: {fold00: 1867, fold01: 1867, fold02: 1867}
   media_gb: 3.376             # measured: the 5 601 staged wavs, 3 375 981 228 B
-  extract_min_per_1k_clips_ref: 0.8   # TODO: not measured (voxlingua107's value)
-  probe_minutes_ref: {clf: 1}         # TODO: not measured (voxlingua107's value)
+  extract_min_per_1k_clips_ref: 0.55  # measured: AST AudioSet (87 M, 101 x 768 tokens), RTX 4500 Ada, 4 decode workers: 179 s of extract wall for the 5 601 clips (0.53); bridge check 39.8 clips/s = 0.42
+  probe_minutes_ref: {clf: 4}         # measured: eval run, three clf probes on those 101 x 768 fp16 tokens, 3 734 train rows each, RTX 4500 Ada: 235 s (result.json timing.wall_s)
 
 manifest:
   file: manifest.csv.gz
