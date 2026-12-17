@@ -31,7 +31,8 @@ antialias, the whole 288 x 288 frame), ImageNet mean / std; sliding windows of 1
 for each context length 2, 4, 6, 8, 10 frames (``get_time_masks``: the first ``c`` frames' tokens are the context,
 the rest are predicted), the surprise of a window is the L1 distance between the predictor's output and the
 target encoder's layer-normed features of the masked future tokens, averaged over tokens and channels. So
-``C = 5`` and ``W = 17``. They are the reference's choices for V-JEPA, not protocol: replace them with your model's
+``C = 5`` and ``W = 17``. The reference runs the three networks under ``torch.cuda.amp.autocast(dtype=torch.float16)``
+(``use_bfloat16: true``); declare what you run with in ``describe()['precision']``. They are the reference's choices for V-JEPA, not protocol: replace them with your model's
 own (another window, another stride, another number of context settings).
 
 What ``prepare`` and ``encode`` receive per Sample (setup.md "Input contract"):
