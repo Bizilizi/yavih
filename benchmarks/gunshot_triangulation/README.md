@@ -27,9 +27,7 @@ The cues are physical: how loud the muzzle blast is, whether the bullet's crack 
 it, and how much the surroundings echo. The task asks whether a model's features keep them. It does not ask which
 weapon fired: each fold holds out one firearm, so every answer is about a gun the probe never heard in training.
 
-<!-- once rendered (python -m yavih.previews gunshot_triangulation), un-comment:
-![One shot heard from the four positions: waveform over mel spectrogram](assets/preview.png)
--->
+![One rifle shot heard downrange near the target (mic1) and behind the shooter (mic4): waveform over mel spectrogram](assets/preview.png)
 
 ## The data
 

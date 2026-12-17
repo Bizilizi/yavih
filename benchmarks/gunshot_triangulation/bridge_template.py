@@ -51,7 +51,7 @@ Gotchas (setup.md "Gotchas") — each passes validation and silently changes the
 * **48 kHz.** Resample per clip to the model's rate and declare the resampler; HEAR resampled with SoX (``soxr``).
 * **Short clips.** A model with a longer input window (e.g. 10 s) gets 1.5 s: pad as the model's own recipe pads
   short audio (declare ``pad_to_s``), never to the batch maximum, and never loop the clip unless that IS the recipe
-  (then declare a ``custom`` rule). The shot sits about 0.125 s into every clip.
+  (then declare a ``custom`` rule). The shot starts 0.125 to 0.19 s into a clip.
 * Do not read the clip's file name or path: its prefix is the answer.
 * Return the same ``N`` for every sample (fixed-length input -> fixed token count).
 """

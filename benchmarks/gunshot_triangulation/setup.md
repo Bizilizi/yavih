@@ -158,7 +158,7 @@ report `invariance.rerun_bit_identical: true`, `batch_rel_l2` and `order_rel_l2`
   never heard in training. Do not re-split by clip or shot: that gives other numbers.
 * **48 kHz, 1.5 s.** Resample per clip to the model's rate and declare the resampler (HEAR used SoX, `soxr`). A model
   with a longer window pads as its own recipe pads short audio (declare `pad_to_s`), never to the batch maximum. The
-  clips are aligned on each device's own first shot, so the shot sits about 0.125 s into every clip: do not cut a
-  window that drops the first 0.2 s.
+  recordings are aligned on each device's first shot, so the shot starts 0.125 s into every microphone-1 clip and
+  between 0.125 and 0.19 s into the others (later shots drift): do not cut a window that drops the first 0.25 s.
 * **Do not feed the raw recordings or HEAR's archive to the bridge.** The reader serves `clips/`; `raw/` and `hear/`
   are prepare-time inputs (HEAR's 48 kHz clips equal the staged ones anyway).

@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: fold02
+  rows:
+  - mic1_shot13_fid5
+  - mic4_shot13_fid5
