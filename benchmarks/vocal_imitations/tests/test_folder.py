@@ -199,7 +199,17 @@ def test_floor_values_in_notes(spec: dict, rows: list[dict[str, str]]):
     assert round(ev.top1_acc_floor(floor, t, {}, meta), 4) == 0.0011
     notes = " ".join(spec["metrics"]["notes"])
     assert "1/302 = 0.0033" in notes and "is 0.0011" in notes
-    assert spec["metrics"]["chance"] == {"map_mean": 0.0072, "top1_acc_mean": 0.0033}
+    assert spec["metrics"]["chance"] == {"map_mean": 0.0071, "top1_acc_mean": 0.0033}
+    # The chance value in closed form: a random ranking of N rows with P positives has expected AP
+    # H_N/N + (P-1)/(N-1) * (1 - H_N/N), H_N the N-th harmonic number; mean over the classes, then over the folds.
+    per_fold = []
+    for f in FOLDS:
+        counts = Counter(r["labels"] for r in rows if r["split"] == f)
+        n = sum(counts.values())
+        h = float(np.sum(1.0 / np.arange(1, n + 1))) / n
+        per_fold.append(np.mean([h + (p - 1) / (n - 1) * (1 - h) for p in counts.values()]))
+    value = float(np.mean(per_fold))
+    assert round(value, 4) == 0.0071
 
 
 def test_yaml_identity(spec: dict):

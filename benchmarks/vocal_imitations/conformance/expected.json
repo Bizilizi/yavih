@@ -9,19 +9,19 @@
  },
  "protocol_version": 1,
  "recorded_with": {
-  "commit": "aeba401080d644931769c373f4d9bc1e7884e7ed+dirty",
+  "commit": "8038f5be24447e05532b1c2958887245743d40b2+dirty",
   "externals": {},
   "folder_source": {
    "eval": "1c34dc9f7ff49434814549f67031eb16e9ee9cc09a57461443918282b2eeff0c",
    "reader": null
   },
-  "protocol_hash": "88a5160ef701f915da8bb74248de04ad786eeec180d8bc91c8369e55b2aba09d",
+  "protocol_hash": "4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f",
   "scorer": {
    "kind": "probe",
    "name": "clf",
    "version": 1
   },
-  "scoring_hash": "523a7b2a97b1f146e1a6fa0e22454950d49244792ae41d6b3153fb6cd3e5c98b",
+  "scoring_hash": "3701e9b7020435b7d2971a585590d3bf31cff14183d24895f8c94a1b6f27caac",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",

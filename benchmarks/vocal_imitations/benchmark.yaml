@@ -21,7 +21,7 @@ changelog:
     date: "2026-12-17"
     reason: Initial release.
     invalidates: false
-    protocol_hash: 88a5160ef701f915da8bb74248de04ad786eeec180d8bc91c8369e55b2aba09d
+    protocol_hash: 4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f
     input_hash: ddae5f3f68e241a6a86158f5d370b7c5278554ab1adc411d9c95bdd2b60afe3f
 
 source:
@@ -167,14 +167,14 @@ metrics:
   list: [map_mean, map_std, map_per_fold, top1_acc_mean, top1_acc_std, top1_acc_per_fold, n_folds, n_eval]
   floors: [map_mean_floor, top1_acc_floor]
   controls: []
-  chance: {map_mean: 0.0072, top1_acc_mean: 0.0033}
+  chance: {map_mean: 0.0071, top1_acc_mean: 0.0033}
   ci: {top1_acc_mean: pooled_binomial}
   aggregation: {over: folds, report: [mean, pstd, per_fold]}
   notes:
     - "Headline: HEAR's mAP (hear-eval-kit MeanAveragePrecision, copied into hear_score.py) per held-out fold, mean of 3; map_std is the sample std (ddof 1). HEAR's top1_acc is reported alongside; its d_prime and aucroc are not computed."
     - "The probe's logits go through HEAR's softmax before the mAP, as HEAR scores its predictor's probabilities: softmax changes the ranking within each class column, so the mAP of raw logits is another number."
     - "Task and folds re-derived from the archive's member list and vocal_imitations.txt with copied hear-preprocess code (hear_split.py); equal to HEAR's fold files (Zenodo 6332517): 5 601 of 5 601 clips, same fold, same label. HEAR's split_k_folds needs its fourth seed (split_k_folds_retry_2) before every fold holds all 302 labels."
-    - "Floors: map_mean_floor is 1/302 = 0.0033 by construction (constant scores: each class's AP is its prevalence); top1_acc_floor (each fold's train-majority class) is 0.0011. Random scores give mAP 0.0072 (the chance value; sd 0.0004 over 20 draws), above the floor because AP rewards the few positives ranked high by luck."
+    - "Floors: map_mean_floor is 1/302 = 0.0033 by construction (constant scores: each class's AP is its prevalence); top1_acc_floor (each fold's train-majority class) is 0.0011. Random scores give an expected mAP of 0.0071 (the chance value: the expected AP of a random ranking, mean over the classes), above the floor because AP rewards the few positives ranked high by luck."
     - "Noise: about 6 positives per class per fold, so a fold's mAP moves with a handful of rankings. No interval is reported for map_mean (a clip bootstrap of a macro AP over so few positives is biased; on synthetic scores its percentile interval missed the point estimate): read map_per_fold and map_std."
     - "top1_acc_mean has the pooled Wilson interval over 5 601 rows: about ±0.013 at 0.5. Treat mAP gaps below 0.02 at one seed as unresolved."
     - "HEAR's folds are drawn over files: 434 of the 470 participant ids have imitations in several folds, so a participant's voice can help; numbers are optimistic against a participant-grouped split. HEAR chose this on purpose (the participant split made the folds unstable)."

@@ -8,7 +8,7 @@
 | **Task** | Sound classification · audio |
 | **Modality** | Audio |
 | **Size** | 5 601 in folds fold00–fold02 (1 867 each) · 302 classes |
-| **Headline** | `map_mean` · chance 0.72 % |
+| **Headline** | `map_mean` · chance 0.71 % |
 | **Data** | Public download; fetched unattended · 3.4 GB of media · how: [setup.md](setup.md) |
 | **Licence** | Creative Commons Attribution 4.0 International (CC BY 4.0, the Zenodo record); the reference recordings are Freesound sounds credited per file in the archive's original_recordings_license.csv |
 | **Protocol** | Version 1 · scorer `clf` · needs yavih >=1.2,<2 · `yavih bench fetch vocal_imitations` |
