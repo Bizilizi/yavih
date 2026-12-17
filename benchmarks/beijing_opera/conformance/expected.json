@@ -1,0 +1,63 @@
+{
+ "benchmark": "beijing_opera",
+ "generator": 1,
+ "population": {
+  "eval": 236,
+  "floor": 0,
+  "folds": 5,
+  "train": 189
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "externals": {},
+  "folder_source": {
+   "eval": "adf2cb1b41cb4e4c63ab45230cb76181ec5055c3b6a618cd3f71296d1833dc84",
+   "reader": null
+  },
+  "protocol_hash": "edbc370c76ff1ad2c1fe71ea0b45752e6c4d3ebc8fc8b8a2222e0e98617d8a4a",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "cd2170823d877aa1a761ac0a09283635c56f53a7271027271f28726ab88765e5",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "n_eval": 0.001,
+  "n_folds": 0.001,
+  "top1_acc_floor": 0.001,
+  "top1_acc_mean": 0.001,
+  "top1_acc_per_fold": 0.001,
+  "top1_acc_std": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "top1_acc_mean": [
+     0.20680198398004757,
+     0.31788402918656433
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "top1_acc_floor": 0.21170212765957444
+   },
+   "metrics": {
+    "n_eval": 236,
+    "n_folds": 5,
+    "top1_acc_mean": 0.25851063829787235,
+    "top1_acc_per_fold": [
+     0.25,
+     0.3191489361702128,
+     0.2127659574468085,
+     0.2765957446808511,
+     0.23404255319148937
+    ],
+    "top1_acc_std": 0.04113322325357703
+   }
+  }
+ }
+}

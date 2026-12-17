@@ -1,0 +1,178 @@
+# yavih benchmark folder — Beijing Opera percussion instrument classification in HEAR 2021's five folds (schema 3).
+schema_version: 3
+name: beijing_opera
+aliases: []
+title: Beijing Opera percussion instrument classification (4 classes, HEAR 2021 5-fold CV, mean top-1 accuracy)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: Beijing Opera Percussion
+  title: "A Study of Instrument-wise Onset Detection in Beijing Opera Percussion Ensembles"
+  venue: "Tian et al. · ICASSP 2014"
+  abstract: >-
+    236 single strokes of the percussion instruments of Beijing Opera, recorded in a studio at 44.1 kHz: clapper
+    drum (bangu), cymbals (naobo), large gong (daluo) and small gong (xiaoluo). The task is to name a stroke's
+    instrument class; the score is HEAR 2021's top-1 accuracy averaged over its five cross-validation folds.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: edbc370c76ff1ad2c1fe71ea0b45752e6c4d3ebc8fc8b8a2222e0e98617d8a4a
+    input_hash: 6689a976da48e48c63b8332865adb07772b73065b88131f5a12eff0d162ea658
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/1285212"
+    - "https://zenodo.org/records/1285212/files/beijing_opera_percussion_instrument_1.0.zip"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+    - "https://zenodo.org/records/6332517"
+  licence: "CC BY 4.0 (Zenodo record 1285212); the archive's Freesound readme names CC BY 3.0 for each stroke"
+  revision: "10.5281/zenodo.1285212"   # the record (version 1.0, published 2014-03-05); the archive is pinned by md5 and sha256
+  bytes: 33024594             # beijing_opera_percussion_instrument_1.0.zip; unpacked, the 236 wavs are 69 359 512 B
+  sha256:
+    beijing_opera_percussion_instrument_1.0.zip: c92f92e516bd8b5fa0234b6bd61c7b4edf88c0f4e15d01bc7e3ae89ba1d52d42
+    wav.sha256sum: c6aee3cf3cb4d72ce49a9fa43a6469e5cbb09a90ae8b60640ffee7691aeb6f5e   # sha256 of `sha256sum` over the 236 wavs, C-locale name order (02_verify.sh)
+  notes: >-
+    The dataset authors' Zenodo record (DOI 10.5281/zenodo.1285212, Tian, Srinivasamurthy, Sandler and Serra), no
+    account or agreement: one archive holding beijing_opera_percussion_instrument_1.0/<freesound id>__ajaysm__<class>-<n>.wav
+    (236 strokes, 0.07 to 8.94 s, mono, 44.1 kHz; the files are 32-bit float wavs although the record's text says
+    16-bit) and the Freesound pack's _readme_and_license.txt. The md5 Zenodo lists is the one hear-preprocess's
+    beijing_opera task pins. make_manifest.py re-derives HEAR's folds from the archive's file names; HEAR's own build
+    of the task is public (Zenodo record 6332517, hear2021-beijing_opera-v1.0-hear2021-full-48000.tar.gz, 36 MB, md5
+    33421c23e26151fe93ef6b312f87c8ec), and make_manifest.py --hear-archive compares its fold files with the manifest
+    clip by clip: run 2026-12-17 on the md5-verified archive, all 236 clips are in HEAR's fold with HEAR's label
+    (48 / 47 / 47 / 47 / 47), none missing or extra, and HEAR's label vocabulary is classes.csv in the same order.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "one public download from the authors' Zenodo record 1285212 (beijing_opera_percussion_instrument_1.0.zip, 0.03 GB, CC BY 4.0), checked and unpacked by yavih bench prepare beijing_opera 01"
+budget:
+  clips: {fold00: 48, fold01: 47, fold02: 47, fold03: 47, fold04: 47}
+  media_gb: 0.069             # measured: the 236 unpacked wavs, 69 359 512 B (the archive, kept next to them, adds 0.03 GB)
+  extract_min_per_1k_clips_ref: 0.5   # TODO
+  probe_minutes_ref: {clf: 2}         # TODO
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 232adcb0486e62cd45d5e68d4097b60ed1062c370baedca299b1147a59d69f26
+  classes: classes.csv
+  classes_sha256: 0e10271aefbaf221ab244b95884a608324237fde46cf33ec58fb330c0dcf8381
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    freesound_id: {type: str, role: extra}   # the number in front of the file name: the stroke's page https://freesound.org/s/<id>/
+  upstream:
+    source: "Zenodo 1285212 beijing_opera_percussion_instrument_1.0.zip (md5 51dc70d02a06b9d96befadf320a6996f)"
+    sha256: c92f92e516bd8b5fa0234b6bd61c7b4edf88c0f4e15d01bc7e3ae89ba1d52d42
+    rows: 236
+    note: "rows = the archive's beijing_opera_percussion_instrument_1.0/*.wav in member order; labels = the class of the file name (HEAR's name.split('__')[-1].split('-')[-2]); split = HEAR's fold (re-derived, make_manifest.py; equal to HEAR's fold files, --hear-archive); no exclusion, no train draw"
+    upstream_files:
+      zenodo/1285212/beijing_opera_percussion_instrument_1.0.zip: c92f92e516bd8b5fa0234b6bd61c7b4edf88c0f4e15d01bc7e3ae89ba1d52d42
+      # read by make_manifest.py --hear-archive (the cross-check, not the freeze): HEAR's archive (md5 33421c23e26151fe93ef6b312f87c8ec) and its task files
+      zenodo/6332517/hear2021-beijing_opera-v1.0-hear2021-full-48000.tar.gz: 6e14c2512cde531961d81bd5c4c7f7ad1e1d8475b66206698755e4d2a61c4f1e
+      hear2021/beijing_opera-v1.0-hear2021-full/fold00.json: 5546719c63cb529de538494505af209a4236716b88b9d59a8f5f4c254abcfdd3
+      hear2021/beijing_opera-v1.0-hear2021-full/fold01.json: 5878ebc7d3f612480edb8e6710932dde593f0be384c4f9c02bf46f121d6dcf61
+      hear2021/beijing_opera-v1.0-hear2021-full/fold02.json: 3cf6b2b7a689f64215ee1da7c24097ae0890f534c7eb6a42d10338dcebf02a82
+      hear2021/beijing_opera-v1.0-hear2021-full/fold03.json: 3dc488c71a48065e2fc6932ce32e2dd2b8e4885090056c55dc04b4a92e724648
+      hear2021/beijing_opera-v1.0-hear2021-full/fold04.json: 10d12be77362fdcf91696c9023576212488a52a9e6c207de191aec69bcf0d335
+      hear2021/beijing_opera-v1.0-hear2021-full/labelvocabulary.csv: ef28b206b9fa2786f6ba6cf17880f4ff2cb243ad34fad2384828f807d04a6bc7
+      hear2021/beijing_opera-v1.0-hear2021-full/task_metadata.json: 7665da01b73cb1456f250eec3ba8e0a434895376543a56bcda0c52d6b48de0dd
+    curation:
+      total_upstream: 236
+      per_split:
+        fold00: {listed: 48, staged: 48, missing: 0}
+        fold01: {listed: 47, staged: 47, missing: 0}
+        fold02: {listed: 47, staged: 47, missing: 0}
+        fold03: {listed: 47, staged: 47, missing: 0}
+        fold04: {listed: 47, staged: 47, missing: 0}
+      excluded: {}
+      short_clips: 0              # no protocol clip length (clip_seconds null); 0.07 to 8.94 s strokes, HEAR pads or trims them to 4.77 s
+      leakage_audit:
+        against: "decoded audio across HEAR's 5 folds (drawn over files; one player, one instrument set): 222217__ajaysm__daluo-30 (fold03) and 222218__ajaysm__daluo-31 (fold03) are the same samples in two files, held out together; kept, HEAR's protocol"
+        excluded: 0
+      # invariant: 48 + 4 × 47 == 236
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold00, fold01, fold02, fold03, fold04]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/beijing_opera"
+      description: "the unpacked Beijing Opera Percussion Instrument Dataset 1.0 archive: beijing_opera_percussion_instrument_1.0/<freesound id>__ajaysm__<class>-<n>.wav (236 wavs, 44.1 kHz mono 32-bit float, 0.07 to 8.94 s) and _readme_and_license.txt, and beijing_opera_percussion_instrument_1.0.zip itself (read by make_manifest.py); optionally hear/<HEAR's task archive> for the cross-check"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the stroke's wav exactly as stored (RIFF 32-bit float, 44.1 kHz, mono, 0.07 to 8.94 s); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # HEAR's scorer is copied into hear_score.py (heareval's wheel pins numpy 1.19 and TensorFlow)
+
+protocol:
+  clip_seconds: null            # strokes vary from 0.07 to 8.94 s; HEAR trims or pads each to 4.77 s in its own preprocessing (a bridge default here)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the four other folds
+  views: none
+
+metrics:
+  headline: top1_acc_mean
+  list: [top1_acc_mean, top1_acc_std, top1_acc_per_fold, n_folds, n_eval]
+  floors: [top1_acc_floor]
+  controls: []
+  chance: {top1_acc_mean: 0.25}
+  ci: {top1_acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: HEAR's top1_acc (hear-eval-kit Top1Accuracy, copied into hear_score.py) per held-out fold, mean of 5; top1_acc_std is the sample std (ddof 1). HEAR's mAP, d_prime, aucroc: not computed."
+    - "Folds re-derived from the archive's file names with copied hear-preprocess code (hear_split.py); equal to HEAR's own fold files (Zenodo 6332517) for all 236 clips, fold and label."
+    - "Chance is 1/4 (0.25). The floor (each fold's train-majority class) is 0.212 on the full set (0.250 / 0.128 / 0.191 / 0.255 / 0.234 per fold); under --sample, the run's top1_acc_floor. An interval reaching the floor is no result."
+    - "Tiny set: Wilson 95 % interval over the 236 pooled rows is about ±0.064 at 0.5, ±0.055 at 0.75, ±0.038 at 0.9; one fold of 47 rows: about ±0.14. Treat gaps below 0.05 at one seed as unresolved."
+    - "Stroke length is a strong cue (every bangu stroke is under 0.6 s): a classifier on log duration alone scores about 0.51 here. HEAR keeps it (zero-padding to 4.77 s); a model scoring near 0.5 may only hear length."
+    - "Folds are drawn over files: one player, two or three instruments per class, all in every fold; two daluo files hold identical audio (both in fold03). Numbers are optimistic and not instrument-independent."
+    - "HEAR's leaderboard trains an MLP on 3 folds (the next fold validates, grid search); this probe trains on 4 and carves validation rows from them: close, not identical numbers. mteb's BeijingOpera uses its own random CV: not comparable."
+    - "HEAR feeds every model 4.77 s clips (trim or zero-pad; 12 strokes are longer) resampled from 44.1 kHz with soxr; here that is the bridge template's default, declared per model, not part of the protocol."
+readout_params: {}
