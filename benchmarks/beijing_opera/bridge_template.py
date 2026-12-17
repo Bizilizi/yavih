@@ -50,6 +50,9 @@ Gotchas (setup.md "Gotchas") — each passes validation and silently changes the
   HEAR's) so ``N`` is fixed; never pad to the longest clip of the batch, and never loop or stretch a short stroke
   unless that IS the model's documented recipe (then declare a ``custom`` rule). A model whose window is longer than
   a stroke still gets the stroke followed by zeros.
+* **Padding-only tokens.** A window longer than 4.77 s leaves token positions that are padding in every stroke
+  (validate: ``E_DEAD_ROWS``); waive it in ``describe()["waive"]`` only when the dead positions are exactly the
+  padded ones, any other dead position is a bridge bug.
 * **Length is a cue.** How much of the padded input is silence says a lot about the class (a classifier on the
   stroke's duration alone reaches about 0.5). That is HEAR's protocol and it stays: never feed ``duration_s`` or the
   padding mask to the features yourself.

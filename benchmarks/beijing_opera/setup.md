@@ -149,6 +149,13 @@ Then `yavih bridge check <bridge.py> --bench beijing_opera --out beijing_opera.p
   fixed; never pad to the batch maximum, and do not loop, stretch or centre-crop a stroke unless that is the model's
   documented recipe (then declare it). A front end with a window longer than the stroke must still return the same
   `N`.
+* **Zero padding and `E_DEAD_ROWS`.** Every token a bridge computes only over padding is the same in every stroke
+  that short. With the default 4.77 s rule a frame-wise model passes `yavih features validate` on the full folds,
+  because each fold holds a stroke longer than 4.77 s (checked with a frame-wise bridge), and each fold's smoke rows
+  include one. A window longer than that (e.g. 10 s, where the longest stroke is 8.94 s) leaves token positions that
+  are padding in every stroke, and validate reports them as `E_DEAD_ROWS`: waive them with
+  `describe()["waive"] = {"E_DEAD_ROWS": "<reason>"}` only when the dead positions are exactly the padded ones. Any
+  other dead position is a bridge bug.
 * **Length is a cue the protocol keeps.** A classifier on the stroke's duration alone scores about 0.51 here. Zero
   padding to a fixed length (HEAR's) leaves that cue in the input, as in HEAR; never add `duration_s` or a padding
   mask to the features yourself.
