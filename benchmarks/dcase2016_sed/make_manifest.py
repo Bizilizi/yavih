@@ -28,8 +28,8 @@ stem; ``split`` = HEAR's split; ``labels`` = the classes occurring in the file (
 ``rel_audio`` = ``sound/<stem>.wav``; ``events`` = the annotation, ``onset:offset:label`` per event joined by ``;``
 in file order, the time strings exactly as written; extras ``origin`` (``dev`` or ``test``: the 2016 partition),
 ``ebr``, ``nec``, ``poly`` (the name's simulation parameters); ``smoke`` (``yavih.freeze.smoke_marks``: two rows
-per split, a monophonic and a polyphonic scene). ``classes.csv`` = the 11 labels sorted (HEAR's
-``labelvocabulary.csv``); the label of the "keys dropped" class is ``keys`` in the files (the development README
+per split, over two different background recordings: files of one background are sample-identical wherever
+neither holds an event). ``classes.csv`` = the 11 labels sorted (HEAR's ``labelvocabulary.csv``); the label of the "keys dropped" class is ``keys`` in the files (the development README
 says ``keysDrop``). No train draw, no exclusion.
 
 Outputs, byte-identical on re-run: ``manifest.csv.gz`` (gzip ``mtime=0``, no file name), ``classes.csv``, and the
@@ -187,7 +187,7 @@ def derive(files: dict[str, bytes]) -> tuple[list[dict[str, str]], list[str], di
                      "rel_audio": f"sound/{stem}.wav", "events": ";".join(toks), "origin": m.group(1), "ebr": m.group(3),
                      "nec": m.group(4), "poly": m.group(5)})
     classes = hs.label_vocabulary(labels_all)
-    marks = smoke_marks([r["split"] for r in rows], [[f"poly_{r['poly']}"] for r in rows], at_least=2, at_most=2)
+    marks = smoke_marks([r["split"] for r in rows], [[f"background_{r['clip_id'].split('_ebr_')[0]}"] for r in rows], at_least=2, at_most=2)
     for r, s in zip(rows, marks, strict=True):
         r["smoke"] = s
     facts = {"events": n_events, "events_per_class": dict(sorted(Counter(labels_all).items())),

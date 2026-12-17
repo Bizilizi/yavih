@@ -123,7 +123,9 @@ def test_hear_split_order():
 def test_smoke_rows(rows: list[dict[str, str]]):
     marked = [r for r in rows if r["smoke"] == "1"]
     assert {s: sum(1 for r in marked if r["split"] == s) for s in CLIPS} == {s: 2 for s in CLIPS}
-    assert {(r["split"], r["poly"]) for r in marked} == {(s, p) for s in CLIPS for p in ("0", "1")}
+    for s in CLIPS:
+        backgrounds = {r["clip_id"].split("_ebr_")[0] for r in marked if r["split"] == s}
+        assert len(backgrounds) == 2, (s, backgrounds)  # files of one background share their samples outside events
 
 
 # ----------------------------------------------------------------------------- HEAR's readout and decoding
