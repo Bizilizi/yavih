@@ -120,6 +120,16 @@ def test_curation_sums(spec: dict, rows: list[dict[str, str]]):
     assert fold_of[mm.DUPLICATE_AUDIO[0]] == fold_of[mm.DUPLICATE_AUDIO[1]]  # the identical pair is held out together
 
 
+def test_duplicate_strokes_are_the_waived_rows(rows: list[dict[str, str]]):
+    """The identical pair make_manifest.py checks is fold03 rows 28-29, the rows the template's waiver names."""
+    mm = F.load_module(HERE / "make_manifest.py")
+    fold03 = [r["clip_id"] for r in rows if r["split"] == "fold03"]
+    assert sorted(fold03.index(c) for c in mm.DUPLICATE_AUDIO) == [28, 29]
+    src = (HERE / "bridge_template.py").read_text(encoding="utf-8")
+    assert '"waive": {"E_DUPLICATE_CLIPS":' in src and "fold03 rows 28-29" in src
+    assert all(c in src for c in mm.DUPLICATE_AUDIO)
+
+
 def test_metric_names_resolve(spec: dict):
     F.assert_metric_names_resolve(HERE, spec)
     m = spec["metrics"]

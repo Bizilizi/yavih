@@ -126,6 +126,12 @@ class BeijingOperaBridge(Bridge):
             },
             "precision": {"autocast": None, "matmul_precision": "highest", "allow_tf32": False, "deterministic": True},
             "args": {"layer": self.layer},
+            # The data, not the model: two daluo strokes of the archive decode to identical samples
+            # (222217__ajaysm__daluo-30 and 222218__ajaysm__daluo-31, fold03 rows 28 and 29), so any deterministic
+            # bridge writes identical features for them, 2 of fold03's 47 clips, above validate's 1 % (setup.md
+            # "Gotchas"). Keep this waiver; a validate message naming any other row is a bug in your bridge.
+            "waive": {"E_DUPLICATE_CLIPS": "the archive holds identical audio for 222217__ajaysm__daluo-30 and "
+                                           "222218__ajaysm__daluo-31 (fold03 rows 28-29); upstream data, not the bridge"},
         }
 
     @staticmethod

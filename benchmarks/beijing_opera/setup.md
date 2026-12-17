@@ -153,6 +153,11 @@ Then `yavih bridge check <bridge.py> --bench beijing_opera --out beijing_opera.p
   `soxr`). Read the samples as float32: they already lie in [-1, 1].
 * **Level differs by instrument** (median peak 0.13 for `daluo`, 0.88 for `bangu`). Per-clip loudness or peak
   normalization is allowed only when it IS the model's documented recipe (declare it in `norm`).
+* **Two strokes are the same audio.** The archive stores identical samples (in two files with different headers)
+  for `222217__ajaysm__daluo-30` and `222218__ajaysm__daluo-31`, `fold03` rows 28 and 29. Any deterministic bridge
+  writes identical features for them, 2 of 47 = 4.3 %, above validate's 1 % limit, so `yavih features validate`
+  reports `E_DUPLICATE_CLIPS` naming rows `[28, 29]` of `fold03`. `bridge_template.py` carries the waiver in
+  `describe()["waive"]` (recorded with every number); keep it. A message naming any other row means the bridge
+  ignores its input. HEAR keeps and scores both strokes.
 * **The folds are HEAR's, drawn over files.** One player and the same two or three instruments per class are in
-  every fold, and two `daluo` files hold identical audio (both in `fold03`). Do not re-split: that gives other
-  numbers.
+  every fold. Do not re-split: that gives other numbers.
