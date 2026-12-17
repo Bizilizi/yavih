@@ -64,7 +64,7 @@ and later DCASE detection tasks scored with PSDS.
 
 On the HEAR leaderboard ([hear-leaderboard](https://github.com/hearbenchmark/hear-leaderboard) @ `7ebc0af`), the
 best `event_onset_200ms_fms` on this task is 0.925 (CP-JKU PaSST 2lvl+mel), OpenL3 reaches 0.833 and wav2vec2 0.663;
-some embeddings score 0 because their predictions never cross the threshold. Those numbers come from the same split,
+two embeddings score 0 (CVSSP PANNS, Descript/MARL Wav2CLIP). Those numbers come from the same split,
 readout and scores with HEAR's own embedding API; a yavih bridge decides the tokens and their hop itself, and the
 training seeds differ, so they are the closest point of comparison, not the same experiment.
 
