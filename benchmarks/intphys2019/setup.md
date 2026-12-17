@@ -84,9 +84,10 @@ materialize:
 ## Output contract
 Not features: per movie the bridge returns `surprise`, `float16` or `float32` `[C, W]`, the model's own prediction
 error for each of its `C` context settings (rows, the same order for every movie) and each of `W` sliding windows
-(columns, in time order). One shape for every movie (the scorer refuses mixed shapes with `E_TARGETS`), finite
-values (a non-finite movie is dropped with its pair and quadruplet and counted in `invalid_rate`). Higher means more
-surprised, so less plausible. V-JEPA's defaults give `C = 5` (context 2, 4, 6, 8, 10 frames) and `W = 17` (16-frame
+(columns, in time order). One shape for every movie and finite values: extraction refuses a second shape
+(`E_MEMBERS`) and any NaN or Inf (`E_FINITE`), so a bridge must return a finite surprise for every movie; the
+scorer's own guards (`E_TARGETS`, `invalid_rate`) only see what extraction let through, and `invalid_rate` is 0.0 for
+an extracted feature set. Higher means more surprised, so less plausible. V-JEPA's defaults give `C = 5` (context 2, 4, 6, 8, 10 frames) and `W = 17` (16-frame
 windows, stride 2, over frames 0, 2, .., 96); `C = 1` is allowed. No positions, grid or time bins.
 
 ```yaml
