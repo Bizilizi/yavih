@@ -53,8 +53,8 @@ training file.
 The features are frozen: HEAR's frame-wise classifier, a small multi-layer perceptron, is trained on the frames of
 the training files, eight of HEAR's hyper-parameter settings are tried, and the setting, training epoch and event
 smoothing that score best on the validation files are kept. Frame predictions become events by HEAR's decoding:
-threshold at 0.5, a 250 ms median filter, and events shorter than 125 or 250 ms dropped. Split, readout, decoding and
-scores are copied from HEAR's code ([hear-preprocess](https://github.com/hearbenchmark/hear-preprocess),
+a 250 ms median filter over the frame probabilities, a threshold at 0.5, and events shorter than 125 or 250 ms
+dropped. Split, readout, decoding and scores are copied from HEAR's code ([hear-preprocess](https://github.com/hearbenchmark/hear-preprocess),
 [hear-eval-kit](https://github.com/hearbenchmark/hear-eval-kit)) and sed_eval ([sed_eval](https://github.com/TUT-ARG/sed_eval))
 into the folder.
 
