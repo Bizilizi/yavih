@@ -29,11 +29,14 @@ them several times, alone or, in the polyphonic recordings, overlapping another.
 The DCASE 2016 challenge's task 2 (Lafay, Benetos and Lagrange) built its recordings synthetically: isolated office
 sounds recorded by the organisers were mixed over office background noise at three event-to-background ratios
 (-6, 0 and +6 dB), with and without overlapping events. The 72 mixtures used here are the 18 development and 54
-public-test scenes of the challenge, 120 s each, 44.1 kHz mono, with 2 376 annotated events (216 per class). The
-challenge also released 220 isolated training samples; this benchmark does not use them.
+public-test mixtures of the challenge, 120 s each, 44.1 kHz mono, with 2 376 annotated events (216 per class). They
+are 24 scenes, each rendered at the three event levels, over four background recordings: the three files of a scene
+hold the same events at the same times over the same background, louder or quieter. The challenge also released 220
+isolated training samples; this benchmark does not use them.
 
 The split is HEAR 2021's: the 72 mixtures are pooled and re-divided by file into 44 for training, 14 for validation
-and 14 for testing, so some of the challenge's test scenes are training data here. The development data is
+and 14 for testing. The split is by file, so it separates the three versions of a scene: 10 of the 14 test files
+have their scene, at another event level, among the training files. The development data is
 released under CC BY 3.0 and the test data under CC BY 4.0, both on archive.org by the organisers.
 
 ## How it is scored

@@ -128,6 +128,24 @@ def test_smoke_rows(rows: list[dict[str, str]]):
         assert len(backgrounds) == 2, (s, backgrounds)  # files of one background share their samples outside events
 
 
+def test_scenes_shared_across_splits(rows: list[dict[str, str]]):
+    """24 scenes of three files (the same events at -6, 0, +6 dB); HEAR splits by file, so 10 test files (341
+    events) have a train file of their scene and the other 4 a valid file."""
+    scenes: dict[str, list[dict[str, str]]] = {}
+    for r in rows:
+        scenes.setdefault(re.sub(r"_ebr_-?\d+", "", r["clip_id"]), []).append(r)
+    assert len(scenes) == 24 and all(len(v) == 3 and len({r["events"] for r in v}) == 1 for v in scenes.values())
+    test = [r for r in rows if r["split"] == "test"]
+
+    def has(r: dict[str, str], split: str) -> bool:
+        return any(o["split"] == split for o in scenes[re.sub(r"_ebr_-?\d+", "", r["clip_id"])])
+
+    in_train = [r for r in test if has(r, "train")]
+    assert len(in_train) == 10 and sum(len(r["events"].split(";")) for r in in_train) == 341
+    others = [r for r in test if not has(r, "train")]
+    assert len(others) == 4 and all(has(r, "valid") for r in others)
+
+
 # ----------------------------------------------------------------------------- HEAR's readout and decoding
 
 
