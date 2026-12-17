@@ -22,9 +22,7 @@ single isolated hit, from the 70 ms crack of the clapper to nine seconds of a ri
 apart the attack and the decay of four kinds of struck wood, skin and metal. A clip of a bright, quickly falling
 metallic ring expects `xiaoluo`; a dry click expects `bangu`.
 
-<!-- once rendered (python -m yavih.previews beijing_opera --suggest --write, then python -m yavih.previews beijing_opera), un-comment:
-![Two strokes of different instruments: waveform over mel spectrogram](assets/preview.png)
--->
+![A large-gong stroke and a small-gong stroke: waveform over mel spectrogram](assets/preview.png)
 
 ## The data
 

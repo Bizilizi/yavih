@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: fold00
+  rows:
+  - 222206__ajaysm__daluo-19
+  - 222312__ajaysm__xiaoluo-15
