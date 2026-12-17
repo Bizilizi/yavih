@@ -146,3 +146,8 @@ Bridge-side mistakes that pass validation:
   features is refused (`E_SPLIT_MISSING`).
 - **Pretraining leakage.** The mixtures are built from isolated recordings the organisers made in 2016; a model
   pretrained on the DCASE 2016 data (or on HEAR's tasks) has seen them.
+- **Identical tokens between files.** The 72 mixtures are mixed over four background recordings (`dev_1`,
+  `test_1`, `test_2`, `test_3`, 18 files each); where two files of one background hold no event their samples are
+  identical, and so are the tokens of a bridge with a short context. `E_DEAD_ROWS` on a few rows of one background
+  is this, not a bridge defect: validate on rows of several backgrounds (the smoke rows are chosen that way) instead
+  of waiving it.
