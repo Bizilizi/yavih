@@ -1,0 +1,17 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "dcase2016_sed_events",
+      "split": "test",
+      "rows": [
+        "test_1_ebr_6_nec_4_poly_1"
+      ],
+      "source_sha256": "76e35b96395a176b560db78e2ba7f8d838798f0a4ad81e4376312842eaacf246",
+      "files": {
+        "preview.png": 444347
+      }
+    }
+  }
+}

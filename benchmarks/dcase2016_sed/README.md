@@ -22,9 +22,7 @@ drawer, a phone rings, a door slams, someone knocks. There are 11 such classes, 
 them several times, alone or, in the polyphonic recordings, overlapping another. The answer is a list of events
 (class, onset, offset); an onset counts as found when it lands within 200 ms of an annotated onset of the same class.
 
-<!-- once rendered (python -m yavih.previews dcase2016_sed --suggest --write, then python -m yavih.previews dcase2016_sed), un-comment:
-![The events of one test mixture over its 120 s](assets/preview.png)
--->
+![Five seconds of a test mixture: a throat clearing, a drawer, and a cough overlapping a door slam, over the waveform and mel spectrogram](assets/preview.png)
 
 ## The data
 
