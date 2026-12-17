@@ -57,8 +57,11 @@ obtain:   # who must act before the data can be staged here (yavih bench list); 
 budget:
   clips: {train: 44, valid: 14, test: 14}
   media_gb: 0.76              # measured: the 72 extracted wavs, 762 051 168 B (every row reads one)
-  extract_min_per_1k_clips_ref: 60.0   # TODO: not measured
-  probe_minutes_ref: {dcase2016_sed: 60}   # TODO: not measured
+  extract_min_per_1k_clips_ref: 12.0   # measured: an AST-shaped ViT-B (random weights; 16 kHz fbank, 12 windows of 10 s per clip, 2 400 x 768
+                                       # tokens at a 50 ms hop), fp32, 4 decode workers, shared 24 GB GPU: bridge check 1.72 clips/s = 9.7;
+                                       # the extraction of the 72 clips 63.5 s over three shards = 14.7 (model start-up included)
+  probe_minutes_ref: {dcase2016_sed: 12}   # measured: the full HEAR fit on those features (8 grid points, 3 820 epochs, 105 600 train
+                                           # frames, validation every 10 epochs) 11.1 min on the shared 24 GB GPU
 
 manifest:
   file: manifest.csv.gz
@@ -177,7 +180,7 @@ metrics:
   aggregation: null
   notes:
     - "Fractions in [0, 1], as HEAR reports them. event_onset_200ms_fms: sed_eval's event-based F-measure, onsets only, 200 ms collar, micro over all events of the 14 test files; segment_1s_er: the segment-based error rate on 1 s segments (lower is better; DCASE 2016's ranking metric)."
-    - "Floor (no event predicted; no class is active 5 % of the time): event_onset_200ms_fms 0, segment_1s_er 1.0. Reference events as frames at a 50 ms hop, decoded the same way: event_onset_200ms_fms 0.998, segment_1s_er 0.058 on test."
+    - "Floor (no event predicted; no class is active 5 % of the time): event_onset_200ms_fms 0, segment_1s_er 1.0. Reference events as frames at a 50 ms hop, decoded the same way: event_onset_200ms_fms 0.998, segment_1s_er 0.058 on test. An AST-shaped ViT-B with random weights (50 ms hop) reaches 0.50 / 0.53: a score near it says little about pretraining."
     - "Readout: HEAR's frame-wise MLP (FullyConnectedPrediction: 1 or 2 hidden layers of 1024, BatchNorm, dropout 0.1, sigmoid, BCE), its first 8 grid points (seed 42 shuffle), Adam, batch 1024, validation every 10 epochs, patience 20, up to 500 epochs; the best grid point and its postprocessing (250 ms median filter; events of 125 or 250 ms at least; threshold 0.5) chosen on valid."
     - "Frames: each audio token is one frame at t x duration_s (ms, rounded to 0.01); tokens at the same time are averaged. The median filter spans round(250 ms / hop) frames, so the bridge's hop changes the decoding: HEAR asks for a hop of at most 50 ms."
     - "Where HEAR leaves a choice open (common sense, not HEAR's): train frames in HEAR's fixed file order (HEAR's train loader never shuffles); a NaN validation or test F-measure (no event predicted) is read as 0, as HEAR's postprocessing selection does (PyTorch Lightning would stop that grid point); each grid point is seeded seed x 100 + its index."
