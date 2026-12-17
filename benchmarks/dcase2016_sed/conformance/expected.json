@@ -1,0 +1,61 @@
+{
+ "benchmark": "dcase2016_sed",
+ "generator": 1,
+ "population": {
+  "eval": 14,
+  "floor": 0,
+  "folds": 0,
+  "train": 44
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "externals": {},
+  "folder_source": {
+   "eval": "105d333a21e0be2d3df726539a4c3c5d885125b29fcbaa0b4560cf19da681580",
+   "reader": null
+  },
+  "protocol_hash": "52e31c458f9dc4923fe3336916f31299cc332dabae360be6d99722f56898ab2b",
+  "scorer": {
+   "kind": "probe",
+   "name": "dcase2016_sed",
+   "version": 1
+  },
+  "scoring_hash": "2f73960b9aac93c0348b654624289e261c2c615f4e7920f3bff72b242df7c02c",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "event_onset_200ms_fms": 0.001,
+  "event_onset_200ms_fms_floor": 0.001,
+  "event_onset_200ms_precision": 0.001,
+  "event_onset_200ms_recall": 0.001,
+  "n_events": 0.001,
+  "segment_1s_er": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "event_onset_200ms_fms": [
+     0.012664078792914972,
+     0.023115357392181197
+    ],
+    "segment_1s_er": [
+     13.421870173324427,
+     22.97245911912799
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "event_onset_200ms_fms_floor": 0.0
+   },
+   "metrics": {
+    "event_onset_200ms_fms": 0.01774358169113606,
+    "event_onset_200ms_precision": 0.00921395955642531,
+    "event_onset_200ms_recall": 0.23890063424947147,
+    "n_events": 473,
+    "segment_1s_er": 16.865720524017465
+   }
+  }
+ }
+}
