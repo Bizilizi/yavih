@@ -1,0 +1,65 @@
+{
+ "benchmark": "gunshot_triangulation",
+ "generator": 1,
+ "population": {
+  "eval": 88,
+  "floor": 0,
+  "folds": 7,
+  "train": 75
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "externals": {},
+  "folder_source": {
+   "eval": "d17311694ae44da58e713bd8d74356dd8de84767efa86e3d9ecba91da007e9a9",
+   "reader": null
+  },
+  "protocol_hash": "52a6db85bfc096bd901aff9b5126fd2cd041f7169646c0d091ae1067da3a52c6",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "bf85c42cc9536411285397363d8130971ef6e6b64ba244318e6593d8fc50b9af",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "n_eval": 0.001,
+  "n_folds": 0.001,
+  "top1_acc_floor": 0.001,
+  "top1_acc_mean": 0.001,
+  "top1_acc_per_fold": 0.001,
+  "top1_acc_std": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "top1_acc_mean": [
+     0.20044769245491267,
+     0.3857958136049272
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "top1_acc_floor": 0.25
+   },
+   "metrics": {
+    "n_eval": 88,
+    "n_folds": 7,
+    "top1_acc_mean": 0.27976190476190477,
+    "top1_acc_per_fold": [
+     0.08333333333333333,
+     0.5,
+     0.0,
+     0.4166666666666667,
+     0.375,
+     0.25,
+     0.3333333333333333
+    ],
+    "top1_acc_std": 0.18116502751846783
+   }
+  }
+ }
+}
