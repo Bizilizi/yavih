@@ -2,30 +2,34 @@
  "benchmark": "vocal_imitations",
  "generator": 1,
  "population": {
-  "eval": 320,
+  "eval": 192,
   "floor": 0,
-  "folds": 5,
-  "train": 256
+  "folds": 3,
+  "train": 128
  },
  "protocol_version": 1,
  "recorded_with": {
-  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "commit": "aeba401080d644931769c373f4d9bc1e7884e7ed+dirty",
   "externals": {},
   "folder_source": {
-   "eval": "10120a1345c95929d096a547ee69f5fd2186a0fbe0ba78e4938ad3bae53523e9",
+   "eval": "1c34dc9f7ff49434814549f67031eb16e9ee9cc09a57461443918282b2eeff0c",
    "reader": null
   },
-  "protocol_hash": "463e7a944e6d6af1417d4effb8942d8d595c18941a19403696e045d3a840f6bf",
+  "protocol_hash": "88a5160ef701f915da8bb74248de04ad786eeec180d8bc91c8369e55b2aba09d",
   "scorer": {
    "kind": "probe",
    "name": "clf",
    "version": 1
   },
-  "scoring_hash": "b02fc99d02b26ec97ea145efbec13663c53d3d9b3538fd805cdafd8afa156f84",
+  "scoring_hash": "523a7b2a97b1f146e1a6fa0e22454950d49244792ae41d6b3153fb6cd3e5c98b",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",
  "tolerance": {
+  "map_mean": 0.001,
+  "map_mean_floor": 0.001,
+  "map_per_fold": 0.001,
+  "map_std": 0.001,
   "n_eval": 0.001,
   "n_folds": 0.001,
   "top1_acc_floor": 0.001,
@@ -37,26 +41,32 @@
   "*": {
    "ci95": {
     "top1_acc_mean": [
-     0.06383984880428492,
-     0.12712229373884992
+     0.0,
+     0.01961514606675411
     ]
    },
    "controls": {},
    "floors": {
-    "top1_acc_floor": 0.096875
+    "map_mean_floor": 0.0033112582781456954,
+    "top1_acc_floor": 0.005208333333333333
    },
    "metrics": {
-    "n_eval": 320,
-    "n_folds": 5,
-    "top1_acc_mean": 0.090625,
-    "top1_acc_per_fold": [
-     0.078125,
-     0.109375,
-     0.0625,
-     0.078125,
-     0.125
+    "map_mean": 0.01566070595970846,
+    "map_per_fold": [
+     0.016086502361261842,
+     0.017514667993260815,
+     0.013380947524602713
     ],
-    "top1_acc_std": 0.025674494883054663
+    "map_std": 0.002099497120725008,
+    "n_eval": 192,
+    "n_folds": 3,
+    "top1_acc_mean": 0.0,
+    "top1_acc_per_fold": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "top1_acc_std": 0.0
    }
   }
  }

@@ -1,23 +1,26 @@
-# TODO: copied verbatim from voxlingua107 by `yavih bench new`; replace it with this benchmark's own targets, metrics or authors' scorer (or delete it together with what benchmark.yaml takes from it).
-# Delete this banner once the file is this benchmark's own.
-"""``voxlingua107``: HEAR's score of the ``vox_lingua_top10`` task, on the core ``clf`` probe's five held-out folds.
+"""``vocal_imitations``: HEAR's score of the ``vocal_imitation`` task, on the core ``clf`` probe's three held-out folds.
 
 The probe is the core ``clf`` readout under ``splits.folds`` (one probe per held-out fold, trained on the other
-four). What turns its outputs into the number is HEAR's own code, copied into ``hear_score.py`` next to this file
-(hear-eval-kit ``Top1Accuracy`` and ``aggregate_test_results``):
+two). What turns its outputs into the number is HEAR's own code, copied into ``hear_score.py`` next to this file
+(hear-eval-kit ``MeanAveragePrecision``, ``Top1Accuracy``, ``aggregate_test_results`` and the predictor's softmax):
 
-* ``top1_acc_mean`` (headline): HEAR's ``top1_acc`` of each held-out fold (argmax of the outputs against the
-  one-hot target), then the mean over the five folds, as HEAR's ``aggregate_test_results`` reports it;
-* ``top1_acc_std``: the sample standard deviation (``ddof = 1``, pandas ``std``) of the five fold scores, HEAR's
-  ``top1_acc_std``;
-* ``top1_acc_per_fold``: the five fold scores in ``splits.folds`` order;
-* ``top1_acc_floor``: the same score of the label-only floor (each fold's train-majority class), the floor of
-  ``top1_acc_mean``.
+* ``map_mean`` (headline): HEAR's ``mAP`` of each held-out fold (the probe's logits through HEAR's softmax, then
+  the macro average precision over the 302 classes against the one-hot target), then the mean over the three folds,
+  as HEAR's ``aggregate_test_results`` reports it (``mAP_mean``);
+* ``map_std``: the sample standard deviation (``ddof = 1``, pandas ``std``) of the three fold scores (``mAP_std``);
+* ``map_per_fold``: the three fold scores in ``splits.folds`` order;
+* ``map_mean_floor``: the same score of the label-only floor (each fold's train-majority class: constant scores, so
+  every class's AP is its prevalence in the fold and the floor is 1/302), the floor of ``map_mean``;
+* ``top1_acc_mean``, ``top1_acc_std``, ``top1_acc_per_fold``, ``top1_acc_floor``: the same for HEAR's ``top1_acc``
+  (argmax of the outputs against the one-hot target), the task's fourth score.
 
-Its per-row quantity (argmax correct) gives ``top1_acc_mean`` the pooled Wilson interval over the 972 held-out
-rows (``metrics.ci: pooled_binomial``). The pooled outputs reach a metric in fold order (the probe concatenates
-the folds in ``splits.folds`` order); each function slices them back with the fold sizes of ``split_meta``.
-Module scope: stdlib, numpy and yavih core.
+Intervals: ``top1_acc_mean`` takes the pooled Wilson interval over the 5 601 held-out rows (``pooled_binomial``,
+its per-row quantity is ``top1_correct``). ``map_mean`` has none: a clip bootstrap of a macro AP over classes with
+about six positives per fold is biased (a resample duplicates positives), and on synthetic scores its percentile
+interval did not even hold the point estimate; ``map_std`` and ``map_per_fold`` show the spread instead.
+
+The pooled outputs reach a metric in fold order (the probe concatenates the folds in ``splits.folds`` order); each
+function slices them back with the fold sizes of ``split_meta``. Module scope: stdlib, numpy and yavih core.
 """
 
 from __future__ import annotations
@@ -52,11 +55,12 @@ def _sibling(name: str):
 
 hear_score = _sibling("hear_score.py")
 
-__all__ = ["METRICS", "fold_scores", "top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
+__all__ = ["METRICS", "fold_scores", "map_mean", "map_std", "map_per_fold", "map_mean_floor", "top1_acc_mean",
+           "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
 
 
 def _one_hot(outputs: Any, num_classes: int) -> np.ndarray:
-    """Scores ``[n, C]`` pass through; a floor's constant class indices ``[n]`` become one-hot ``[n, C]``."""
+    """Scores ``[n, C]`` pass through; constant class indices ``[n]`` become one-hot ``[n, C]``."""
     arr = np.asarray(outputs)
     if arr.ndim == 2:
         return arr
@@ -80,37 +84,67 @@ def _num_classes(outputs: Any, split_meta: Any) -> int:
 def _fold_sizes(split_meta: Any, n: int) -> list[tuple[str, int]]:
     folds = split_meta.get("folds") if isinstance(split_meta, dict) else getattr(split_meta, "folds", None)
     if not folds:
-        raise ValueError("voxlingua107 scores folds: split_meta['folds'] = {fold: {outputs, targets}} is required")
+        raise ValueError("vocal_imitations scores folds: split_meta['folds'] = {fold: {outputs, targets}} is required")
     sizes = [(str(f), int(len(np.asarray(v["targets"])))) for f, v in folds.items()]
     if sum(s for _, s in sizes) != n:
         raise ValueError(f"the folds hold {sum(s for _, s in sizes)} rows, the pooled outputs {n}")
     return sizes
 
 
-def fold_scores(outputs, targets, protocol, split_meta) -> dict[str, dict[str, float]]:
-    """``{fold: {"top1_acc": HEAR Top1Accuracy}}`` over the pooled rows sliced back into folds."""
+def _prepared(outputs, targets, split_meta) -> tuple[np.ndarray, np.ndarray, list[tuple[str, int]]]:
+    """HEAR's test ``prediction`` (softmax of the logits) and one-hot ``target``, and the fold sizes."""
     t = np.asarray(targets).astype(np.int64).ravel()
     c = _num_classes(outputs, split_meta)
-    pred = _one_hot(outputs, c)
-    if pred.shape[0] != t.shape[0]:
-        raise ValueError(f"outputs rows {pred.shape[0]} != targets {t.shape[0]}")
+    logits = _one_hot(outputs, c)
+    if logits.shape[0] != t.shape[0]:
+        raise ValueError(f"outputs rows {logits.shape[0]} != targets {t.shape[0]}")
     onehot = np.zeros((t.shape[0], c), dtype=np.float32)
     onehot[np.arange(t.shape[0]), t] = 1.0
-    scorer = hear_score.Top1Accuracy(label_to_idx={})
+    return hear_score.softmax(logits), onehot, _fold_sizes(split_meta, t.shape[0])
+
+
+def fold_scores(outputs, targets, protocol, split_meta) -> dict[str, dict[str, float]]:
+    """``{fold: {"mAP": HEAR MeanAveragePrecision, "top1_acc": HEAR Top1Accuracy}}`` over the pooled rows sliced
+    back into folds."""
+    pred, onehot, sizes = _prepared(outputs, targets, split_meta)
+    m_ap = hear_score.MeanAveragePrecision(label_to_idx={})
+    top1 = hear_score.Top1Accuracy(label_to_idx={})
     out: dict[str, dict[str, float]] = {}
     lo = 0
-    for fold, size in _fold_sizes(split_meta, t.shape[0]):
-        out[fold] = {"top1_acc": float(scorer(pred[lo:lo + size], onehot[lo:lo + size]))}
+    for fold, size in sizes:
+        p, y = pred[lo:lo + size], onehot[lo:lo + size]
+        out[fold] = {"mAP": float(m_ap(p, y)), "top1_acc": float(top1(p, y))}
         lo += size
     return out
 
 
+def _agg(outputs, targets, protocol, split_meta) -> dict[str, float]:
+    return hear_score.aggregate_test_results(fold_scores(outputs, targets, protocol, split_meta))
+
+
+def map_mean(outputs, targets, protocol, split_meta) -> float:
+    return _agg(outputs, targets, protocol, split_meta)["mAP_mean"]
+
+
+def map_std(outputs, targets, protocol, split_meta) -> float:
+    return _agg(outputs, targets, protocol, split_meta)["mAP_std"]
+
+
+def map_per_fold(outputs, targets, protocol, split_meta) -> list[float]:
+    return [v["mAP"] for v in fold_scores(outputs, targets, protocol, split_meta).values()]
+
+
+def map_mean_floor(outputs, targets, protocol, split_meta) -> float:
+    """``map_mean`` of the floor's constant outputs (each fold's train-majority class)."""
+    return map_mean(outputs, targets, protocol, split_meta)
+
+
 def top1_acc_mean(outputs, targets, protocol, split_meta) -> float:
-    return hear_score.aggregate_test_results(fold_scores(outputs, targets, protocol, split_meta))["top1_acc_mean"]
+    return _agg(outputs, targets, protocol, split_meta)["top1_acc_mean"]
 
 
 def top1_acc_std(outputs, targets, protocol, split_meta) -> float:
-    return hear_score.aggregate_test_results(fold_scores(outputs, targets, protocol, split_meta))["top1_acc_std"]
+    return _agg(outputs, targets, protocol, split_meta)["top1_acc_std"]
 
 
 def top1_acc_per_fold(outputs, targets, protocol, split_meta) -> list[float]:
@@ -123,25 +157,39 @@ def top1_acc_floor(outputs, targets, protocol, split_meta) -> float:
 
 
 def top1_correct(outputs, targets, protocol, split_meta) -> np.ndarray:
-    """Per row: 1.0 when HEAR's argmax hits the target (the pooled-binomial interval's quantity)."""
+    """Per row: 1.0 when HEAR's argmax of the softmax hits the target (the pooled-binomial interval's quantity)."""
     t = np.asarray(targets).astype(np.int64).ravel()
-    pred = _one_hot(outputs, _num_classes(outputs, split_meta))
+    pred = hear_score.softmax(_one_hot(outputs, _num_classes(outputs, split_meta)))
     return (np.argmax(pred, axis=1) == t).astype(np.float64)
 
 
-_SRC = "hear-eval-kit heareval/score.py Top1Accuracy + predictions/task_predictions.py aggregate_test_results"
+_SRC = "hear-eval-kit heareval/score.py {} + predictions/task_predictions.py aggregate_test_results"
+_MAP, _TOP1 = _SRC.format("MeanAveragePrecision on the softmax"), _SRC.format("Top1Accuracy")
 
 METRICS: dict[str, MetricSpec] = {
+    "map_mean": MetricSpec(
+        name="map_mean", fn=map_mean, readouts=frozenset({"clf"}),
+        description=f"HEAR mAP (macro AP over the 302 classes) per held-out fold, mean over the folds ({_MAP})"),
+    "map_std": MetricSpec(
+        name="map_std", fn=map_std, readouts=frozenset({"clf"}), higher_is_better=False,
+        description=f"HEAR mAP_std: sample std (ddof 1) of the fold scores ({_MAP})"),
+    "map_per_fold": MetricSpec(
+        name="map_per_fold", fn=map_per_fold, readouts=frozenset({"clf"}), shape="list",
+        description=f"HEAR mAP of each held-out fold, splits.folds order ({_MAP})"),
+    "map_mean_floor": MetricSpec(
+        name="map_mean_floor", fn=map_mean_floor, readouts=frozenset({"clf"}), kind="floor", higher_is_better=True,
+        floor_of=("map_mean",),
+        description="map_mean of each fold's train-majority class (label-only floor: constant scores, 1/302)"),
     "top1_acc_mean": MetricSpec(
         name="top1_acc_mean", fn=top1_acc_mean, readouts=frozenset({"clf"}), per_clip=top1_correct,
         ci=frozenset({"pooled_binomial"}),
-        description=f"HEAR top1_acc per held-out fold, mean over the folds ({_SRC})"),
+        description=f"HEAR top1_acc per held-out fold, mean over the folds ({_TOP1})"),
     "top1_acc_std": MetricSpec(
         name="top1_acc_std", fn=top1_acc_std, readouts=frozenset({"clf"}), higher_is_better=False,
-        description=f"HEAR top1_acc_std: sample std (ddof 1) of the fold scores ({_SRC})"),
+        description=f"HEAR top1_acc_std: sample std (ddof 1) of the fold scores ({_TOP1})"),
     "top1_acc_per_fold": MetricSpec(
         name="top1_acc_per_fold", fn=top1_acc_per_fold, readouts=frozenset({"clf"}), shape="list",
-        description=f"HEAR top1_acc of each held-out fold, splits.folds order ({_SRC})"),
+        description=f"HEAR top1_acc of each held-out fold, splits.folds order ({_TOP1})"),
     "top1_acc_floor": MetricSpec(
         name="top1_acc_floor", fn=top1_acc_floor, readouts=frozenset({"clf"}), kind="floor", higher_is_better=True,
         floor_of=("top1_acc_mean",),

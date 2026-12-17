@@ -1,8 +1,8 @@
-"""Bridge skeleton for the ``voxlingua107`` benchmark (VoxLingua107 spoken language ID, HEAR 2021's
-``vox_lingua_top10`` task in five folds).
+"""Bridge skeleton for the ``vocal_imitations`` benchmark (the Vocal Imitation Set, HEAR 2021's
+``vocal_imitation`` task in three folds: which of 302 reference sounds a vocal imitation imitates).
 
 Copy this file next to your model code, fill every ``TODO``, then run
-``yavih bridge check <file> --bench voxlingua107 --out voxlingua107.profile.json`` before any extraction
+``yavih bridge check <file> --bench vocal_imitations --out vocal_imitations.profile.json`` before any extraction
 (``--synthetic`` instead of ``--out`` smoke-tests it before any data is staged). An unfilled copy fails
 bridge check: E_TEMPLATE_UNFILLED / E_CONSTANT_FEATURES. A bridge file serves one benchmark; each matrix
 entry (file + args) is one reading of one model. Read ``setup.md`` ("Input contract", "Output contract",
@@ -17,24 +17,24 @@ repository, commit and file:line it came from; ``describe()["input"]["audio"]`` 
 
 What the reader hands you per sample (setup.md "Input contract"):
 
-* ``sample.streams["audio"]`` — the ONLY stream, a ``RawStream`` over the stored VoxLingua107 dev wav: ``path``,
+* ``sample.streams["audio"]`` — the ONLY stream, a ``RawStream`` over the stored imitation wav: ``path``,
   ``bytes()``, ``open()`` (seekable; soundfile / torchaudio / PyAV accept it). Nothing is decoded,
   resampled, trimmed or padded for you.
-* ``stream.info`` (guaranteed keys): ``duration_s`` (1.70 to 19.93 s, it varies per clip), ``sample_rate`` 16000,
-  ``n_samples``, ``channels`` 1, ``container`` "wav", ``bytes``. Use these facts, never a hard-coded constant.
-* ``sample.meta == {"facts": {}}``: VoxLingua107 has no label facts. Never let ``row``, ``clip_id`` or ``split``
+* ``stream.info`` (guaranteed keys): ``duration_s`` (0.60 to 11.70 s, it varies per clip), ``sample_rate`` (IT
+  VARIES PER CLIP: 48000 for 3 944 clips, 44100 for 1 456, 192000 for 197, 8000 for 4), ``n_samples``,
+  ``channels`` 1, ``container`` "wav", ``bytes``. Use these facts, never a hard-coded constant.
+* ``sample.meta == {"facts": {}}``: the task has no label facts. Never let ``row``, ``clip_id`` or ``split``
   (the fold) change what you compute: ``bridge check`` scrambles them.
-* Folds: the extractor runs this bridge once per fold split ``"fold00"`` … ``"fold04"`` and five probes reuse
+* Folds: the extractor runs this bridge once per fold split ``"fold00"`` … ``"fold02"`` and three probes reuse
   the features; your features must not depend on the fold or on the batch a clip lands in.
 
 The default input length here is HEAR 2021's: hear-preprocess trims or zero-pads every clip of this task to exactly
-18.64 s (``hearpreprocess/util/audio.py`` ``trim_pad_wav``: ffmpeg ``apad=whole_dur=18.64`` then
-``atrim=end=18.64``; https://github.com/hearbenchmark/hear-preprocess @ 610d864b2c0f7064eaeced98ee8992d3914d58f1, task
-``vox_lingua_top10``, ``sample_duration: 18.64``, the 95th percentile of the dev clips' lengths) before any model
-sees it, and resamples with SoX (ffmpeg ``aresample=resampler=soxr``) to the model's rate.
-``TEMPORAL = {"rule": "full", "max_s": 18.64, "pad_to_s": 18.64}`` declares that; HEAR's choice for every model,
-not the protocol: change it (and declare it) when your model's own recipe differs (a model trained on 10 s clips
-may prefer its own window).
+11.26 s (``hearpreprocess/util/audio.py`` ``trim_pad_wav``: ffmpeg ``apad=whole_dur=11.26`` then
+``atrim=end=11.26``; https://github.com/hearbenchmark/hear-preprocess @ 610d864b2c0f7064eaeced98ee8992d3914d58f1, task
+``vocal_imitation``, ``sample_duration: 11.26``) before any model sees it, and resamples with SoX (ffmpeg
+``aresample=resampler=soxr``) to the model's rate. ``TEMPORAL = {"rule": "full", "max_s": 11.26, "pad_to_s": 11.26}``
+declares that; HEAR's choice for every model, not the protocol: change it (and declare it) when your model's own
+recipe differs.
 
 Everything model-side is YOUR decision and is declared in ``describe()["input"]`` (recorded with every
 number, never part of what makes numbers comparable): which samples (temporal rule), resampling, padding,
@@ -47,11 +47,12 @@ fixed ``N`` and ``D``; no network and no writes outside the run directory inside
 
 Gotchas (setup.md "Gotchas") — each passes validation and silently changes the number:
 
-* **Variable length.** Clips run from 1.70 to 19.93 s (about 9.9 s on average). Pad every clip to the SAME length
-  (18.64 s by default, HEAR's) so ``N`` is fixed; never pad to the longest clip of the batch. Half of a padded input
+* **The sample rate varies per clip.** Resample every clip from ``info["sample_rate"]`` to the model's rate (per
+  clip, deterministic, the resampler declared); a clip decoded at 192 kHz and fed as 16 kHz is twelve times too
+  slow and passes every shape check.
+* **Variable length.** Clips run from 0.60 to 11.70 s (about 6.0 s on average). Pad every clip to the SAME length
+  (11.26 s by default, HEAR's) so ``N`` is fixed; never pad to the longest clip of the batch. Half of a padded input
   is digital silence on average: normalize as the model was pretrained, never with per-batch statistics.
-* The wavs are already 16 kHz: a 16 kHz model needs no resampling; any other rate is resampled per clip and
-  the resampler declared.
 * Do not crop to a centred window unless that IS the model's documented recipe (then declare a ``span`` rule).
 * Return the same ``N`` for every sample (fixed-length input -> fixed token count).
 """
@@ -65,8 +66,8 @@ import numpy as np
 from yavih.bridge import ArgSpec, Bridge
 
 
-class VoxLingua107Bridge(Bridge):
-    name = "TODO-model-voxlingua107"       # optional label of this file, recorded only
+class VocalImitationsBridge(Bridge):
+    name = "TODO-model-vocal_imitations"       # optional label of this file, recorded only
     batch_size = 32
     dtype = "float16"               # "float16" | "float32" — what encode() returns
     pos_mode = "none"               # clf needs no pos (output_contract.requires.pos == []); "per_sample" + _time_pos() is allowed
@@ -75,11 +76,11 @@ class VoxLingua107Bridge(Bridge):
 
     # audio temporal rule (closed vocabulary; validate re-evaluates it on every row's info):
     #   {"rule": "full", "max_s": None, "pad_to_s": None}   the whole stored clip, nothing added
-    #   {"rule": "full", "max_s": 18.64, "pad_to_s": 18.64} first 18.64 s, right zero-padded to 18.64 s (HEAR; default here)
+    #   {"rule": "full", "max_s": 11.26, "pad_to_s": 11.26} first 11.26 s, right zero-padded to 11.26 s (HEAR; default here)
     #   {"rule": "span", "start_s": "centre", "length_s": 4.0, "pad": "none"}   a centred 4 s cut
     #   {"rule": "custom", "description": "..."}            anything else (repeat padding): a legitimate opt-out,
     #                                                       noted by validate (N_RULE_CUSTOM), never penalized
-    TEMPORAL: dict = {"rule": "full", "max_s": 18.64, "pad_to_s": 18.64}   # TODO: HEAR's 18.64 s trim/pad by default
+    TEMPORAL: dict = {"rule": "full", "max_s": 11.26, "pad_to_s": 11.26}   # TODO: HEAR's 11.26 s trim/pad by default
 
     def __init__(self, bench: Any, args: dict | None = None) -> None:
         super().__init__(bench, args)
@@ -88,7 +89,7 @@ class VoxLingua107Bridge(Bridge):
         # refuses any torch.nn.Module left in training mode: E_TRAIN_MODE). Raise
         # yavih.NotApplicable("...") here if the model cannot take audio (a video-only model).
         self.model = None
-        self.model_sr = 16000            # TODO: the model's sample rate (resample 16000 -> model_sr below when it differs)
+        self.model_sr = 16000            # TODO: the model's sample rate (every clip is resampled from its own rate below)
         self.n_t, self.n_f = 1, 1        # TODO: the model's time × frequency token grid (n_t * n_f == N)
 
     def describe(self) -> dict:
@@ -112,7 +113,7 @@ class VoxLingua107Bridge(Bridge):
                         "resample": "TODO e.g. torchaudio.functional.resample(sinc_interp_hann, lowpass_filter_width 6)",
                         "features": "TODO e.g. kaldi_fbank",
                         "n_mels": None, "win_ms": None, "hop_ms": None, "dither": 0.0,
-                        "channels": "mean",          # VoxLingua107 is mono; say what you would do with more channels
+                        "channels": "mean",          # every imitation is mono; say what you would do with more channels
                     },
                     "norm": {"mean": None, "std": None,   # TODO: the model's pretraining constants (per-clip stats only if that IS its recipe)
                              "source": "TODO repo@commit file:line"},
@@ -153,14 +154,14 @@ class VoxLingua107Bridge(Bridge):
         """One clip's CPU work, ahead of ``encode``: what this returns arrives as ``sample.prepared``."""
         # Runs in decode_workers threads ahead of encode(): per-sample decoding only, no model, no state across samples.
         wav, sr, u = self._read(sample.streams["audio"])
-        # TODO: resample sr (16000) -> self.model_sr here too when they differ (per clip, deterministic); the stored bytes are released
-        # after prepare(), so encode() works from this dict only.
+        # TODO: resample sr (THIS clip's rate: 8000, 44100, 48000 or 192000) -> self.model_sr here (per clip, deterministic);
+        # the stored bytes are released after prepare(), so encode() works from this dict only.
         return {"wav": wav, "sr": sr, "used": {"audio": u}}
 
     def encode(self, samples: list) -> tuple[Any, Any | None, list[dict]]:
         waves = [s.prepared["wav"] for s in samples]   # what prepare() returned, per sample
         used = [s.prepared["used"] for s in samples]
-        # Every clip has the same length here because TEMPORAL trims and pads each one to 18.64 s; never pad
+        # Every clip has the same length here because TEMPORAL trims and pads each one to 11.26 s; never pad
         # to the batch maximum (instance-wise extraction).
         # TODO: front end, forward (run_extract wraps encode in torch.inference_mode()), take the tap
         # `self.layer`, return tokens [B, N, D] as np.ndarray or a torch tensor; N fixed for every clip.
@@ -168,7 +169,7 @@ class VoxLingua107Bridge(Bridge):
         feats = np.zeros((len(samples), self.n_t * self.n_f, 1), dtype=np.float32)  # TODO replace
         pos = None
         if self.pos_mode == "per_sample":
-            # pos is per clip: the stored durations differ (1.70 to 19.93 s); tokens in the added padding get t = -1
+            # pos is per clip: the stored durations differ (0.60 to 11.70 s); tokens in the added padding get t = -1
             pos = np.stack([self._time_pos(float(s.streams["audio"].info["duration_s"])) for s in samples])
         return feats, pos, used
 
