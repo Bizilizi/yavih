@@ -33,6 +33,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import math
+import re
 import sys
 import time
 from collections.abc import Mapping, Sequence
@@ -111,6 +112,11 @@ def parse_events(cell: Any) -> list[tuple[float, float, int]]:
         out.append((on, off, LABELS.index(parts[2])))
     lim = CLIP_SECONDS * 1000.0
     return [(on, min(off, lim), c) for on, off, c in out if on < lim]
+
+
+def scene_of(clip_id: Any) -> str:
+    """The scene of a mixture: its clip id without the ``_ebr_<e>`` part (the three event levels of one scene)."""
+    return re.sub(r"_ebr_-?\d+", "", str(clip_id))
 
 
 def _rows_index(manifest: Any, rows: np.ndarray) -> np.ndarray:
@@ -553,6 +559,7 @@ def run(ctx: Any) -> dict:
     targets = pack_targets([e for s, r in ev_rows for e in row_events(ctx.bench, s, r)])
     rows_ev = np.concatenate([r for _, r in ev_rows])
     ids_ev = [c for s, r in ev_rows for c in ctx.clip_ids(s, r)]
+    seen = {scene_of(c) for c in ctx.clip_ids(FIT_SPLIT, r_tr)}
     ctx.timing["materialize_s"] = ctx.timing.get("materialize_s", 0.0) + (time.time() - t0)
 
     t1 = time.time()
@@ -565,7 +572,8 @@ def run(ctx: Any) -> dict:
     floor_out = floor_outputs(train_targets, len(outputs))
     split_meta = {"readout": ctx.readout, "label_kind": ctx.label_kind, "num_classes": C, "n_train": len(tr), "n_eval": int(len(outputs)), "n_val": len(va),
                   "train_targets": train_targets, "eval_rows": rows_ev, "eval_clip_ids": ids_ev, "chance": dict(ctx.chance),
-                  "bootstrap": dict(ctx.bootstrap or {}), "seed": ctx.seed, "postprocessing": rec["postprocessing"]}
+                  "bootstrap": dict(ctx.bootstrap or {}), "seed": ctx.seed, "postprocessing": rec["postprocessing"],
+                  "unseen_scene": [scene_of(c) not in seen for c in ids_ev]}
     blocks = evaluate_metrics(ctx.metric_specs, outputs=outputs, targets=targets, protocol=ctx.protocol, split_meta=split_meta,
                               floor_outputs=floor_out, ci=ctx.ci, scorer=ctx.scorer(ev_splits, rows_ev, targets))
     ctx.timing["score_s"] = ctx.timing.get("score_s", 0.0) + (time.time() - t2)
@@ -625,9 +633,12 @@ def conformance_population(ctx: Any, tag: str) -> dict[str, Any]:
     outputs = np.zeros((n, f, 1 + C), dtype=np.float32)
     outputs[:, :, 0] = np.arange(f, dtype=np.float64) * FIXTURE_HOP_MS
     outputs[:, :, 1:] = np.clip((smooth - 0.5) * 3 + 0.5, 0.0, 1.0)
+    ids_ev = [bench.manifest(s).clip_id[i] for s, r in ev for i in _rows_index(bench.manifest(s), r)]
+    seen = {scene_of(bench.manifest(s).clip_id[i]) for s, r in tr for i in _rows_index(bench.manifest(s), r)}
     meta = {"readout": ctx.readout, "label_kind": ctx.label_kind, "num_classes": C, "n_train": int(len(ytr)), "n_eval": int(n), "n_val": 0,
-            "train_targets": ytr, "eval_rows": rows, "eval_clip_ids": [bench.manifest(s).clip_id[i] for s, r in ev for i in _rows_index(bench.manifest(s), r)],
-            "chance": dict(ctx.chance), "bootstrap": dict(ctx.bootstrap or {}), "seed": 0, "postprocessing": DEFAULT_POSTPROCESSING}
+            "train_targets": ytr, "eval_rows": rows, "eval_clip_ids": ids_ev,
+            "chance": dict(ctx.chance), "bootstrap": dict(ctx.bootstrap or {}), "seed": 0, "postprocessing": DEFAULT_POSTPROCESSING,
+            "unseen_scene": [scene_of(c) not in seen for c in ids_ev]}
     return {"outputs": outputs, "targets": targets, "split_meta": meta, "floor_outputs": floor_outputs(ytr, n), "eval_splits": list(ctx.roles["eval"]),
             "eval_rows": rows}
 
@@ -710,7 +721,9 @@ def er_from_counts(s: np.ndarray, d: np.ndarray, i: np.ndarray, nref: np.ndarray
 def make_metrics(name: str) -> dict[str, Any]:
     """HEAR's scores under their own names: ``event_onset_200ms_fms`` (headline; ``NaN`` read as 0) with its
     ``event_onset_200ms_precision`` and ``event_onset_200ms_recall``, ``segment_1s_er`` (lower is better), clip-bootstrap
-    intervals for the two scores, the floor ``event_onset_200ms_fms_floor`` and the disclosure ``n_events``."""
+    intervals for the two scores, ``event_onset_200ms_fms_unseen_scenes`` (the headline over the eval files whose scene
+    is in no train row), the floor ``event_onset_200ms_fms_floor`` and the disclosure ``n_events``."""
+    from yavih.metrics import EmptyGroup
     from yavih.metrics.intervals import bootstrap_draws
     from yavih.metrics.registry import MetricSpec
 
@@ -744,6 +757,16 @@ def make_metrics(name: str) -> dict[str, Any]:
         lo, hi = np.percentile(stats, [2.5, 97.5])
         return float(lo), float(hi)
 
+    def unseen_scenes(o, t, p, sm):
+        cnt = _evaluated(o, t, sm)["event_counts"]
+        mask = np.asarray(sm.get("unseen_scene") or [], dtype=bool)
+        if len(mask) != len(cnt):
+            raise ValueError(f"unseen_scene has {len(mask)} entries for {len(cnt)} eval files")
+        if not mask.any():
+            raise EmptyGroup("no eval file has a scene outside the train rows")
+        a = {k: np.asarray([c[k] for c in cnt], dtype=np.float64)[mask].sum() for k in ("Ntp", "Nsys", "Nref")}
+        return float(f_from_counts(a["Ntp"], a["Nsys"], a["Nref"]))
+
     def floor_value(o, t, p, sm):
         if o is None:
             o = floor_outputs(sm["train_targets"], len(t))
@@ -759,6 +782,9 @@ def make_metrics(name: str) -> dict[str, Any]:
                                                   protocol_keys=keys, description=f"{src}: the same evaluation's overall precision; NaN read as 0"),
         "event_onset_200ms_recall": MetricSpec(name="event_onset_200ms_recall", fn=value("event_onset_200ms_recall"), readouts=ro, protocol_keys=keys,
                                                description=f"{src}: the same evaluation's overall recall"),
+        "event_onset_200ms_fms_unseen_scenes": MetricSpec(name="event_onset_200ms_fms_unseen_scenes", fn=unseen_scenes, readouts=ro, protocol_keys=keys,
+                                                          description="event_onset_200ms_fms over the eval files whose scene (the clip id without its "
+                                                                      "_ebr_ part) is in no train row of the run"),
         "segment_1s_er": MetricSpec(name="segment_1s_er", fn=value("segment_1s_er", zero_nan=False), readouts=ro, protocol_keys=keys, higher_is_better=False,
                                     ci=frozenset({"bootstrap_clip"}), interval=er_interval,
                                     description=f"{src}: SegmentBasedMetrics(time_resolution=1.0) overall error rate (S + D + I) / N"),

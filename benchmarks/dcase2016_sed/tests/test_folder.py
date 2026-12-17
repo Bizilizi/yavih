@@ -230,13 +230,20 @@ def test_event_onset_score_by_hand():
 
 def test_metrics_on_reference_frames_and_floor(rows: list[dict[str, str]]):
     """The test references as frames at a 50 ms hop, decoded: F 0.998 (events shorter than 125 ms are dropped);
-    the floor predicts nothing: F 0, ER 1; the bootstrap interval brackets the value."""
+    the floor predicts nothing: F 0, ER 1; the bootstrap interval brackets the value; 4 test files have a scene in no
+    train row, and an all-false mask is an empty group."""
+    from yavih.metrics import EmptyGroup
+
     sed = _sed()
     test = [sed.parse_events(r["events"]) for r in rows if r["split"] == "test"]
     tr = [sed.parse_events(r["events"]) for r in rows if r["split"] == "train"]
+    seen = {sed.scene_of(r["clip_id"]) for r in rows if r["split"] == "train"}
+    unseen = [sed.scene_of(r["clip_id"]) not in seen for r in rows if r["split"] == "test"]
+    assert sum(unseen) == 4
     targets = sed.pack_targets(test)
     m = sed.make_metrics(READOUT)
-    meta = {"postprocessing": [["median_filter_ms", 250], ["min_duration", 125]], "bootstrap": {"samples": 200, "seed": 0}, "train_targets": sed.activity(tr)}
+    meta = {"postprocessing": [["median_filter_ms", 250], ["min_duration", 125]], "bootstrap": {"samples": 200, "seed": 0}, "train_targets": sed.activity(tr),
+            "unseen_scene": unseen}
     out = _outputs(test)
     f = m["event_onset_200ms_fms"].fn(out, targets, {}, meta)
     assert f == pytest.approx(0.99788, abs=1e-4)
@@ -244,6 +251,11 @@ def test_metrics_on_reference_frames_and_floor(rows: list[dict[str, str]]):
     assert lo <= f <= hi
     assert m["segment_1s_er"].fn(out, targets, {}, meta) == pytest.approx(0.05786, abs=1e-4)
     assert m["n_events"].fn(out, targets, {}, meta) == 473
+    assert 0.99 < m["event_onset_200ms_fms_unseen_scenes"].fn(out, targets, {}, meta) <= 1.0
+    with pytest.raises(EmptyGroup):
+        m["event_onset_200ms_fms_unseen_scenes"].fn(out, targets, {}, {**meta, "unseen_scene": [False] * len(test)})
+    with pytest.raises(ValueError):
+        m["event_onset_200ms_fms_unseen_scenes"].fn(out, targets, {}, {**meta, "unseen_scene": unseen[:3]})
     floor = sed.floor_outputs(meta["train_targets"], len(test))
     assert meta["train_targets"].mean(axis=0).max() < 0.05
     assert m["event_onset_200ms_fms_floor"].fn(floor, targets, {}, meta) == 0.0

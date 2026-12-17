@@ -47,6 +47,8 @@ the same class whose onset is within 200 ms, each event matched at most once, an
 over all events of the 14 test files together. The secondary score, `segment_1s_er`, is the segment-based error rate
 on one-second segments (substitutions, deletions and insertions over the annotated class-segments; lower is better),
 the metric the 2016 challenge ranked by. A model that predicts nothing scores an F-measure of 0 and an error rate of 1.
+A diagnostic, `event_onset_200ms_fms_unseen_scenes`, gives the headline over the 4 test files whose scene is in no
+training file.
 
 The features are frozen: HEAR's frame-wise classifier, a small multi-layer perceptron, is trained on the frames of
 the training files, eight of HEAR's hyper-parameter settings are tried, and the setting, training epoch and event

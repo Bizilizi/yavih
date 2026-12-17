@@ -14,7 +14,7 @@ changelog:
     date: "2026-12-17"
     reason: Initial release, frozen from the DCASE 2016 task 2 annotation files in HEAR 2021's dcase2016_task2 split.
     invalidates: false
-    protocol_hash: 52e31c458f9dc4923fe3336916f31299cc332dabae360be6d99722f56898ab2b
+    protocol_hash: 2834dd4b71ed38607a5c77f96ec670557b0a8feaf30304b0571acf465661bd25
     input_hash: 47b583d21b166ca77626a02728ecd4310a53f1e3a887e533ec7b0bae489f5082
 
 header:
@@ -170,7 +170,7 @@ protocol:                     # label facts and HEAR's fixed scoring settings (h
 
 metrics:
   headline: event_onset_200ms_fms
-  list: [event_onset_200ms_fms, event_onset_200ms_precision, event_onset_200ms_recall, segment_1s_er, n_events]
+  list: [event_onset_200ms_fms, event_onset_200ms_precision, event_onset_200ms_recall, event_onset_200ms_fms_unseen_scenes, segment_1s_er, n_events]
   table: [event_onset_200ms_fms, segment_1s_er]
   floors: [event_onset_200ms_fms_floor]
   controls: []
@@ -187,6 +187,7 @@ metrics:
     - "14 test files, about 470 events, one population: the 95 % clip-bootstrap interval of a good system spans several points of F; run several seeds before reading a gap of 0.02."
     - "The 72 mixtures are 24 scenes, each rendered at three event-to-background ratios (-6, 0, +6 dB): the three files of a scene hold the same events at the same times over the same background recording (four background recordings, 18 files each); only the event level differs."
     - "HEAR splits by file, so 10 of the 14 test files (341 of the 473 test events) have a train file of the same scene and the other 4 a valid file: the headline is mostly detection in scenes whose audio was trained on at another event level, not in unseen scenes."
+    - "event_onset_200ms_fms_unseen_scenes is the same score over the 4 test files (132 events, 2 scenes) whose scene is in no train file; their scenes are in valid, which selects but does not fit."
     - "HEAR's split trains on 2016 public-test mixtures: numbers are not comparable with the DCASE 2016 leaderboard (54 test files, segment error rate, models trained on the isolated samples) nor, unless the embedding is the same, with HEAR's own table."
     - "Scored by hear-eval-kit's heareval/score.py and sed_eval's sound_event metrics, copied (hear_score.py, sed_eval_metrics.py); readout and decoding from heareval/predictions/task_predictions.py (hear_predictions.py, sed.py)."
 
