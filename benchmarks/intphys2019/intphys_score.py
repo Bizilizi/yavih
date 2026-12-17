@@ -3,8 +3,12 @@
 Provenance (grounding rung 2: the benchmark authors' own scorer, not released on PyPI, copied):
     IntPhys 2019 challenge starting kit (CoML team, INRIA / ENS / EHESS / CNRS), ``score.py`` of
     https://download-intphys.cognitive-ml.fr/starting_kit.zip (the kit has no repository or version; the archive
-    served after the 2020-01-27 fix has sha256 e37aaf7da006b7657ae03f06c9ada88b9ac3f3b79bc88c7782390fa6d4c58569,
-    ``score.py`` sha256 ca2c1a4006d6707f432e46ce6c464865499c1927c0eb6f9ce578c2ffa2b0b763; author: Mathieu Bernard).
+    served in December 2026 has sha256 e37aaf7da006b7657ae03f06c9ada88b9ac3f3b79bc88c7782390fa6d4c58569; its
+    ``score.py``, sha256 ca2c1a4006d6707f432e46ce6c464865499c1927c0eb6f9ce578c2ffa2b0b763, is dated 2018-11-09
+    inside the zip; author: Mathieu Bernard). The site's news of 2020-01-27 says a relative error of 0.0 for null
+    submissions was corrected to 0.5 "on the leaderboard and in the provided starting kit"; this ``score.py`` does
+    not contain that correction: ``_score_relative`` counts a quadruplet whose summed plausibilities tie as correct
+    (``if pos < imp``), copied as it is (``metrics.notes``, ``lr_tie_rate``).
     No licence is stated for the kit; the dataset is CC BY 4.0.
     - ``_score_relative`` and ``_score_absolute`` copied whole; the one change: ``sklearn.metrics.roc_auc_score`` is
       ``yavih.metrics.classification.roc_auc`` (equal to it, so the probe env needs no scikit-learn), called with

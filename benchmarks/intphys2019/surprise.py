@@ -16,6 +16,8 @@ maximum), and scores:
 - the official error rates (``intphys_score.py``): per block over its complete quadruplets, with the plausibility
   ``P = -(mean over the windows of the "Filtered" surprise)``: ``lr_o1`` .. ``lr_o3`` (L_R) and ``la_o1`` ..
   ``la_o3`` (L_A, ``1 - AUC``), and their means over the blocks ``lr_mean`` / ``la_mean`` (yavih's aggregates).
+  The copied L_R counts a quadruplet whose summed plausibilities tie as correct (``if pos < imp``), the opposite of
+  the pair rule: ``tie_rate`` discloses the tied pairs, ``lr_tie_rate`` the tied quadruplets.
 
 Output rows of the scorer (``eval_outputs``): ``float64 [n, 2 (C + 1)]`` per movie, the window means of the ``C``
 context rows and of "Filtered", then the window maxima in the same order. A movie whose surprise is not finite is
@@ -207,6 +209,28 @@ def _tie_rate(outputs: Any, split_meta: Mapping[str, Any]) -> float:
     return ties / n
 
 
+def _lr_tie_rate(outputs: Any, split_meta: Mapping[str, Any]) -> float:
+    """The fraction of complete quadruplets whose summed plausibilities of the two possible and the two impossible
+    movies are equal, summed as ``_score_relative`` sums them: L_R counts each of them as correct."""
+    o = np.asarray(outputs, np.float64)
+    possible = np.asarray(split_meta["possible"], dtype=np.int64)
+    ties = n = 0
+    for b in BLOCKS:
+        for movies in quadruplets(o, split_meta, b).values():
+            pos, imp = 0, 0
+            for k in ("1", "2", "3", "4"):
+                i = movies[k]
+                if possible[i] == 1:
+                    pos += _plausibility(o, i)
+                else:
+                    imp += _plausibility(o, i)
+            ties += int(pos == imp)
+            n += 1
+    if n == 0:
+        raise EmptyGroup("no complete quadruplet")
+    return ties / n
+
+
 def _invalid_rate(outputs: Any, split_meta: Mapping[str, Any]) -> float:
     o = np.asarray(outputs, np.float64)
     return float((~_valid(o)).mean()) if len(o) else float("nan")
@@ -347,7 +371,7 @@ def make_scorer(name: str, *, module: str, version: int = VERSION) -> Scorer:
 def metric_names() -> list[str]:
     """Every folder metric, in ``metrics.list`` order (``n_eval`` is the registry's)."""
     return (["rel_acc"] + [f"rel_acc_{b.lower()}" for b in BLOCKS] + ["rel_acc_filtered", "rel_acc_max", "auroc", "auroc_max"]
-            + [f"lr_{b.lower()}" for b in BLOCKS] + [f"la_{b.lower()}" for b in BLOCKS] + ["lr_mean", "la_mean", "tie_rate", "invalid_rate"])
+            + [f"lr_{b.lower()}" for b in BLOCKS] + [f"la_{b.lower()}" for b in BLOCKS] + ["lr_mean", "la_mean", "tie_rate", "lr_tie_rate", "invalid_rate"])
 
 
 def make_metrics(name: str) -> dict[str, MetricSpec]:
@@ -373,6 +397,8 @@ def make_metrics(name: str) -> dict[str, MetricSpec]:
                                           description=f"the mean over O1-O3 of the official {label} (yavih's aggregate)")
     out["tie_rate"] = MetricSpec("tie_rate", lambda o, t, p, m: _tie_rate(o, m), ro, kind="disclosure", higher_is_better=None,
                                  description="the fraction of complete pairs whose Filtered window means are equal (scored wrong)")
+    out["lr_tie_rate"] = MetricSpec("lr_tie_rate", lambda o, t, p, m: _lr_tie_rate(o, m), ro, kind="disclosure", higher_is_better=None,
+                                    description="the fraction of complete quadruplets whose summed plausibilities tie (L_R counts them correct)")
     out["invalid_rate"] = MetricSpec("invalid_rate", lambda o, t, p, m: _invalid_rate(o, m), ro, kind="disclosure", higher_is_better=None,
                                      description="the fraction of scored movies whose surprise is not finite")
     return out

@@ -9,19 +9,19 @@
  },
  "protocol_version": 1,
  "recorded_with": {
-  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "commit": "49c5b0968c0bd9089109f46f8c1a8c1b51c05e43+dirty",
   "externals": {},
   "folder_source": {
    "eval": "6267696d188e6d125017c3410f28844b428765c7d872b17a4ea87999c01935de",
    "reader": null
   },
-  "protocol_hash": "10a4903edc6ddfe4c51be3e0523ccd744095f7f03e1812736f9c5f50c03c3889",
+  "protocol_hash": "7ce2d33202c871d0dde27348c1ad599a0158e234ad7d9fb40f0a76699e74c9cf",
   "scorer": {
    "kind": "stateless",
    "name": "intphys2019",
    "version": 1
   },
-  "scoring_hash": "6902a41900a6fe99a38ae9086dadd6468a3e1ea85b8c1dc82f02c0121075aa6f",
+  "scoring_hash": "cc653ad62416658b598446dbf84ce090ad0f249d55d74c96f9fcf46a80d06151",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",
@@ -37,6 +37,7 @@
   "lr_o1": 0.001,
   "lr_o2": 0.001,
   "lr_o3": 0.001,
+  "lr_tie_rate": 0.001,
   "n_eval": 0.001,
   "rel_acc": 0.001,
   "rel_acc_filtered": 0.001,
@@ -68,6 +69,7 @@
     "lr_o1": 0.03333333333333333,
     "lr_o2": 0.20689655172413793,
     "lr_o3": 0.0,
+    "lr_tie_rate": 0,
     "n_eval": 360,
     "rel_acc": 0.7422787193973636,
     "rel_acc_filtered": 0.7422787193973636,

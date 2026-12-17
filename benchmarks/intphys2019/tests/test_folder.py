@@ -247,6 +247,7 @@ def test_headline_is_figures_get_average_acc(vith: dict[str, np.ndarray], rows: 
     assert m["lr_mean"].fn(o, None, {}, meta) == pytest.approx(1 / 45, abs=1e-9)
     assert m["la_mean"].fn(o, None, {}, meta) == pytest.approx(0.4330, abs=1e-4)
     assert m["tie_rate"].fn(o, None, {}, meta) == 0.0 and m["invalid_rate"].fn(o, None, {}, meta) == 0.0
+    assert m["lr_tie_rate"].fn(o, None, {}, meta) == 0.0
 
 
 # ----------------------------------------------------------------------------- hand-checked metrics
@@ -360,6 +361,18 @@ def test_tie_is_wrong_and_disclosed():
     assert m["tie_rate"].fn(o, None, {}, meta) == pytest.approx(1 / 6)
     per = m["rel_acc_filtered"].per_clip(o, None, {}, meta)
     assert np.nansum(per) == 5 and np.isfinite(per).sum() == 6
+
+
+def test_lr_counts_a_tie_as_correct():
+    """The copied official L_R counts a tied quadruplet as correct (``if pos < imp``); rel_acc counts a tied pair wrong."""
+    s = _surprise_mod()
+    rs, _ = _toy()
+    o = np.stack([s.window_stats(np.ones((2, 2))) for _ in rs])
+    meta = _meta(rs)
+    m = s.make_metrics(READOUT)
+    assert m["lr_mean"].fn(o, None, {}, meta) == 0.0
+    assert m["lr_tie_rate"].fn(o, None, {}, meta) == 1.0
+    assert m["rel_acc"].fn(o, None, {}, meta) == 0.0
 
 
 # ----------------------------------------------------------------------------- reader + bridge template
