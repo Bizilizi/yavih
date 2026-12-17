@@ -71,8 +71,8 @@ budget:
     zh_cn_f0: 101, zh_cn_f1: 101, zh_cn_f2: 100, zh_cn_f3: 100, zh_cn_f4: 100
   }
   media_gb: 0.626   # measured: the 6 951 staged wavs the manifest reads, 626 209 184 B
-  extract_min_per_1k_clips_ref: 1.0  # TODO: measure with a real model on the full data
-  probe_minutes_ref: {minds14_intent: 10}  # TODO: measure (60 clf attentive probes)
+  extract_min_per_1k_clips_ref: 1.0  # measured: wav2vec2-base (torchaudio), whole clip, one clip per forward, shared GPU, 4 decode workers; 0.98 and 0.83 min per 1k over all 6 951 clips in two runs
+  probe_minutes_ref: {minds14_intent: 3}  # measured: 60 clf probes on wav2vec2-base features (8 tokens), shared GPU, 152 s and 138 s in two runs
 
 manifest:
   file: manifest.csv.gz
