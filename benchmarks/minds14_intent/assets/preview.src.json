@@ -1,0 +1,18 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "audio",
+      "split": "en_gb_f0",
+      "rows": [
+        "en-GB.FREEZE.60268f43c421a821df7c18a1",
+        "en-GB.ATM_LIMIT.60268e7cc421a821df7c187d"
+      ],
+      "source_sha256": "c0a1f5d41105f7118f52be7254318f46677d6744fc39f454aaeca34c4050d781",
+      "files": {
+        "preview.png": 395358
+      }
+    }
+  }
+}
