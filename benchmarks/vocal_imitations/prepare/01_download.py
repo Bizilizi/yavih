@@ -6,7 +6,7 @@ Two ways to the same files, both from that one archive:
 
 * ``MODE=range`` (default): read the archive's central directory and ``vocal_imitations.txt`` by HTTP range, then
   the 5 601 members of ``VocalImitationSet/vocal_imitations/included/`` in one ranged request (they are contiguous
-  in the archive: 2 396 745 365 B, about a third of it); every member is inflated and checked against the CRC-32 and
+  in the archive: 2 396 745 263 B, about a third of it); every member is inflated and checked against the CRC-32 and
   size the central directory records. A handful of requests in all, so Zenodo's per-address rate limit is not hit.
   The archive's md5 cannot be checked this way: the member list's digest, ``vocal_imitations.txt``'s sha256 and
   step 02's digest of the 5 601 wavs pin the bytes instead.
