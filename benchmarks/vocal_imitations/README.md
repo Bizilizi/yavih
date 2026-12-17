@@ -23,6 +23,8 @@ natural sounds and the sounds of things. The imitations are amateur recordings m
 same sound comes back hummed, hissed, whistled or clicked, and some reference sounds are close neighbours (a cat's
 growl and its hiss, two kinds of engines). Every imitation has exactly one answer.
 
+![Imitations of a cat growling and of a cat hissing from fold00, first five seconds: waveform over mel spectrogram](assets/preview.png)
+
 ## The data
 
 The Vocal Imitation Set (Kim, Ghei, Pardo and Duan, DCASE Workshop 2018) collects vocal imitations of sounds drawn

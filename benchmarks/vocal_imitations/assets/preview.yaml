@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: fold00
+  rows:
+  - 000-4815397341626368
+  - 001-5108884268122112

@@ -97,8 +97,18 @@ class RangeFile(io.RawIOBase):
         if not (start <= self.pos and self.pos + n <= start + len(data)):
             lo = self.pos
             hi = min(self.size, lo + max(n, self.block)) - 1
-            with _open(lo, hi) as resp:
-                data = resp.read()
+            for attempt in range(5):   # a short or failed read is retried (it happens on a busy server)
+                try:
+                    with _open(lo, hi) as resp:
+                        data = resp.read()
+                    if len(data) == hi - lo + 1:
+                        break
+                    log(f"short read of bytes {lo}-{hi} ({len(data)} B); retry {attempt + 1} of 5")
+                except (OSError, ConnectionError, TimeoutError) as e:
+                    log(f"range read of bytes {lo}-{hi} failed ({e!r}); retry {attempt + 1} of 5")
+                time.sleep(10)
+            else:
+                raise SystemExit(f"could not read bytes {lo}-{hi} of {URL}")
             self._cache = start, data = lo, data
         out = data[self.pos - start:self.pos - start + n]
         self.pos += len(out)
