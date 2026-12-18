@@ -194,6 +194,10 @@ probes every cell, about 20 minutes at 35 cells/s on a busy network file system)
   lossless copy of the mp4 with the frames blanked whose track is 16-bit FLAC; a float decode of the original AAC
   differs from it in the last bit, so a deterministic bridge fails `E_MODALITY_LEAK` on `audio_seg` although it
   reads no frames.
+- Ask `frames_at` for times on the video's frame grid (`round(t * fps) / fps`, as `bridge_template.py` does), not for
+  bin centres between two frames. The isolation gate's lossless copy has other timestamps, so a time near the
+  midpoint of two frames can decode the neighbouring frame there, and `video_seg` fails `E_MODALITY_LEAK` although
+  the bridge reads no audio.
 - Embed every complete segment of each stream on its own clock and never align, cut or pad one stream to another:
   the shorter, shifted or sped-up copy IS the test. An `edited_seg` cut to the video's length, or a `video_seg`
   limited to the edited audio's span, scores something else.
