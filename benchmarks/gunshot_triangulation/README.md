@@ -5,7 +5,7 @@
 <!-- yavih:glance begin (generated from benchmark.yaml: python -m yavih.doctables --glance gunshot_triangulation --write) -->
 | At a glance | Gunshot Triangulation |
 |---|---|
-| **Task** | Localisation · audio, spatial |
+| **Task** | Sound classification · audio, spatial |
 | **Modality** | Audio |
 | **Size** | 12 fold fold00 / 12 fold fold01 / 12 fold fold02 / 12 fold fold03 / 16 fold fold04 / 12 fold fold05 / 12 fold fold06 · 4 classes |
 | **Headline** | `top1_acc_mean` · chance 25 % |

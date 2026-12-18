@@ -14,6 +14,7 @@ header:
     22 shots from seven pistols and rifles, each recorded by four iPod Touch devices placed around an open-air
     range, cut into 88 clips of 1.5 s. The task is to name which device, that is which position relative to
     shooter and target, recorded a clip; the score is HEAR 2021's top-1 accuracy over seven leave-one-firearm-out folds.
+  chips: ["audio", "sound classification", "88 clips", "4 classes", "7 folds", "top1_acc_mean"]
 scorer: gunshot_triangulation
 protocol_version: 1
 changelog:
