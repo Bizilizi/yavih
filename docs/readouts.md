@@ -350,7 +350,8 @@ Per seed, under `<run_dir>/probe/<eval_hash12>/seed<k>/`: `result.json` and `DON
 `probe_fit.json` (per-arm epochs, s/epoch, selected lr, backend, determinism) and readout extras
 (`floor_logits.npy` / `floor_rows.npy` for a floor role, `eval_fold_index.npy` under folds,
 `eval_outputs_shuffled.npy` for the box control). A seed whose DONE matches the current hashes, model, reading,
-`describe_sha256` and features fingerprint is skipped; any other earlier output is moved to `probe/_stale/`.
+`describe_sha256` and features fingerprint is skipped (`eval run` prints `seed <k>: ok (skipped: …)` with the stored
+numbers, `"skipped": true` in its `--json` data); any other earlier output is moved to `probe/_stale/`.
 After the DONE markers, unless `--no-results`, one results-store file for the invocation (and with
 `--log-samples` one samples file) is written; a failure to write the store is reported on stderr and never
 fails the probe.

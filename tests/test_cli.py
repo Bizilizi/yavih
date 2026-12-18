@@ -775,7 +775,7 @@ def test_probe_run_envelope(capsys, monkeypatch):
     # each summary names the comparability key and the row key, and the headline
     assert env["data"][1] == {"status": "ok", "seed": 1, "path": "/r/seed1/result.json", "benchmark": "synth_clf", "eval_hash": "e" * 64,
                               "model": "m", "reading": "v", "headline": {"name": "acc", "value": 0.9},
-                              "metrics": {"acc": 0.9}, "floors": {"acc_floor": 0.2}, "reason": None}
+                              "metrics": {"acc": 0.9}, "floors": {"acc_floor": 0.2}, "reason": None, "skipped": False}
     assert loads == ["synth_clf"], "the headline is looked up once per benchmark"
     assert env["paths"] == {"results_file": "/res/m/results_T.json"}
     rc = cli.main(["eval", "run", "/r"])

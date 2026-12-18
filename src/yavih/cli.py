@@ -1922,10 +1922,13 @@ def cmd_eval_run(ns: argparse.Namespace) -> Envelope:
         rec = {"status": r.status, "seed": r.seed, "path": str(r.path) if r.path else None,
                "benchmark": bname, "eval_hash": res.get("eval_hash"), "model": res.get("model"), "reading": res.get("reading"),
                "headline": {"name": hl_name, "value": r.metrics.get(hl_name)} if hl_name else None,
-               "metrics": r.metrics, "floors": dict(res.get("floors") or {}), "reason": r.reason}
+               "metrics": r.metrics, "floors": dict(res.get("floors") or {}), "reason": r.reason,
+               "skipped": bool(getattr(r, "skipped", False))}
         data.append(rec)
         key = f"{bname}/{rec['model']}/{rec['reading']} eval_hash={str(rec['eval_hash'] or '')[:12]}"
-        lines.append(f"seed {r.seed}: {r.status}  {key}  metrics={json.dumps(_jsonable(r.metrics), sort_keys=True)}  floors={json.dumps(_jsonable(rec['floors']), sort_keys=True)}" + (f"  ({r.reason})" if r.reason else ""))
+        # a seed whose DONE matches is not trained again: say so, or its stored numbers read like a fresh run
+        state = f"{r.status} (skipped: its stored result is current, nothing was trained)" if rec["skipped"] else r.status
+        lines.append(f"seed {r.seed}: {state}  {key}  metrics={json.dumps(_jsonable(r.metrics), sort_keys=True)}  floors={json.dumps(_jsonable(rec['floors']), sort_keys=True)}" + (f"  ({r.reason})" if r.reason else ""))
     paths: dict[str, Any] = {}
     results_files = sorted({str(r.results_file) for r in results if getattr(r, "results_file", None)})
     samples_files = sorted({str(r.samples_file) for r in results if getattr(r, "samples_file", None)})

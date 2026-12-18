@@ -353,6 +353,7 @@ def test_plan_build_exec_report_chain(integration_env, yavih_home, runs_dir, tmp
     again = _run(["-m", "yavih.cli", "--json", "eval", "run", str(run_dir), "--seeds", "0", "--no-results"], cwd=work)
     env = _json(_ok(again, "eval run on a cleaned, finished run"))
     assert "E_FEATURES_CLEANED" not in again.stdout and json.loads(probe_result.read_text()) == result, env
+    assert [r["skipped"] for r in env["data"]] == [True], env  # and it says so (text: "skipped: its stored result is current")
     other = _run(["-m", "yavih.cli", "--json", "eval", "run", str(run_dir), "--seeds", "1", "--no-results"], cwd=work)
     assert other.returncode == 3 and "E_FEATURES_CLEANED" in other.stdout, (other.returncode, other.stdout[-400:])
     # a probe that has to run again (its DONE gone) brings the cleaned shards back first: --pending plans them, and
