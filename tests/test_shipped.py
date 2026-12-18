@@ -186,6 +186,15 @@ def test_bridge_new_header_names_the_quotes_its_docstring_opens_with(tmp_path):
         assert closing in text, name
 
 
+def test_bridge_new_offers_the_synthetic_check_only_where_a_stand_in_exists(tmp_path):
+    """A folder scorer of its own has no synthetic stand-in: the header and ``next`` name the check on staged data."""
+    rec = shipped.bridge_new("esc50", model="m", out=tmp_path / "m_esc50.py")
+    assert "--synthetic`" in Path(rec["path"]).read_text(encoding="utf-8") and rec["next"][1].endswith("--synthetic")
+    rec = shipped.bridge_new("av_syncbench", model="m", out=tmp_path / "m_av_syncbench.py")
+    head = Path(rec["path"]).read_text(encoding="utf-8").split('"""', 1)[0]
+    assert "no synthetic stand-in" in head and "--synthetic`, and" not in head and rec["next"][1].endswith("--out <profile.json>")
+
+
 @pytest.mark.parametrize("name", PACKAGED)
 def test_bridge_new_works_for_every_packaged_template(tmp_path, name):
     rec = shipped.bridge_new(name, model="m", out=tmp_path / f"m_{name}.py")

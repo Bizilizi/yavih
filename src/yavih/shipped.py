@@ -311,19 +311,42 @@ def bridge_new(bench: str, *, model: str, reading: str | None = None, out: str |
             dest = dest / default_bridge_path(bench_name, model).name
     if dest.exists() and not force:
         raise ShippedFileError(f"{dest} exists; pass --force to overwrite it (or --out another path)", "E_EXISTS")
+    synthetic = _synthetic_offered(folder)
     header = (f"# yavih bridge for model {model!r} on benchmark {bench_name!r}: a copy of that folder's bridge_template.py "
               "(`yavih bridge new`).\n"
               f"# Read the contract first: `yavih bench show {bench_name} setup` (Input / Output contract, Gotchas).\n"
               "# Fill every TODO from the model's own code (weights_ref, the input rules, the norm constants and their source);\n"
               "# the template's rule values are one common recipe: declare what this model does. Pasted source that holds\n"
               f"# {_quote_advice(text)}\n"
-              f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --synthetic`, and `--out <profile.json>` on the staged data.\n")
+              + (f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --synthetic`, and `--out <profile.json>` on the staged data.\n"
+                 if synthetic else
+                 f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --out <profile.json>` on the staged data (this benchmark's\n"
+                 "# scorer has no synthetic stand-in: `--synthetic` is refused with E_SYNTHETIC).\n"))
     text = header + text
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
     return {"bench": bench_name, "model": model, "reading": reading, "path": str(dest.resolve()), "template": str(src),
             "filled": filled, "next": [f"yavih bench show {bench_name} setup",
-                                       f"yavih bridge check {dest} --bench {bench_name} --synthetic"]}
+                                       f"yavih bridge check {dest} --bench {bench_name} " + ("--synthetic" if synthetic else "--out <profile.json>")]}
+
+
+def _synthetic_offered(folder: Path) -> bool:
+    """Whether ``bridge check --synthetic`` can build a stand-in for the folder: its scorer is a built-in one or a folder
+    scorer of a built-in family (``yavih.testing``'s fixtures); a folder scorer of its own (av_syncbench, llp_avvp) has
+    none. ``True`` when it cannot be told here: the check itself then says so."""
+    try:
+        import yaml
+
+        from yavih import testing
+
+        scorer = (yaml.safe_load((folder / "benchmark.yaml").read_text(encoding="utf-8")) or {}).get("scorer")
+        if not isinstance(scorer, str) or testing._fixture(scorer) in testing.READOUTS:
+            return True
+        from yavih.benchmark import Benchmark
+
+        return testing._fixture(Benchmark.load(str(folder)).spec.readout) in testing.READOUTS  # registers the folder's scorer
+    except Exception:  # noqa: BLE001 - a header nicety: the check refuses with its own message
+        return True
 
 
 def _quote_advice(template: str) -> str:
