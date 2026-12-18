@@ -772,8 +772,10 @@ The full index with descriptions, media and sources is [benchmarks/README.md](..
 | ave_causal | stream | none | video, audio | `sec_acc_gru` | yes |
 | avrobustbench (alias `vggsound_2c`) | clf | single | video, audio (materialized) | `macc` | yes |
 | avsync | clf | single | video, audio (materialized) | `acc` | yes |
+| beijing_opera | beijing_opera (5 folds) | single | audio | `top1_acc_mean` | yes |
 | charades | clf | multi | video | `map` |  |
 | crema_d | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
+| dcase2016_sed | dcase2016_sed | multi | audio | `event_onset_200ms_fms` | yes |
 | diving48 | clf | single | video | `acc` |  |
 | epic100_anticipation_stream | stream | none | video, audio | `mt5r_action_gru` | yes |
 | epic_sounds_det (alias `epic_sounds_detection`) | epic_sounds_det | multi | audio | `map_avg` | yes |
@@ -781,11 +783,14 @@ The full index with descriptions, media and sources is [benchmarks/README.md](..
 | fma_small_genre | clf | single | audio | `acc` |  |
 | fsd18_kaggle | clf | single | audio | `map_at_3` | yes |
 | fsd50k | clf | multi | audio | `map` |  |
+| gunshot_triangulation | gunshot_triangulation (7 folds) | single | audio | `top1_acc_mean` | yes |
 | in1k (aliases `imagenet1k`, `imagenet`) | clf | single | image | `acc` |  |
+| intphys2019 | intphys2019 | none | video (materialized) | `rel_acc` | yes |
 | k400 | clf | single | video | `acc` |  |
 | libricount | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
 | llp_avvp | llp_avvp | multi | video, audio | `seg_type_av` | yes |
 | mimetics | clf | single | video | `acc` | yes |
+| minds14_intent | minds14_intent (60 folds) | single | audio | `acc_lang_mean` | yes |
 | nsynth | clf | single | audio | `pitch_acc` | yes |
 | nyuv2_depth | grid | none (targets) | image | `d1` | yes |
 | perception_test_action_loc | perception_test_action_loc | multi | video, audio | `tmap` | yes |
@@ -804,5 +809,6 @@ The full index with descriptions, media and sources is [benchmarks/README.md](..
 | vggsounder_v2a | vggsounder_v2a | none | video (materialized) | `fd_passt` | yes, `external` |
 | vggss_box | box | box | video, audio | `iou_mean` |  |
 | vggss_loc | vggss_loc | none | video, audio | `ciou@0.5` | yes |
+| vocal_imitations | clf (3 folds) | single | audio | `map_mean` | yes |
 | voxlingua107 | clf (5 folds) | single | audio | `top1_acc_mean` | yes |
 <!-- yavih:bench-table folder end -->
