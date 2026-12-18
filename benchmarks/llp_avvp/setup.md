@@ -115,7 +115,7 @@ export YAVIH_DATA__LLP_AVVP__ANNOTATIONS_ROOT=/path/to/datasets/llp_avvp/annotat
 #   or [data] root = "/path/to/datasets" in ~/.config/yavih/config.toml (then ${data.root}/llp_avvp is used)
 yavih bench prepare llp_avvp 01
 yavih bench prepare llp_avvp 02
-python "$(yavih bench path llp_avvp)/make_manifest.py" --check     # the staged annotations re-derive the frozen manifest
+python "$(yavih bench path llp_avvp)/make_manifest.py" --check     # the staged annotations re-derive the frozen manifest (probes every file: minutes)
 yavih bench verify llp_avvp --census                               # presence, a read and decode sample, the media-info table
 ```
 
