@@ -129,8 +129,14 @@ llp_avvp: manifest sha ok; labels ok; curation ok; targets_sha_ok=None; derived_
   read sample ok=30 failed=0
   decode sample ok=30 failed=0 ...
   media_info present rows=23698 sha256=3d31272fed0ea39211ce1c34ae1b532bf649718720df6f376c0af3e5238c92b4
-  media_fingerprint ed6868070503deea74c33d167706904054f128b3a48aecff6077a00a6ef3cabc
+  media_fingerprint <64 hex digits>
 ```
+
+Compare the `media_info` sha256: it is over the header facts of every staged file and must equal the value above.
+`media_fingerprint` hashes the first 64 KiB of 256 present files drawn with a seed from the manifest hash (not the
+paths), so it equals another site's only when the same files are present with the same bytes; two stagings of
+this release from the official sources have given different values with the same `media_info` sha256. It is this
+site's record, which `features validate` compares a feature set against (`W_MEDIA_FP`), not a check to pass.
 
 The census takes about 1.5 min on network storage (300 cells/s); a plain `yavih bench verify llp_avvp` afterwards
 takes seconds. Extract all three splits (`train`, `val`, `test`): the probe fits on `train`, picks the epoch on
