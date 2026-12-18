@@ -1,0 +1,199 @@
+# yavih benchmark folder — Gunshot Triangulation: which of four microphones recorded a gunshot, in HEAR 2021's seven
+# leave-one-firearm-out folds (schema 3).
+schema_version: 3
+name: gunshot_triangulation
+aliases: []
+title: Gunshot Triangulation microphone identification (4 recording positions, HEAR 2021 7-fold leave-one-firearm-out CV, mean top-1 accuracy)
+capability: [audio, spatial]   # yavih.suites.CAPABILITIES: the label is where the recording was made; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: Gunshot Triangulation
+  title: "Gunshots recorded in an open field using iPod Touch devices"
+  venue: "Cooper & Shaw · Dryad 2020; task by HEAR 2021"
+  abstract: >-
+    22 shots from seven pistols and rifles, each recorded by four iPod Touch devices placed around an open-air
+    range, cut into 88 clips of 1.5 s. The task is to name which device, that is which position relative to
+    shooter and target, recorded a clip; the score is HEAR 2021's top-1 accuracy over seven leave-one-firearm-out folds.
+  chips: ["audio", "sound classification", "88 clips", "4 classes", "7 folds", "top1_acc_mean"]
+scorer: gunshot_triangulation
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 660516f247f4e260ac5c1aa7dcfb1e042f7897b2d9b01a64eb11debe0666e15b
+    input_hash: d3f549c5eaa7f01726a2dbd0dbfb81ef1b65bda7bfba03b46e81d4c1dd21aa6c
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/3997406"
+    - "https://doi.org/10.5061/dryad.wm37pvmkc"
+    - "https://zenodo.org/records/6332517"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+  licence: "CC0 1.0 for the recordings (Zenodo record 3997406, readme.txt); CC BY 4.0 for HEAR's build of the task (Zenodo record 6332517)"
+  revision: "10.5061/dryad.wm37pvmkc"   # the dataset (2020-08-18), whose files Zenodo record 3997406 serves; files pinned by md5 and sha256
+  bytes: 759438850            # the four raw wavs (751 367 480 B) + readme.txt + create_data.m + HEAR's task archive (8 065 368 B)
+  sha256:
+    mic1raw.wav: ae1b102e15d074d4644dbee35a8529060a9ea906fdd0f985bc11eb4473e2f265
+    mic2raw16b.wav: 04c7d0e6a78cea9e8930582bb677bb3f9f2e1096dbfbca0dd747b89e8424e723
+    mic3raw.wav: e20e3610972ea17bdd555e10ce5602ccd61c0b8f290c8e6eb24fb0622f8d718e
+    mic4raw.wav: 3ed11574a456958d8f25afdf317abe7b81006fee416f3a47b06b75d679ae087b
+    readme.txt: ae4669742a141b073cc60957bfa5dbe27eb8b1e7f72499eb63fc8df0a88dfd7b
+    create_data.m: 66ce9cba8d598406707e22bcec7ee266aff56b99e97a127c413d6c5762ee3bba
+    hear2021-gunshot_triangulation-v1.0-full-48000.tar.gz: b0f20608b398c3d4d3e14329b5a453bc838909888eac131ecd170deba505b651
+    clips.pcm.sha256: bb298fa9ec3552479b3b52a637f9dd1f6d6b4ddcdb307e135afab07180d77117   # sha256 of the 88 clips' int16 samples, concatenated in manifest order (prepare/02_segment.py)
+  notes: >-
+    The dataset authors' Zenodo record 3997406 (Cooper and Shaw, Montana State University, 2020; the Dryad deposit
+    doi:10.5061/dryad.wm37pvmkc), no account or agreement: four long 48 kHz mono 16-bit recordings, one per iPod
+    Touch, of 22 shots fired from seven firearms, with a readme (positions, firearm table, CC0 licence) and the
+    authors' MATLAB onset finder create_data.m. The md5s Zenodo lists are the ones hear-preprocess's task config
+    pins. HEAR 2021 defined the classification task and published its build (Zenodo record 6332517, version 2021.3,
+    hear2021-gunshot_triangulation-v1.0-full-48000.tar.gz, 8 065 368 B, md5 44da3ab63bd0eb24fcbb93fe70495c12): its
+    fold files are the manifest's splits. prepare/02_segment.py cuts the 88 clips from the raw recordings with HEAR's
+    copied segmentation and checks them against HEAR's published clips: run 2026-12-17, all 88 equal sample for
+    sample.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "public downloads from Zenodo records 3997406 (four raw recordings, 0.75 GB, CC0) and 6332517 (HEAR's 8 MB task archive), by yavih bench prepare gunshot_triangulation 01; step 02 cuts the 88 clips"
+budget:
+  clips: {fold00: 12, fold01: 12, fold02: 12, fold03: 12, fold04: 16, fold05: 12, fold06: 12}
+  media_gb: 0.013             # measured: the 88 staged clips, 12 675 872 B (the raw recordings they are cut from, kept next to them, add 0.75 GB)
+  extract_min_per_1k_clips_ref: 0.5   # measured: wav2vec2-base (95 M), 1.5 s at 48 kHz resampled to 16 kHz, one clip per forward, shared 24 GB GPU, 4 decode workers: bridge check 36.6 clips/s (0.46); the seven 12-16-clip shards took 48 s of wall, mostly model loading
+  probe_minutes_ref: {gunshot_triangulation: 2.6}      # measured: eval run, seven attentive probes on 15 x 768 fp16 tokens, 72-76 rows per fold (one firearm held out for selection), HEAR's schedule (up to 500 full-batch epochs, patience 60), shared GPU: seeds 0 / 1 / 2 / 3 / 4 took 146 / 110 / 115 / 77 / 157 s (result.json timing.wall_s; the largest)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 54f9a6aa7a067085988677c7e29a6b7783ae1c0ba287f37692039527f88e63b4
+  classes: classes.csv
+  classes_sha256: be6f7631f557ebe8a5f96784e69a59d07b9517f311269aa5f827698e847eff96
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    firearm_id: {type: str, role: extra}     # fid1 … fid7, the dataset readme's firearm table; HEAR's split key (one fold per firearm)
+    shot: {type: int, role: extra}           # 0 … 21, the shot's index in firing order (the same shot heard by all four microphones)
+    source_file: {type: str, role: extra}    # the raw recording the clip is cut from
+    source_start: {type: int, role: extra}   # the clip's first sample in that recording (48 kHz)
+  upstream:
+    source: "Zenodo 6332517 hear2021-gunshot_triangulation-v1.0-full-48000.tar.gz (md5 44da3ab63bd0eb24fcbb93fe70495c12): HEAR's fold files"
+    sha256: b0f20608b398c3d4d3e14329b5a453bc838909888eac131ecd170deba505b651
+    rows: 88
+    note: "rows = HEAR's 88 stems in GenerateTrainDataset's writing order (shot by shot, microphones 1 to 4); labels = the microphone; split = HEAR's fold file (equal to hear_split.split_k_folds over the firearm ids); media = the clips prepare/02_segment.py cuts from the raw recordings, equal to HEAR's published clips; no exclusion, no train draw"
+    upstream_files:
+      zenodo/6332517/hear2021-gunshot_triangulation-v1.0-full-48000.tar.gz: b0f20608b398c3d4d3e14329b5a453bc838909888eac131ecd170deba505b651
+      hear2021/gunshot_triangulation-v1.0-full/fold00.json: d5969288166d27bd41e337b83691bae720a916d69d81fbe583d7de725e22ec9c
+      hear2021/gunshot_triangulation-v1.0-full/fold01.json: 8f88dea36e3726d6b1c8644ca517c26bc1f0f0e44a3331226ae8e780de557e37
+      hear2021/gunshot_triangulation-v1.0-full/fold02.json: 13751b30b66aaf4548d140e2135ad6c98ec6412053b8c54c2f18de5e86c99302
+      hear2021/gunshot_triangulation-v1.0-full/fold03.json: 6a236b1773fe9456a5cbd86eb3ebcd2a0cc4edd60f1039f68f1bcfd3e6d21127
+      hear2021/gunshot_triangulation-v1.0-full/fold04.json: 08752ff353e8b7e911c712487b411c70f4038328345a8c913c526a6ac50a1f92
+      hear2021/gunshot_triangulation-v1.0-full/fold05.json: b90e46bf84c9b1e1e06bfb86862eee648ea37874b2864359761b1be1ad2c7a7e
+      hear2021/gunshot_triangulation-v1.0-full/fold06.json: 3f9c60dc5f19f76d18b7776fcaf0fbab8396de13b8ca192b9abaf832b1204e45
+      hear2021/gunshot_triangulation-v1.0-full/labelvocabulary.csv: 7aafea9b06ca0cd20d23c6d7f655ce676f8bfab9428ba31328138740cd363a1c
+      hear2021/gunshot_triangulation-v1.0-full/task_metadata.json: bf1d50a9e17c795a8c26dc4983e6c5ad6a4e5c58292807610478f44c58d25a0f
+      # the raw recordings prepare/02_segment.py cuts the clips from (not read by the freeze)
+      zenodo/3997406/mic1raw.wav: ae1b102e15d074d4644dbee35a8529060a9ea906fdd0f985bc11eb4473e2f265
+      zenodo/3997406/mic2raw16b.wav: 04c7d0e6a78cea9e8930582bb677bb3f9f2e1096dbfbca0dd747b89e8424e723
+      zenodo/3997406/mic3raw.wav: e20e3610972ea17bdd555e10ce5602ccd61c0b8f290c8e6eb24fb0622f8d718e
+      zenodo/3997406/mic4raw.wav: 3ed11574a456958d8f25afdf317abe7b81006fee416f3a47b06b75d679ae087b
+    curation:
+      total_upstream: 88
+      per_split:
+        fold00: {listed: 12, staged: 12, missing: 0}
+        fold01: {listed: 12, staged: 12, missing: 0}
+        fold02: {listed: 12, staged: 12, missing: 0}
+        fold03: {listed: 12, staged: 12, missing: 0}
+        fold04: {listed: 16, staged: 16, missing: 0}
+        fold05: {listed: 12, staged: 12, missing: 0}
+        fold06: {listed: 12, staged: 12, missing: 0}
+      excluded: {}
+      short_clips: 0              # every clip is 72 000 samples, 1.5 s (HEAR's sample_duration)
+      leakage_audit:
+        against: "firearms and shots across HEAR's 7 folds (split key: the firearm): each firearm, and so each shot heard by the four microphones, in one fold only"
+        excluded: 0
+      # invariant: 6 × 12 + 16 == 88
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold00, fold01, fold02, fold03, fold04, fold05, fold06]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/gunshot_triangulation"
+      description: "clips/mic<m>_shot<s>_fid<f>.wav (88 wavs, 48 kHz mono PCM_16, 72 000 samples, cut by prepare step 02), raw/ (the four raw recordings, readme.txt, create_data.m) and hear/ (HEAR's task archive, read by make_manifest.py)"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the 1.5 s clip prepare step 02 cuts from the raw recording (RIFF PCM_16, 48 kHz, mono, 72 000 samples: the recording's own samples, equal to HEAR's published clip); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # HEAR's scorer is copied into hear_score.py (heareval's wheel pins numpy 1.19 and TensorFlow); HEAR's segmentation and folds into hear_split.py
+
+protocol:
+  clip_seconds: 1.5             # every clip is 1.5 s (HEAR's sample_duration; its trim/pad changes nothing here)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the six other folds
+  views: none
+  holdout_groups: [firearm_id]  # each fold's probe chooses its epoch on one whole firearm of its six training folds, as HEAR validates on one other fold (= firearm)
+
+metrics:
+  headline: top1_acc_mean
+  list: [top1_acc_mean, top1_acc_std, top1_acc_per_fold, n_folds, n_eval]
+  floors: [top1_acc_floor]
+  controls: []
+  chance: {top1_acc_mean: 0.25}
+  ci: {top1_acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: HEAR's top1_acc (hear-eval-kit Top1Accuracy, copied into hear_score.py) per held-out fold, mean of 7; top1_acc_std is the sample std (ddof 1). HEAR's mAP, d_prime, aucroc: not computed."
+    - "The label is the microphone (recording position), not the weapon. Each fold is one firearm (fold04: firearm 1, 16 clips; the others 12): a model must name the position for a gun it never heard in training."
+    - "Chance is 1/4. Every fold holds each microphone equally often, so the floor (train-majority class) is 0.25 on every fold. An interval reaching 0.25 is no result."
+    - "Tiny: 88 clips. Wilson 95 % interval over the pooled rows about ±0.10 at 0.5, [0.859, 0.968] at 82 of 88 correct; one fold of 12 clips moves 8.3 points per clip."
+    - "The interval does not cover the probe's seed: wav2vec2-base, seeds 0-4: 0.946 / 0.935 / 0.935 / 0.881 / 0.988. One seed is not a result: report the mean of three or more seeds with their range, and treat gaps below 0.1 between such means as unresolved."
+    - "Clips are HEAR's own cut (copied segmentation, prepare/02_segment.py), equal to HEAR's published clips sample for sample; folds are HEAR's fold files, equal to hear_split.split_k_folds over the firearm ids."
+    - "HEAR's leaderboard trains an MLP on 5 folds, validates on the next fold and grid-searches lr and depth; here the yavih attentive probe trains with HEAR's schedule (one full-batch step per epoch, up to 500 epochs, patience 60 epochs (HEAR's 20 validation checks, one every third epoch)) at lr 1e-4 on 5 firearms and selects its epoch by loss on a 6th (holdout_groups): close, not identical numbers."
+    - "Level is a cue, not the answer: median clip RMS falls from mic1 (0.126) to mic4 (0.062), ranges overlap, every clip peaks at full scale. Nothing is normalized; HEAR's 1.5 s trim/pad is a no-op; resampling from 48 kHz is the bridge's choice."
+    - "Timing is a cue of HEAR's cut (clips start 0.125 s before microphone 1's onset): the pistols' shots (firearms 1-4) start within 1 ms of 0.125 s on all four microphones, the rifles' (firearms 5-7) at 0.125 s on mic1, 0.153-0.155 s on mic2, 0.176-0.184 s on mic3, 0.185-0.192 s on mic4."
+    - "Not mteb/MAEB GunshotTriangulation (one train split, mteb's own random cross-validation, a weapon-classification description): its numbers are not comparable."
+readout_params: {}
