@@ -947,6 +947,55 @@ def test_floor_resolution_covers_folds_and_box_headlines():
     assert "~~low~~" in rep.text and "~~box~~" in rep.text and "~~high~~" not in rep.text
 
 
+def test_a_lower_is_better_headline_clears_under_its_floor(monkeypatch):
+    """A headline whose direction is lower is better (an error rate such as an EER: ``higher_is_better=False`` in the
+    folder's ``eval.py`` METRICS or recorded by a registry entry) clears its floor when its CI's upper bound lies under
+    it: an oracle at 0.0 under a floor of 0.4 is not greyed, a CI reaching the floor and a value above it are. Ties
+    gather around the smallest value and the smallest value sorts first. Without a direction, higher is better."""
+    from yavih.report import compare
+
+    monkeypatch.setattr(compare, "_bench_meta", lambda name: {"headline": "err", "higher_is_better": {"err": False}} if name == "err_bench" else {})
+
+    def res(model, err, ci=None, *, bench="err_bench", **kw):
+        r = make_result(bench=bench, model=model, metrics={"err": err, "n_eval": 100}, floors={"err_floor": 0.4}, **kw)
+        r["ci95"] = {"err": ci} if ci else {}
+        return r
+
+    rep = build_report(_records(res("oracle", 0.0, [0.0, 0.02]), res("reaching", 0.3, [0.2, 0.45]), res("above", 0.6, [0.55, 0.65]),
+                                res("pointlow", 0.1), res("pointhigh", 0.5)))
+    rows = {r["model"]: r for r in rep.rows}
+    assert rows["oracle"]["headline"] == "err" and rows["oracle"]["metrics"]["err"]["floor"] == 0.4
+    assert {m for m, r in rows.items() if "below_floor" in r["flags"]} == {"reaching", "above", "pointhigh"}
+    assert {m for m, r in rows.items() if r["greyed"]} == {"reaching", "above", "pointhigh"}
+    assert "~~above~~" in rep.text and "~~oracle~~" not in rep.text
+    # ties around the smallest value (0.1 and 0.1004 within the default tolerance; 0.3 is not)
+    rep = build_report(_records(res("m1", 0.1), res("m2", 0.1004), res("m3", 0.3)))
+    assert {r["model"]: r["metrics"]["err"]["tie"] for r in rep.rows} == {"m1": True, "m2": True, "m3": False}
+    # per-seed rows of one model: the smallest value first
+    rep = build_report(_records(res("m1", 0.3, seed=0), res("m1", 0.1, seed=1)), seeds="list")
+    assert [r["seed"] for r in rep.rows] == [1, 0]
+    # a direction recorded by a registry entry decides for a benchmark no folder resolves here
+    entry = res("reg", 0.0, [0.0, 0.02], bench="other_bench")
+    entry["registry"] = {"id": "org/reg", "higher_is_better": {"err": False}}
+    (row,) = build_report(_records(entry)).rows
+    assert "below_floor" not in row["flags"] and not row["greyed"]
+    # without a direction the metric is higher is better, as before: the oracle at 0.0 is under its floor
+    (row,) = build_report(_records(res("plain", 0.0, [0.0, 0.02], bench="other_bench"))).rows
+    assert "below_floor" in row["flags"] and row["greyed"]
+    assert compare._below_floor({"value": 0.0, "floor": 0.4, "ci": [0.0, 0.02]}, higher_is_better=False) is False
+    assert compare._below_floor({"value": 0.0, "floor": 0.4, "ci": [0.0, 0.02]}) is True
+
+
+def test_bench_meta_carries_the_folder_metric_directions():
+    """The registry knows only its own metrics: a folder metric's direction comes from the folder's ``eval.py``
+    METRICS (avsync's ``mae_seconds`` is lower is better); a name no folder resolves to has none."""
+    from yavih.report import compare
+
+    meta = compare._bench_meta("avsync")
+    assert meta["higher_is_better"]["mae_seconds"] is False
+    assert compare._folder_directions("no_such_benchmark") == {}
+
+
 def test_lone_low_coverage_result_is_flagged():
     """A result scored on a subset of the eval population (``--allow-low-coverage``, W_COVERAGE) is annotated
     even as the only row of its column, where ``population_differs`` cannot fire."""

@@ -28,6 +28,10 @@ row key it forms its own ``partial`` row (view 1 and view 2), marked in every fo
 ``partial`` in json, the ``(partial)`` suffix on its values in md, the ``partial`` column and flag in csv). Such a
 result never reaches the results store, so ``--merge-results`` never sees it.
 
+Direction: every comparison of a value with its floor or with another row's follows the metric's ``higher_is_better``
+(:func:`_metric_direction`): a lower-is-better headline (an error rate such as an EER) clears its floor when its CI's
+upper bound lies under it, and its smallest value sorts first.
+
 Ties: in a standard column, the values of one metric that lie within that metric's conformance tolerance of the best
 value are a tie, not an order (:func:`_mark_ties`): each such cell carries ``tie: true`` (json), the ``tie`` column
 (csv) or a leading ``≈`` (md), and tied rows are never ordered by value.
@@ -182,11 +186,28 @@ def _resolved_spec(name: str, load_yaml) -> Any | None:
         return None
 
 
+def _folder_directions(name: str) -> dict[str, bool]:
+    """``{metric: higher_is_better}`` of the metrics the folder ``name`` resolves to here declares in its ``eval.py``
+    ``METRICS`` with a direction (an error rate such as an EER is ``False``); ``{}`` without a folder or an ``eval.py``.
+    The registry knows only its own metrics, so this is where a folder metric's direction comes from."""
+    try:
+        from yavih.benchmark import folder_hooks, resolve_folder
+
+        folder = resolve_folder(name)
+        if folder is None:
+            return {}
+        metrics = folder_hooks(folder).metrics or {}
+        return {str(m): spec.higher_is_better for m, spec in metrics.items() if isinstance(getattr(spec, "higher_is_better", None), bool)}
+    except Exception:  # noqa: BLE001 - a display fact: the registry and the name conventions decide without it
+        return {}
+
+
 def _bench_meta(name: str) -> dict[str, Any]:
-    """``{headline, table, tolerance, notes, min_eval_coverage, protocol_version, stream_kinds}`` from the yaml of any
-    folder that resolves here (packaged, project-local, ``$YAVIH_BENCH_PATH``; ``table`` / ``tolerance`` / ``notes``
-    only when ``metrics.table`` / ``metrics.tolerance`` / ``metrics.notes`` is declared); ``{}`` otherwise (the report
-    then falls back to defaults and heuristics)."""
+    """``{headline, table, tolerance, notes, min_eval_coverage, protocol_version, stream_kinds, higher_is_better}`` from
+    the yaml of any folder that resolves here (packaged, project-local, ``$YAVIH_BENCH_PATH``; ``table`` / ``tolerance``
+    / ``notes`` only when ``metrics.table`` / ``metrics.tolerance`` / ``metrics.notes`` is declared;
+    ``higher_is_better`` only when the folder's ``eval.py`` ``METRICS`` give a metric a direction,
+    :func:`_folder_directions`); ``{}`` otherwise (the report then falls back to defaults and heuristics)."""
     try:
         from yavih.benchmark import load_yaml
 
@@ -221,6 +242,9 @@ def _bench_meta(name: str) -> dict[str, Any]:
         cells = getattr(spec, "cells", None)
         if isinstance(cells, Mapping) and cells:
             out["cell_kinds"] = {str(k): str(getattr(v, "kind", "")) for k, v in cells.items() if getattr(v, "kind", "")}
+        directions = _folder_directions(name)
+        if directions:
+            out["higher_is_better"] = directions
         return out
     except Exception:  # noqa: BLE001
         return {}
@@ -543,17 +567,19 @@ def _aggregate_metric(name: str, results: Sequence[dict], floor_name: str | None
     return cell
 
 
-def _below_floor(cell: dict[str, Any]) -> bool:
-    """Headline CI overlaps (or lies under) its floor; without a CI the point value decides.
-    Floors are all higher-is-better, so "clears" means ``lo > floor``."""
+def _below_floor(cell: dict[str, Any], higher_is_better: bool = True) -> bool:
+    """Headline CI overlaps its floor or lies on the wrong side of it; without a CI the point value decides. A floor
+    is scored through the metric's own function, so it shares the metric's direction: higher is better clears on
+    ``lo > floor``, lower is better (an error rate) on ``hi < floor``."""
     floor = cell.get("floor")
     value = cell.get("value")
     if floor is None or not isinstance(value, (int, float)):
         return False
     ci = cell.get("ci")
-    if ci and isinstance(ci[0], (int, float)):
-        return ci[0] <= floor
-    return value <= floor
+    bound = (ci[0] if higher_is_better else ci[1]) if ci else None
+    if not isinstance(bound, (int, float)):
+        bound = value
+    return bound <= floor if higher_is_better else bound >= floor
 
 
 def _control_fired(results: Sequence[dict], name: str) -> bool:
@@ -590,10 +616,12 @@ def waived_of(results: Sequence[dict]) -> list[dict[str, Any]]:
 
 def _row_from(results: Sequence[dict], *, column_id: str, key: tuple[str, str], metric_names: Sequence[str],
               control_names: Sequence[str], headline: str | None, seed: int | None, paths: Sequence[str],
-              floor_names: Sequence[str] = (), min_eval_coverage: float = DEFAULT_MIN_EVAL_COVERAGE) -> dict[str, Any]:
+              floor_names: Sequence[str] = (), min_eval_coverage: float = DEFAULT_MIN_EVAL_COVERAGE,
+              headline_higher_is_better: bool = True) -> dict[str, Any]:
     """One view-2 row from the shown results of one row key. Flags come from yavih-side facts only (status,
     seeds, floors, controls, coverage): nothing the bridge declared — a ``custom`` rule, a null weights
-    fingerprint, a dtype — greys or flags a row."""
+    fingerprint, a dtype — greys or flags a row. ``headline_higher_is_better``: the headline's direction
+    (:func:`_metric_direction`), which side of its floor clears."""
     first = results[0]
     statuses = [r.get("status") for r in results]
     ok = [r for r in results if r.get("status") == "ok"]
@@ -627,7 +655,7 @@ def _row_from(results: Sequence[dict], *, column_id: str, key: tuple[str, str], 
     for c in _VOIDING_CONTROLS:
         if _control_fired(ok, c):
             flags.append(c)
-    if headline and ok and _below_floor(metrics.get(headline, {})):
+    if headline and ok and _below_floor(metrics.get(headline, {}), headline_higher_is_better):
         flags.append("below_floor")
     eval_frac = _coverage_frac(cov.get("eval")) if isinstance(cov, dict) else None
     train_frac = _coverage_frac(cov.get("train")) if isinstance(cov, dict) else None
@@ -723,7 +751,8 @@ def _rankable(row: dict[str, Any]) -> bool:
 def _mark_ties(rows: Sequence[dict[str, Any]], results: Sequence[dict], metric_names: Sequence[str],
                meta: Mapping[str, Any]) -> None:
     """Ties within one standard column ("Ties" in https://github.com/Bizilizi/yavih/blob/main/docs/results.md). Per metric with a direction (``higher_is_better``
-    from the metric registry, or recorded by a registry entry; a disclosure has none), over the rankable rows
+    recorded by a registry entry, else the folder's ``eval.py`` ``METRICS``, else the metric registry:
+    :func:`_metric_direction`; a disclosure has none), over the rankable rows
     (:func:`_rankable`) with a scalar value: the cells within the metric's tolerance of the best value are a tie when
     there are at least two of them; each gets ``tie: True`` and every other rankable cell ``tie: False`` (no key on
     other cells). Tolerance: for a benchmark whose folder resolves here (``meta`` from :func:`_bench_meta` non-empty),
@@ -739,11 +768,7 @@ def _mark_ties(rows: Sequence[dict[str, Any]], results: Sequence[dict], metric_n
     resolvable = bool(meta)  # _bench_meta returns {} only when no folder of that name resolves here
     folder_tol = dict(meta.get("tolerance") or {})
     for m in metric_names:
-        hib = info.get(m, {}).get("higher_is_better")
-        recorded = [((r.get("registry") or {}).get("higher_is_better") or {}).get(m) for r in results]
-        recorded = [v for v in recorded if isinstance(v, bool)]
-        if recorded:
-            hib = recorded[0]
+        hib = _metric_direction(m, meta, results, info)
         if hib is None:
             continue
         cells = [(row["metrics"].get(m) or {}) for row in ranked]
@@ -764,11 +789,33 @@ def _mark_ties(rows: Sequence[dict[str, Any]], results: Sequence[dict], metric_n
             c["tie"] = bool(several and is_tied)
 
 
-def _sort_key_rows(row: dict[str, Any]) -> tuple:
+def _metric_direction(metric: str, meta: Mapping[str, Any], results: Sequence[dict],
+                     info: Mapping[str, Mapping[str, Any]] | None = None) -> bool | None:
+    """The direction of ``metric`` in one column: ``True`` higher is better, ``False`` lower is better (an error rate,
+    a distance), ``None`` none (a disclosure). A direction a registry entry recorded (``registry.higher_is_better``)
+    first, then the folder's ``eval.py`` ``METRICS`` (``meta["higher_is_better"]``, :func:`_bench_meta`), then the
+    metric registry and its name conventions (``report.store.metric_info``)."""
+    recorded = [((r.get("registry") or {}).get("higher_is_better") or {}).get(metric) for r in results]
+    recorded = [v for v in recorded if isinstance(v, bool)]
+    if recorded:
+        return recorded[0]
+    folder = (meta.get("higher_is_better") or {}).get(metric)
+    if isinstance(folder, bool):
+        return folder
+    if info is None:
+        from yavih.report.store import metric_info
+
+        info = metric_info([metric])
+    return (info.get(metric) or {}).get("higher_is_better")
+
+
+def _sort_key_rows(row: dict[str, Any], higher_is_better: bool = True) -> tuple:
+    """Within one model and reading, the best headline first (the largest, or the smallest for a lower-is-better
+    headline); tied values are not ordered by value."""
     h = row.get("headline")
     cell = row["metrics"].get(h) if h else None
     value = cell.get("value") if isinstance(cell, dict) else None
-    v = -float(value) if isinstance(value, (int, float)) else math.inf
+    v = (-float(value) if higher_is_better else float(value)) if isinstance(value, (int, float)) else math.inf
     if isinstance(cell, dict) and cell.get("tie"):
         v = -math.inf  # tied with the best: never ordered by value (the seed decides among them)
     return (row["model"], row["reading"], bool(row.get("partial")), row["missing"], v, row["seed"] if row["seed"] is not None else -1)
@@ -1038,8 +1085,10 @@ def build_report(records: Sequence[dict], *, fmt: str = "md", seeds: str = "aggr
 
         rows: list[dict[str, Any]] = []
         min_cov = float(meta.get("min_eval_coverage", DEFAULT_MIN_EVAL_COVERAGE))
+        # the headline's direction decides which side of its floor clears and which value sorts first
+        headline_hib = (_metric_direction(headline, meta, shown_all) is not False) if headline else True
         row_kw = dict(column_id=column_id, key=key, metric_names=metric_names, control_names=control_names, headline=headline,
-                      floor_names=floor_names, min_eval_coverage=min_cov)
+                      floor_names=floor_names, min_eval_coverage=min_cov, headline_higher_is_better=headline_hib)
         for (mdl, rd, partial), sel in selections.items():
             if len(sel.configs) > 1:
                 shown_d = _describe(sel.configs[0][1][0])
@@ -1115,7 +1164,7 @@ def build_report(records: Sequence[dict], *, fmt: str = "md", seeds: str = "aggr
                         "message": f"model {mdl!r} has no {rd!r} reading in this column",
                     })
         column["models"] = {mdl: sorted(present[mdl] | set(expected_readings(mdl, bench))) for mdl in sorted(present)}
-        rows.sort(key=_sort_key_rows)
+        rows.sort(key=lambda row: _sort_key_rows(row, headline_hib))
         column["n_rows"] = len(rows)
         rep.columns.append(column)
         rep.rows.extend(rows)

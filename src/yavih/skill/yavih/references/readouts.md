@@ -39,7 +39,8 @@ Packaged benchmarks per readout: `clf` audioset20k, avrobustbench, avsync, chara
 
 Every readout computes its floor from TRAIN targets only and scores it through the same metric
 function (the authors' scorer included) on the eval rows. A model number is a result only when its
-CI (or ~1 pt cross-hardware noise where there is no CI) clears the floor. Chance values (`chance`)
+CI (or ~1 pt cross-hardware noise where there is no CI) clears the floor: lies above it, or under it for a
+lower-is-better metric (`higher_is_better=False`, an error rate such as an EER). Chance values (`chance`)
 are weaker than floors (AVE: chance 1/29 ≈ 0.034, the floor several times higher; vggss_box: the
 mean train box already has a sizeable IoU). Controls void a headline: avsync `floor_violated: true`
 means the probe reads a cue that survives on stationary clips; vggss_box `audio_blind: true` means
@@ -48,7 +49,8 @@ model whose video tokens are computed without the audio; for a model that mixes 
 tokens the control decides nothing, since those tokens still carry the clip's own audio: declare
 `describe()["fused"]: true` and both controls are recorded `null`, not run). The report
 greys such rows (`~~value~~` in md, `flag=below_floor` in csv) — never un-grey them by hand. The flag is about
-the interval: a value above its floor whose CI lower bound reaches the floor is `below_floor` too, which is the
+the interval: a value above its floor whose CI lower bound reaches the floor (for a lower-is-better headline: a value
+under it whose upper bound reaches it) is `below_floor` too, which is the
 usual reading of a smoke or `--sample` run (a few rows, and the floor of those rows, not the full split's).
 
 ## Eligibility (decided by `validate`, never by the probe)

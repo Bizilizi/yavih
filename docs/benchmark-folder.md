@@ -334,7 +334,7 @@ protocol:                          # label facts only, JSON values (finite numbe
   # [y0, x0, y1, x1] in full-frame fractions with 0 <= y0 < y1 <= 1 and 0 <= x0 < x1 <= 1.
 
 metrics:                           # names: yavih.metrics registry overlaid by eval.py METRICS (readouts.md)
-  headline: acc                    # in `list`; the metric the report sorts on
+  headline: acc                    # in `list`; the metric the report sorts on (in its `higher_is_better` direction)
   list: [acc, n_eval]              # non-empty; kinds metric | disclosure; result.json[metrics] holds exactly these
   table: [acc]                     # optional: the report's default markdown metrics, a subset of `list` holding the
                                    #   headline; the rest are in json / csv and under --detail (absent: all of `list`)

@@ -180,7 +180,7 @@ by `(model, reading)`. Each metric prints `value (floor)` and its CI (the mean o
 
 | flag | meaning | effect |
 |---|---|---|
-| `below_floor` | the headline CI's lower bound (or, without a CI, the value) is at or below its floor | greyed (md `~~value~~`) |
+| `below_floor` | the headline CI's lower bound (or, without a CI, the value) is at or below its floor; for a lower-is-better headline (`higher_is_better: false`, an error rate such as an EER) its upper bound (or the value) is at or above it | greyed (md `~~value~~`) |
 | `floor_violated`, `audio_blind` | a voiding control fired | greyed |
 | `low_coverage` | eval coverage below `min_eval_coverage` or `W_COVERAGE` recorded | marked |
 | `population_differs` | eval `ids_sha256` differ within the column | marked; below `min_eval_coverage` refused (`E_POPULATION_DIFFERS`, exit 2) unless `--allow-coverage-diff` |
@@ -206,8 +206,8 @@ other bridge decision.
 Two values under one `eval_hash` that differ by no more than the metric's conformance tolerance
 ([conformance](conformance.md#tolerance)) are a tie, not an order. In a standard column, per metric with a
 direction (`higher_is_better`; a disclosure such as `n_eval` has none), over the rows that are `ok`, full, at
-coverage and not greyed: the values within the tolerance of the best one are tied when there are at least two of
-them. md prefixes each tied value with `≈` and notes it under the column title (the column flag `ties`); json
+coverage and not greyed: the values within the tolerance of the best one (the largest, or the smallest for a
+lower-is-better metric) are tied when there are at least two of them. md prefixes each tied value with `≈` and notes it under the column title (the column flag `ties`); json
 cells carry `"tie": true` (every other ranked cell `"tie": false`); csv has a `tie` column (`true` / `false`, empty
 where nothing is ranked). Tied rows are never ordered by value. When the benchmark's folder is resolvable here
 (packaged with this yavih, project-local, on `$YAVIH_BENCH_PATH` or in a pack), its tolerance always applies: the

@@ -91,7 +91,7 @@ class MetricSpec:
     protocol_keys: frozenset[str] = frozenset()   # protocol keys fn reads; Benchmark.load requires them
     shape: str = "scalar"              # "scalar" | "list"
     kind: str = "metric"               # "metric" | "floor" | "control" | "disclosure"
-    higher_is_better: bool | None = True          # None for disclosures and controls
+    higher_is_better: bool | None = True          # False: lower is better (an error rate); None for disclosures and controls
     floor_of: tuple[str, ...] = ()     # floors only: the metrics this floor is the floor of
     external: str | None = None        # the external[].name whose code computes it (folder metrics)
     per_clip: Callable | None = None   # folder metrics: per-clip values for intervals
@@ -105,6 +105,11 @@ whose `readouts` excludes the benchmark's readout, a name of the wrong `kind` fo
 `metric` and `disclosure`, `floors` takes `floor`, `controls` takes `control`), or a missing `protocol_keys`
 entry is a load error. The readout driver calls every listed `fn` with the head's raw outputs; it never
 hard-codes a metric name.
+
+`higher_is_better` is the metric's direction, and every comparison yavih makes follows it: `bench trial`'s headline
+stage, the report's `below_floor` flag, its ties and its row order. A lower-is-better metric (an EER, a WER, a
+distance) clears its floor, or its `metrics.chance` level, when its CI's upper bound (without a CI, its value) lies
+under it; a floor scored through the same function shares the metric's direction. The default is `True`.
 
 | name | readouts | kind | protocol keys | definition |
 |---|---|---|---|---|
