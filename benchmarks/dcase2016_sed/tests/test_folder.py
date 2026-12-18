@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import types
 from pathlib import Path
 
 import numpy as np
@@ -165,6 +166,29 @@ def test_train_file_order_is_hears(rows: list[dict[str, str]]):
     order = hp.train_file_order(files)
     assert sorted(order) == sorted(files) and order == hp.train_file_order(list(reversed(files)))
     assert order[:3] == ["test_2_ebr_6_nec_5_poly_1.wav", "test_1_ebr_-6_nec_3_poly_0.wav", "test_3_ebr_6_nec_2_poly_0.wav"]  # from train.json of HEAR's task
+
+
+def test_fit_grid_point_validation_cadence_and_patience():
+    """HEAR's loop without Lightning (``fit_grid_point``): a validation after every 10th epoch; the first one is the
+    checkpoint; 20 validations without a strict gain end the grid point (epoch 210); ``max_epochs`` ends it otherwise."""
+    torch = pytest.importorskip("torch")
+    sed = _sed()
+    conf = _hp().grid_confs()[0]
+    assert (conf["check_val_every_n_epoch"], conf["patience"], conf["max_epochs"]) == (10, 20, 500)
+    ts = np.arange(40) * 50.0
+    torch.manual_seed(0)
+    xtr, ytr, xva = torch.zeros(64, 3), torch.zeros(64, sed.C), torch.zeros(len(ts), 3)  # nothing to learn: the score stays 0
+    va_targets = sed.target_events(sed.pack_targets([[(1000.0, 1500.0, 0)]]))
+    ctx = types.SimpleNamespace(device="cpu", check_interrupt=lambda: None)
+
+    def fit(c: dict) -> dict:
+        return sed.fit_grid_point(ctx, c, xtr, ytr, xva, [len(ts)], [ts], va_targets, state=None, save=lambda snap: None)["st"]
+
+    st = fit(conf)
+    assert [h["epoch"] for h in st["history"]] == list(range(10, 211, 10))
+    assert (st["epoch"], st["best_epoch"], st["best"], st["stop"]) == (210, 10, 0.0, "early_stopping")
+    short = fit({**conf, "max_epochs": 30})
+    assert (short["epoch"], short["best_epoch"], short["stop"]) == (30, 10, "max_epochs")
 
 
 @pytest.mark.parametrize("width", [1, 2, 3, 4, 5, 6, 9, 40])
