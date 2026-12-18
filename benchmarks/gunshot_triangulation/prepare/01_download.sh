@@ -8,7 +8,7 @@
 #   ROOT=/path/to/datasets/gunshot_triangulation yavih bench prepare gunshot_triangulation 01
 #
 # Size: the four wavs are 751 367 480 B (0.75 GB: one long 48 kHz mono PCM_16 recording per iPod Touch, about
-# 35 to 35 min each), HEAR's archive 8 065 368 B. Re-running skips every file already present with its sha256.
+# 30 to 35 min each), HEAR's archive 8 065 368 B. Re-running skips every file already present with its sha256.
 # Zenodo answers 403 after a few requests from one address in a short time; rerun later, or from a machine with
 # another address (the same Zenodo URLs; put the files where this step writes them and it skips the download).
 # Layout written: $ROOT/raw/{mic1raw,mic2raw16b,mic3raw,mic4raw}.wav, $ROOT/raw/readme.txt, $ROOT/raw/create_data.m,
