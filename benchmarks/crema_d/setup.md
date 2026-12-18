@@ -26,6 +26,11 @@ yavih bench prepare crema_d 02    # verify: 7 438 wavs, 16 kHz mono PCM_16 heade
 yavih bench prepare crema_d 03    # re-freeze (byte-identical) and yavih bench verify
 ```
 
+A tree that is already staged in this layout (`<media_root>/AudioWAV/` with the wavs, `processedResults/` and `tfds/`
+from step 01; a shared read-only copy included): set `media_root` to it, skip step 01, and run step 02 and
+`yavih bench prepare crema_d 03 -- --check`, which compare and write nothing into the data root or the folder (the
+census and the data status go under `$YAVIH_HOME`).
+
 * Size: the 7 438 wavs are 605 598 660 bytes (`budget.media_gb: 0.606`); the sparse clone adds a few MB. Downloads are one
   HTTP request per wav: about an hour at four parallel downloads on a slow file system, minutes on a local disk.
   Re-running step 01 skips every wav already present with the right sha256.
