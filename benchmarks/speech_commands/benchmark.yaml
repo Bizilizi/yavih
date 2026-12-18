@@ -56,7 +56,7 @@ budget:
 
 manifest:
   file: manifest.csv.gz
-  sha256: 0815e329bfbc48295a5e909eb2593d72b58ff42774cffd647e0d51ba94ef67ba
+  sha256: 43195f1e76f644e829bf60855c938978b1025808e733e56b7e608d9e4da3f8fe
   classes: classes.csv
   classes_sha256: 02a1611070fdf7594e3be565cff85c6de877afec213861d81095eaa91d479ed6
   key: clip_id

@@ -95,7 +95,11 @@ def test_yaml_identity(spec: dict):
 
 
 def test_manifest_columns_and_labels(rows: list[dict[str, str]], classes: list[dict[str, str]]):
-    assert list(rows[0]) == ["clip_id", "split", "label", "rel_path", "word", "speaker"]
+    assert list(rows[0]) == ["clip_id", "split", "label", "rel_path", "word", "speaker", "smoke"]
+    # smoke rows: one per class in each read split, none in the unused ones
+    for s in ("train", "valid", "test"):
+        assert sorted(r["label"] for r in rows if r["split"] == s and r["smoke"] == "1") == sorted(HEAR_CLASSES), s
+    assert not [r for r in rows if r["split"] not in ("train", "valid", "test") and r["smoke"]]
     assert [c["name"] for c in classes] == HEAR_CLASSES and [int(c["index"]) for c in classes] == list(range(12))
     for r in rows:
         if r["rel_path"].startswith("hear_silence/"):

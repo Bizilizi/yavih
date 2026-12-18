@@ -45,6 +45,10 @@ separate test archive) as the unused split ``testing_list``, whose ``clip_id`` c
 (4 074 of these files share their name, and so HEAR's filestem, with a test-archive file). So every upstream wav and every silence slice is one
 row, and nothing is excluded.
 
+Smoke rows (the ``smoke`` column, outside every hash: the rows of ``yavih plan smoke``): in each read split
+(``train``, ``valid``, ``test``) the first row of each of the 12 classes (``yavih.freeze.smoke_marks``); the unused
+splits mark none.
+
 Outputs, byte-identical on re-run: ``manifest.csv.gz`` (gzip ``mtime=0``, no file name; rows in split order
 ``train, valid, test, train_rest, valid_rest, testing_list``, each sorted by ``clip_id``), ``classes.csv``
 (``index,name``), and the ``manifest.upstream`` block printed as JSON on stdout (paste into ``benchmark.yaml``).
@@ -87,7 +91,7 @@ from pathlib import Path
 import numpy as np
 
 from yavih import config
-from yavih.freeze import csv_bytes, gzip_bytes, write_if_changed
+from yavih.freeze import csv_bytes, gzip_bytes, smoke_marks, write_if_changed
 
 HERE = Path(__file__).resolve().parent
 
@@ -146,7 +150,7 @@ EXPECTED_ROWS = {"train": 16000, "valid": 2000, "test": 4890}
 CLASSES = sorted([*WORDS, SILENCE, UNKNOWN])   # HEAR MetadataVocabulary: the sorted labels (pipeline.py L1185-1188)
 SILENCE_DIR = "hear_silence"
 TESTING_LIST_PREFIX = "testing_list:"   # clip_id prefix of the unused testing_list rows (not HEAR rows)
-MANIFEST_COLUMNS = ["clip_id", "split", "label", "rel_path", "word", "speaker"]
+MANIFEST_COLUMNS = ["clip_id", "split", "label", "rel_path", "word", "speaker", "smoke"]
 CLASSES_COLUMNS = ["index", "name"]
 LISTING_COLUMNS = ["source", "path"]
 LISTING_SOURCES = ("train_archive", "test_archive", "validation_list", "testing_list")
@@ -317,6 +321,9 @@ def derive_rows(listing: dict[str, list[str]]) -> tuple[list[dict[str, str]], di
         r["split"] = s if s == "testing_list" or r["clip_id"] in kept[s] else f"{s}_rest"
     rank = {s: i for i, s in enumerate(SPLIT_ORDER)}
     rows.sort(key=lambda r: (rank[r["split"]], r["clip_id"]))
+    marks = smoke_marks([r["split"] for r in rows], [[r["label"]] for r in rows])
+    for r, m in zip(rows, marks, strict=True):
+        r["smoke"] = m if r["split"] in READ_SPLITS else ""
     return rows, dict(sorted(full.items()))
 
 
