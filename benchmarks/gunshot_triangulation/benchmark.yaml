@@ -14,15 +14,15 @@ header:
     22 shots from seven pistols and rifles, each recorded by four iPod Touch devices placed around an open-air
     range, cut into 88 clips of 1.5 s. The task is to name which device, that is which position relative to
     shooter and target, recorded a clip; the score is HEAR 2021's top-1 accuracy over seven leave-one-firearm-out folds.
-scorer: clf
+scorer: gunshot_triangulation
 protocol_version: 1
 changelog:
   - version: 1
     date: "2026-12-17"
     reason: Initial release.
     invalidates: false
-    protocol_hash: 52a6db85bfc096bd901aff9b5126fd2cd041f7169646c0d091ae1067da3a52c6
-    input_hash: 07b5d5af85b0b85fc215dbcd519494d445f7a8817d235b5750f42207baae30b3
+    protocol_hash: 660516f247f4e260ac5c1aa7dcfb1e042f7897b2d9b01a64eb11debe0666e15b
+    input_hash: d3f549c5eaa7f01726a2dbd0dbfb81ef1b65bda7bfba03b46e81d4c1dd21aa6c
 
 source:
   kind: public_url
@@ -61,7 +61,7 @@ budget:
   clips: {fold00: 12, fold01: 12, fold02: 12, fold03: 12, fold04: 16, fold05: 12, fold06: 12}
   media_gb: 0.013             # measured: the 88 staged clips, 12 675 872 B (the raw recordings they are cut from, kept next to them, add 0.75 GB)
   extract_min_per_1k_clips_ref: 0.5   # measured: wav2vec2-base (95 M), 1.5 s at 48 kHz resampled to 16 kHz, one clip per forward, shared 24 GB GPU, 4 decode workers: bridge check 36.6 clips/s (0.46); the seven 12-16-clip shards took 48 s of wall, mostly model loading
-  probe_minutes_ref: {clf: 0.25}      # measured: eval run, seven attentive probes on 15 x 768 fp16 tokens, 72-76 rows per fold (one firearm held out for selection), shared GPU: 14.6 s (result.json timing.wall_s)
+  probe_minutes_ref: {gunshot_triangulation: 0.25}      # measured: eval run, seven attentive probes on 15 x 768 fp16 tokens, 72-76 rows per fold (one firearm held out for selection), shared GPU: 14.6 s (result.json timing.wall_s)
 
 manifest:
   file: manifest.csv.gz
@@ -190,7 +190,7 @@ metrics:
     - "Chance is 1/4. Every fold holds each microphone equally often, so the floor (train-majority class) is 0.25 on every fold. An interval reaching 0.25 is no result."
     - "Tiny: 88 clips. Wilson 95 % interval over the pooled rows about ±0.10 at 0.5, ±0.09 at 0.75; one fold of 12 clips moves 8.3 points per clip. Treat gaps below 0.1 at one seed as unresolved; report top1_acc_std."
     - "Clips are HEAR's own cut (copied segmentation, prepare/02_segment.py), equal to HEAR's published clips sample for sample; folds are HEAR's fold files, equal to hear_split.split_k_folds over the firearm ids."
-    - "HEAR's leaderboard trains an MLP on 5 folds, validates on the next fold and grid-searches; this probe trains on 5 firearms and selects its epoch on a 6th (holdout_groups): close, not identical numbers."
+    - "HEAR's leaderboard trains an MLP on 5 folds, validates on the next fold and grid-searches lr and depth; here the yavih attentive probe trains with HEAR's schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4 on 5 firearms and selects its epoch by loss on a 6th (holdout_groups): close, not identical numbers."
     - "Level is a cue, not the answer: median clip RMS falls from mic1 (0.126) to mic4 (0.062), ranges overlap, every clip peaks at full scale. Nothing is normalized; HEAR's 1.5 s trim/pad is a no-op; resampling from 48 kHz is the bridge's choice."
     - "Not mteb/MAEB GunshotTriangulation (one train split, mteb's own random cross-validation, a weapon-classification description): its numbers are not comparable."
 readout_params: {}

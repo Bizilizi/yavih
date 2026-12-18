@@ -69,7 +69,10 @@ official code of the suite that defined the task, not usable as a wheel):
   `hearpreprocess/secrettasks/hearsecrettasks/gunshot_triangulation.py` (task config, `GenerateTrainDataset`,
   `ExtractMetadata`) and `hearpreprocess/pipeline.py` (file stem, `split_k_folds`) -> `hear_split.py`, called by
   `prepare/02_segment.py` and `make_manifest.py` (prepare time only; `hearpreprocess` needs luigi, librosa and numba);
-* readout: yavih's core `clf` probe (no HEAR code: HEAR trains its own MLP with a grid search).
+* readout: this folder's scorer `gunshot_triangulation` (`eval.py` `SCORER`): yavih's core `clf` attentive probe
+  and driver, trained with HEAR's schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4
+  (hear-eval-kit `heareval/predictions/task_predictions.py` `PARAM_GRID`); HEAR's own MLP and its lr and depth grid
+  search are not used, so the numbers are close to HEAR's, not identical.
 
 Prepare-time tools: `curl`, `md5sum`, `sha256sum`, and a python with `numpy` and `soundfile` for steps 02 and 03
 (the yavih `[media]` extra has them). The bridge decodes with its own stack (the template uses `soundfile`).
@@ -107,15 +110,16 @@ materialize: null
 ## Output contract
 
 `[N, D]` per clip, `N` and `D` fixed for every row of every fold (`shape: fixed`); `dtype` float16 or float32.
-Readout `clf` needs no positions (`requires.pos: []`, `requires.streams: []`), so `pos_mode: none` is fine; a
-bridge that keeps time × frequency tokens may write `per_sample` pos in media coordinates (`t` = token centre /
-`duration_s`, `-1` for a token centred in padding the bridge added; `y = x = -1` for audio). No spatial targets
-(`target_frame: null`). What validate checks on every member: the reported audio ranges lie inside
+Scorer `gunshot_triangulation` (family `clf`) needs no positions (`requires.pos: []`, `requires.streams: []`), so
+`pos_mode: none` is fine; a bridge that keeps time × frequency tokens may write `per_sample` pos in media coordinates
+(`t` = token centre / `duration_s`, `-1` for a token centred in padding the bridge added; `y = x = -1` for audio). No
+spatial targets (`target_frame: null`). What validate checks on every member: the reported audio ranges lie inside
 `[0, n_samples]` (`E_TIMES_OUT_OF_MEDIA`), they and the padding equal the declared rule evaluated on the row's
 `info` within one sample (`E_RULE_MISMATCH`; a `custom` rule is a legitimate opt-out, noted as `N_RULE_CUSTOM`),
 canaries re-encoded in another batch composition agree within `1e-5` rel-L2 (`E_BATCH_INVARIANCE`), pos in
-`[0, 1] ∪ {-1}`. Eligibility for `clf` is the default. Each fold's probe trains on the six other folds and chooses
-its epoch on one whole firearm of them (`protocol.holdout_groups: [firearm_id]`).
+`[0, 1] ∪ {-1}`. Eligibility is `clf`'s default. Each fold's probe trains on the six other folds with HEAR's
+schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4 and chooses its epoch by loss on
+one whole firearm of them (`protocol.holdout_groups: [firearm_id]`).
 
 ```yaml
 shape: fixed

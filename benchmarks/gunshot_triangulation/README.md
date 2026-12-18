@@ -5,13 +5,13 @@
 <!-- yavih:glance begin (generated from benchmark.yaml: python -m yavih.doctables --glance gunshot_triangulation --write) -->
 | At a glance | Gunshot Triangulation |
 |---|---|
-| **Task** | Sound classification · audio, spatial |
+| **Task** | Localisation · audio, spatial |
 | **Modality** | Audio |
 | **Size** | 12 fold fold00 / 12 fold fold01 / 12 fold fold02 / 12 fold fold03 / 16 fold fold04 / 12 fold fold05 / 12 fold fold06 · 4 classes |
 | **Headline** | `top1_acc_mean` · chance 25 % |
 | **Data** | Public download; fetched unattended · 0.013 GB of media · how: [setup.md](setup.md) |
 | **Licence** | CC0 1.0 for the recordings (Zenodo record 3997406, readme.txt); CC BY 4.0 for HEAR's build of the task (Zenodo record 6332517) |
-| **Protocol** | Version 1 · scorer `clf` · needs yavih >=1.2,<2 · `yavih bench fetch gunshot_triangulation` |
+| **Protocol** | Version 1 · scorer `gunshot_triangulation` (the folder's own) · needs yavih >=1.2,<2 · `yavih bench fetch gunshot_triangulation` |
 <!-- yavih:glance end -->
 
 ## The task
@@ -45,18 +45,19 @@ recordings are public domain (CC0) on Zenodo, 0.75 GB, fetched unattended; HEAR'
 
 ## How it is scored
 
-Each fold is held out once: a probe trained on frozen features of the other six firearms names the microphone of
-the held-out firearm's clips, and the score is HEAR's top-1 accuracy, averaged over the seven folds. The scoring code
-is HEAR's own ([hear-eval-kit](https://github.com/hearbenchmark/hear-eval-kit)), and the clips and folds are
+Each fold is held out once: a probe trained on frozen features of the other six firearms, with HEAR's schedule of up
+to 500 passes over them, names the microphone of the held-out firearm's clips, and the score is HEAR's top-1
+accuracy, averaged over the seven folds. The scoring code is HEAR's own
+([hear-eval-kit](https://github.com/hearbenchmark/hear-eval-kit)), and the clips and folds are
 [hear-preprocess](https://github.com/hearbenchmark/hear-preprocess)'s. Every fold holds each position equally often,
 so chance and the floor (always answering the most frequent training position) are both 25 %.
 
 The benchmark is tiny: one clip moves a fold's accuracy by six to eight points and the pooled 95 % interval is about
 ten points wide either way, so differences of a few points between models mean little.
 
-Not this benchmark: HEAR's own leaderboard, whose MLP trains on five folds and grid-searches on a sixth, so its
-numbers are close relatives, not the same; and the task of the same name in MTEB's audio benchmark (MAEB), which uses
-one training split with its own random cross-validation.
+Not this benchmark: HEAR's own leaderboard, which trains for as long but with its own MLP, grid-searching its
+learning rate and depth on a sixth fold, so its numbers are close relatives, not the same; and the task of the same
+name in MTEB's audio benchmark (MAEB), which uses one training split with its own random cross-validation.
 
 ## Citation
 

@@ -8,14 +8,16 @@ d_prime, aucroc]``, the first being the task's primary score):
 * ``heareval/score.py``: ``validate_score_return_type``, ``ScoreFunction``, ``Top1Accuracy`` (unchanged but for
   the typing imports and a ``noqa: E721`` comment for ruff; ``label_to_idx`` stays a constructor argument as upstream);
 * ``heareval/predictions/task_predictions.py``: ``data_splits_from_folds`` (unchanged; which fold HEAR holds out
-  for test and validation, kept for reference: yavih's core ``clf`` readout trains on the six other folds and
-  holds one firearm of them out for its selection rows, ``protocol.holdout_groups``) and ``aggregate_test_results`` (change: pandas replaced by numpy;
-  ``DataFrame.mean`` and ``DataFrame.std`` are the mean and the sample standard deviation, ``ddof = 1``).
+  for test and validation, kept for reference: this folder's scorer, the core ``clf`` probe with HEAR's schedule,
+  trains on the six other folds and holds one firearm of them out for its selection rows,
+  ``protocol.holdout_groups``) and ``aggregate_test_results`` (change: pandas replaced by numpy; ``DataFrame.mean``
+  and ``DataFrame.std`` are the mean and the sample standard deviation, ``ddof = 1``).
 
 Not copied: ``MeanAveragePrecision``, ``DPrime`` and ``AUCROC`` (HEAR's secondary scores of the task; they need
-scikit-learn and SciPy, which the probe environment does not have) and HEAR's downstream MLP and its grid search
-(the readout here is yavih's core ``clf`` probe). heareval itself is not imported: its wheel pins ``numpy==1.19.2``
-and TensorFlow, and ``score.py`` imports torch, ``sed_eval`` and ``dcase_util`` at module scope.
+scikit-learn and SciPy, which the probe environment does not have) and HEAR's downstream MLP and its grid search (the
+readout here is yavih's attentive ``clf`` probe, trained with HEAR's schedule: one full-batch step per epoch, up to
+500 epochs, patience 20, at lr 1e-4, selecting its epoch by loss). heareval itself is not imported: its wheel pins
+``numpy==1.19.2`` and TensorFlow, and ``score.py`` imports torch, ``sed_eval`` and ``dcase_util`` at module scope.
 
 Module scope imports the standard library and numpy only.
 """

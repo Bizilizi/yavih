@@ -1,9 +1,11 @@
-"""``gunshot_triangulation``: HEAR's score of the task, on the core ``clf`` probe's seven held-out folds.
+"""``gunshot_triangulation``: this folder's scorer, the core ``clf`` probe and driver with HEAR's training schedule.
 
-The probe is the core ``clf`` readout under ``splits.folds`` (one probe per held-out fold, i.e. per held-out firearm,
-trained on the other six; ``protocol.holdout_groups: [firearm_id]`` makes it choose its epoch on one whole firearm
-of those six). What turns its outputs into the number is HEAR's own code, copied into ``hear_score.py`` next to
-this file (hear-eval-kit ``Top1Accuracy`` and ``aggregate_test_results``):
+``SCORER`` (at the end of this file) is the core ``clf`` scorer under this folder's name: the same attentive probe
+and the same driver (``yavih.readouts.clf.run_clf``) under ``splits.folds`` (one probe per held-out fold, i.e. per
+held-out firearm, trained on the other six; ``protocol.holdout_groups: [firearm_id]`` makes it choose its epoch on
+one whole firearm of those six), trained with HEAR's schedule: one full-batch step per epoch, up to 500 epochs,
+patience 20 (hear-eval-kit ``PARAM_GRID``). What turns the probe's outputs into the number is HEAR's own code,
+copied into ``hear_score.py`` next to this file (hear-eval-kit ``Top1Accuracy`` and ``aggregate_test_results``):
 
 * ``top1_acc_mean`` (headline): HEAR's ``top1_acc`` of each held-out fold (argmax of the outputs against the
   one-hot target), then the mean over the seven folds, as HEAR's ``aggregate_test_results`` reports it;
@@ -21,6 +23,7 @@ scored row raises ``EmptyGroup``. Module scope: stdlib, numpy and yavih core.
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import sys
@@ -31,6 +34,8 @@ import numpy as np
 
 from yavih.metrics import EmptyGroup
 from yavih.metrics.registry import MetricSpec
+from yavih.readouts import clf as _clf
+from yavih.readouts.registry import Scorer
 
 
 def _sibling(name: str):
@@ -52,7 +57,7 @@ def _sibling(name: str):
 
 hear_score = _sibling("hear_score.py")
 
-__all__ = ["METRICS", "fold_scores", "top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
+__all__ = ["METRICS", "SCORER", "fold_scores", "top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "top1_acc_floor", "top1_correct"]
 
 
 def _one_hot(outputs: Any, num_classes: int) -> np.ndarray:
@@ -149,3 +154,15 @@ METRICS: dict[str, MetricSpec] = {
         floor_of=("top1_acc_mean",),
         description="top1_acc_mean of each fold's train-majority class (label-only floor)"),
 }
+
+
+# The core ``clf`` scorer under this folder's name, with HEAR's training schedule. Three values change, from
+# hear-eval-kit @ 8559649 heareval/predictions/task_predictions.py PARAM_GRID: max_epochs 500, patience 20 and
+# batch_size 1024 (the whole training set of a fold in one batch, i.e. one optimizer step per epoch). What stays
+# yavih's: the attentive head, AdamW, lr 1e-4 without a grid (HEAR's lr grid is tuned for its MLP; its 3.2e-3 arm
+# does not train this head), the cosine schedule, and selection by loss every epoch (HEAR checks its validation
+# score every third epoch).
+SCORER: Scorer = dataclasses.replace(
+    _clf.SCORER, name="gunshot_triangulation", version=1, module=__name__, family="clf", score=_clf.run_clf,
+    train=dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=20, warmup_fraction=0.0),
+)

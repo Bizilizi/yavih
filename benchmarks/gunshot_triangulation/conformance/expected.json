@@ -9,19 +9,19 @@
  },
  "protocol_version": 1,
  "recorded_with": {
-  "commit": "044c40261f1731f464fa518cad89d3b23f024615",
+  "commit": "ff0e93f52db42ddf619819fc570b457c4c221c7d+dirty",
   "externals": {},
   "folder_source": {
-   "eval": "d17311694ae44da58e713bd8d74356dd8de84767efa86e3d9ecba91da007e9a9",
+   "eval": "236c58af66d5f46ff36b4d72b4cb74562e53ae402acb640bb8b36433f956a20a",
    "reader": null
   },
-  "protocol_hash": "52a6db85bfc096bd901aff9b5126fd2cd041f7169646c0d091ae1067da3a52c6",
+  "protocol_hash": "660516f247f4e260ac5c1aa7dcfb1e042f7897b2d9b01a64eb11debe0666e15b",
   "scorer": {
    "kind": "probe",
-   "name": "clf",
+   "name": "gunshot_triangulation",
    "version": 1
   },
-  "scoring_hash": "bf85c42cc9536411285397363d8130971ef6e6b64ba244318e6593d8fc50b9af",
+  "scoring_hash": "4d7b31a92197b06b9202c4797e86361c4c49ea0d19a2c0a210e93b707edb874d",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",

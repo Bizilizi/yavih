@@ -144,13 +144,33 @@ def test_curation_sums(spec: dict, rows: list[dict[str, str]]):
 
 
 def test_metric_names_resolve(spec: dict):
-    F.assert_metric_names_resolve(HERE, spec)
+    """Every listed metric is the folder's or a core metric of the scorer's families (itself and ``clf``):
+    ``yavih.testing.folder``'s ``assert_metric_names_resolve`` checks the scorer's own name only."""
+    from yavih.metrics.registry import REGISTRY, allows
+
+    ev = _eval()
+    families = ev.SCORER.families()
+    assert families == {"gunshot_triangulation", "clf"}
     m = spec["metrics"]
-    assert spec["scorer"] == "clf" and m["headline"] == "top1_acc_mean"
+    for name in [*m["list"], *m["floors"], *m["controls"]]:
+        assert name in ev.METRICS or (name in REGISTRY and allows(REGISTRY[name], families)), name
+    assert spec["scorer"] == "gunshot_triangulation" and m["headline"] == "top1_acc_mean"
     assert m["list"] == ["top1_acc_mean", "top1_acc_std", "top1_acc_per_fold", "n_folds", "n_eval"]
     assert m["floors"] == ["top1_acc_floor"] and m["controls"] == []
     assert m["ci"] == {"top1_acc_mean": "pooled_binomial"} and m["chance"] == {"top1_acc_mean": 0.25}
     assert m["aggregation"] == {"over": "folds", "report": ["mean", "pstd", "per_fold"]}
+
+
+def test_scorer_is_clf_with_hear_schedule(spec: dict):
+    """The folder's scorer is the core ``clf`` driver with hear-eval-kit's PARAM_GRID schedule (500 epochs,
+    patience 20, batch 1024: one full-batch step per epoch) at yavih's lr 1e-4 without a grid."""
+    import yavih.readouts.clf
+
+    sc = _eval().SCORER
+    assert sc.train == dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=20, warmup_fraction=0.0)
+    assert sc.driver() is yavih.readouts.clf.run_clf
+    assert sc.family == "clf"
+    assert list(spec["budget"]["probe_minutes_ref"]) == ["gunshot_triangulation"]
 
 
 def test_yaml_identity(spec: dict):
