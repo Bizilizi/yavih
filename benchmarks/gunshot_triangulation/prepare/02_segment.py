@@ -20,8 +20,9 @@ Usage::
     yavih bench prepare gunshot_triangulation 02          # root = $(yavih config get gunshot_triangulation.media_root)
     ROOT=/path/to/datasets/gunshot_triangulation yavih bench prepare gunshot_triangulation 02
 
-Re-running rewrites no clip whose samples are already right. Reads the four recordings whole (about 0.75 GB of
-memory as int16, plus 0.35 GB for microphone 1 as float32); the onset search takes about ten seconds.
+Re-running rewrites no clip whose samples are already right. Reads the four recordings whole: memory peaks at about
+1.5 GB (0.75 GB as int16, plus two float32 copies of microphone 1, 0.34 GB each, while the input of the onset search
+is built); the onset search takes about ten seconds.
 """
 
 from __future__ import annotations

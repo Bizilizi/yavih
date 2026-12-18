@@ -37,12 +37,12 @@ yavih bench prepare gunshot_triangulation 03    # re-derive the manifest (--chec
 ```
 
 * Size: 0.76 GB to download; the 88 clips step 02 writes are 12 675 872 B (`budget.media_gb: 0.013`). Keep the raw
-  recordings: step 02 re-cuts from them. About 0.78 GB in all.
+  recordings: step 02 re-cuts from them. About 0.77 GB in all.
 * Step 02 runs HEAR's own segmentation (copied into `hear_split.py`): each recording aligned at its fixed offset, the
   22 shot onsets found on microphone 1, a 1.5 s clip cut from 1/8 s before each onset out of all four recordings. It
   refuses onsets other than the pinned ones (`hear_split.SHOT_ONSETS`) and clips whose samples differ from the pinned
   digest (`source.sha256["clips.pcm.sha256"]`), and compares every clip with HEAR's published one (all 88 equal,
-  sample for sample). It needs about 1.1 GB of memory and fifteen seconds.
+  sample for sample). It needs about 1.5 GB of memory and fifteen seconds.
 * Zenodo rate-limits: after a few requests from one address in a short time it answers `403 Forbidden`. Step 01
   makes seven requests; if one gets a 403, wait and rerun it (files already present with the right sha256 are
   skipped), or fetch the same Zenodo URLs from a machine with another network address and put the files where the
