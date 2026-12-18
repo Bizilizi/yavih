@@ -144,6 +144,10 @@ Then `yavih bridge check <bridge.py> --bench nsynth --out nsynth.profile.json` m
 `invariance.rerun_bit_identical: true`, `batch_rel_l2` and `order_rel_l2` ≤ `1e-5`, and
 `rules_checked: {audio: {temporal: "full"}}` (or your declared rule).
 
+A smoke run (`yavih plan smoke`) computes its floors on its own rows: the train-majority pitch of its few train
+notes, scored on its few test notes, so its `pitch_acc_floor` and `chroma_acc_floor` are not the full test set's
+0.008 and 0.092 of `metrics.notes`.
+
 ## Gotchas
 
 * **The label is the pitch: never move it.** Resampling at a wrong ratio, reading the 16 kHz file as another
