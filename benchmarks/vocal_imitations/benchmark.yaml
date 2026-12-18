@@ -1,0 +1,184 @@
+# yavih benchmark folder — the Vocal Imitation Set in HEAR 2021's vocal_imitation task (schema 3).
+schema_version: 3
+name: vocal_imitations
+aliases: []
+title: Vocal Imitation Set, which sound an imitation imitates (HEAR 2021 vocal_imitation, 302 classes, 3-fold CV, mean mAP)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: Vocal Imitations
+  title: "Vocal Imitation Set: a dataset of vocally imitated sound events using the AudioSet ontology"
+  venue: "Kim, Ghei, Pardo & Duan · DCASE Workshop 2018"
+  abstract: >-
+    Crowd-sourced recordings of people imitating sounds with their voice, one Freesound reference recording per
+    AudioSet-ontology sound. HEAR 2021 takes the 5 601 imitations the dataset marks as included; the task is to name
+    which of 302 reference sounds an imitation imitates, scored by mean average precision over HEAR's three
+    cross-validation folds.
+scorer: clf
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f
+    input_hash: ddae5f3f68e241a6a86158f5d370b7c5278554ab1adc411d9c95bdd2b60afe3f
+
+source:
+  kind: public_url
+  urls:
+    - "https://zenodo.org/records/1340763"
+    - "https://zenodo.org/records/1340763/files/VocalImitationSet_v1.1.3.zip"
+    - "https://github.com/interactiveaudiolab/VocalImitationSet"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+    - "https://zenodo.org/records/6332517"
+  licence: "Creative Commons Attribution 4.0 International (CC BY 4.0, the Zenodo record); the reference recordings are Freesound sounds credited per file in the archive's original_recordings_license.csv"
+  revision: "VocalImitationSet_v1.1.3.zip md5 386e7b1487fe0800ade4916c344086bc"   # the file HEAR 2021 pinned; Zenodo record 1340763 (2018-08-06)
+  bytes: 7587649790           # the whole archive (14 550 members); the 5 601 included wavs are 3 375 981 228 B
+  sha256:
+    VocalImitationSet_v1.1.3.zip: cc3576b498dea00385601420aae5246000f9b46c59071f57e9aad139d2a05d50
+    VocalImitationSet.members: 9c26dffa51f5341eeb3a2ec12d09a5d41777bd1ba2a906f19d0eba60e519afc9   # sha256 of `unzip -Z1` of the archive (the member names, archive order)
+    vocal_imitations.txt: 1d90e80b61c058f87dc511847ae7bc9dc18dda6127d60c38ef7377306b75f600
+    included.sha256sum: ec8a23a2e2a81c92cda435cf48ff9b37b3db8380aa8c51bf8308bb0e4fc37fcd   # sha256 of `sha256sum` over the 5 601 included wavs, C-locale path order (02_verify.sh)
+  notes: >-
+    The Vocal Imitation Set v1.1.3, from its Zenodo record (no account or agreement): one zip of 14 550 members, the
+    vocal imitations (included and excluded), the original Freesound recordings and the metadata. HEAR 2021 pinned
+    its md5. Step 01 reads only what the task needs from that archive: its central directory, vocal_imitations.txt
+    and the 5 601 contiguous members under vocal_imitations/included/ (2.4 GB of the 7.6 GB, CRC-checked), by HTTP
+    range; MODE=zip downloads and md5-checks the whole archive instead. make_manifest.py re-derives HEAR's folds from
+    the member list and vocal_imitations.txt; HEAR's own build of the task is public (Zenodo record 6332517,
+    hear2021-vocal_imitation-v1.1.3-full-48000.tar.gz, 2.41 GB, md5 7c78be4dc2e2375a63e05a3faa9bf0d5), and
+    make_manifest.py --hear-archive compares its fold files with the manifest clip by clip: run 2026-12-17 on the
+    md5-verified archive, all 5 601 clips are in HEAR's fold with HEAR's label (1 867 / 1 867 / 1 867), none missing
+    or extra.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "public downloads from the dataset's Zenodo record: the 5 601 included imitations (2.4 GB by HTTP range, or the whole 7.6 GB archive with MODE=zip), by yavih bench prepare vocal_imitations 01"
+budget:
+  clips: {fold00: 1867, fold01: 1867, fold02: 1867}
+  media_gb: 3.376             # measured: the 5 601 staged wavs, 3 375 981 228 B
+  extract_min_per_1k_clips_ref: 0.55  # measured: AST AudioSet (87 M, 101 x 768 tokens), RTX 4500 Ada, 4 decode workers: 179 s of extract wall for the 5 601 clips (0.53); bridge check 39.8 clips/s = 0.42
+  probe_minutes_ref: {clf: 4}         # measured: eval run, three clf probes on those 101 x 768 fp16 tokens, 3 734 train rows each, RTX 4500 Ada: 235 s (result.json timing.wall_s)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: f5d2c11044b76adb9664e5af528085f9a5a950ea00a60de885d0cf5d9564beb0
+  classes: classes.csv
+  classes_sha256: f5245dce58eb7f0a9c33c50c54b0285b94f7ea413a265cc5108145d603b072f4
+  key: clip_id
+  label:
+    column: labels
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    participant_id: {type: str, role: extra}     # as vocal_imitations.txt writes it (a float, six significant digits); HEAR's folds are drawn over files, so a participant's imitations span several folds
+  upstream:
+    source: "Vocal Imitation Set v1.1.3 (zenodo.org/records/1340763, VocalImitationSet_v1.1.3.zip, HEAR's md5 386e7b14…): its member list and vocal_imitations.txt"
+    sha256: cc3576b498dea00385601420aae5246000f9b46c59071f57e9aad139d2a05d50
+    rows: 11243
+    note: "rows = the imitations of vocal_imitations.txt, the included ones kept (the wavs under vocal_imitations/included/, archive order); clip_id = <class id>-<imitation id> (HEAR's unique_filestem, the stem of rel_path, holds spaces); split = HEAR's fold (re-derived, make_manifest.py; equal to HEAR's fold files, --hear-archive); labels = reference_filename; no train draw"
+    upstream_files:
+      vocal_imitation_set/VocalImitationSet_v1.1.3.zip: cc3576b498dea00385601420aae5246000f9b46c59071f57e9aad139d2a05d50
+      vocal_imitation_set/VocalImitationSet.members: 9c26dffa51f5341eeb3a2ec12d09a5d41777bd1ba2a906f19d0eba60e519afc9
+      vocal_imitation_set/VocalImitationSet/vocal_imitations.txt: 1d90e80b61c058f87dc511847ae7bc9dc18dda6127d60c38ef7377306b75f600
+      # read by make_manifest.py --hear-archive (the cross-check, not the freeze): HEAR's archive (md5 7c78be4dc2e2375a63e05a3faa9bf0d5) and its task files
+      zenodo/6332517/hear2021-vocal_imitation-v1.1.3-full-48000.tar.gz: 092466f7bee10f763b1c295d1a86e3c6bf9614b96991b0632780f8d0ca0da968
+      hear2021/vocal_imitation-v1.1.3-full/fold00.json: 43f13300a2a4760293ef68f9a6f2be302d085e9655b02336d6949480c574abcd
+      hear2021/vocal_imitation-v1.1.3-full/fold01.json: e0e9c209a217e3fb7f452e30db007aa21c093109e4ee165b1a48f212094bd8ef
+      hear2021/vocal_imitation-v1.1.3-full/fold02.json: bc91026e06f2a9e1b8b1784b997002048199b2addd0ce0554ccfb1da38a78601
+      hear2021/vocal_imitation-v1.1.3-full/labelvocabulary.csv: a324e2cb0af54fed1c0b551cc14505a7b4eadfc2b0087ddc6683a2a08ce73143
+      hear2021/vocal_imitation-v1.1.3-full/task_metadata.json: 51a0b3d077a16e0eac018f03b85085791886d2db9a6d6af20970ec5a4bda8f9f
+    curation:
+      total_upstream: 11243
+      per_split:
+        fold00: {listed: 1867, staged: 1867, missing: 0}
+        fold01: {listed: 1867, staged: 1867, missing: 0}
+        fold02: {listed: 1867, staged: 1867, missing: 0}
+      excluded:
+        "not in the dataset's included set (vocal_imitations.txt included = False; HEAR's filter)": 5642
+      short_clips: 0              # no protocol clip length (clip_seconds null); 0.60–11.70 s clips, HEAR trims or pads them to 11.26 s
+      leakage_audit:
+        against: "participants across HEAR's 3 folds (drawn over files, not participants): 434 of 470 participant ids in several folds; kept, HEAR's protocol"
+        excluded: 0
+      # invariant: 3 × 1867 + 5642 == 11243
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [fold00, fold01, fold02]
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/vocal_imitations"
+      description: "the staged copy, written by step 01: included/<class id>-<imitation id>.wav (the 5 601 included imitations byte for byte, renamed from the archive's VocalImitationSet/vocal_imitations/included/<class id><category path>-<imitation id>.wav, whose spaces a media path may not hold; mono PCM_16 at 48 / 44.1 / 192 / 8 kHz, 0.60–11.70 s), vocal_imitations.txt and VocalImitationSet.members (the archive's member names)"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the included imitation's wav exactly as stored (RIFF PCM_16, mono, 48 kHz for 3 944 clips, 44.1 kHz for 1 456, 192 kHz for 197, 8 kHz for 4; 0.60 to 11.70 s); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []                    # HEAR's scorer is copied into hear_score.py (heareval's wheel pins numpy 1.19 and TensorFlow)
+
+protocol:
+  clip_seconds: null            # clips vary from 0.60 to 11.70 s; HEAR trims or pads each to 11.26 s in its own preprocessing (a bridge default here)
+  train_draw: null              # uncapped: each fold's probe trains on all clips of the two other folds
+  views: none
+
+metrics:
+  headline: map_mean
+  list: [map_mean, map_std, map_per_fold, top1_acc_mean, top1_acc_std, top1_acc_per_fold, n_folds, n_eval]
+  floors: [map_mean_floor, top1_acc_floor]
+  controls: []
+  chance: {map_mean: 0.0071, top1_acc_mean: 0.0033}
+  ci: {top1_acc_mean: pooled_binomial}
+  aggregation: {over: folds, report: [mean, pstd, per_fold]}
+  notes:
+    - "Headline: HEAR's mAP (hear-eval-kit MeanAveragePrecision, copied into hear_score.py) per held-out fold, mean of 3; map_std is the sample std (ddof 1). HEAR's top1_acc is reported alongside; its d_prime and aucroc are not computed."
+    - "The probe's logits go through HEAR's softmax before the mAP, as HEAR scores its predictor's probabilities: softmax changes the ranking within each class column, so the mAP of raw logits is another number."
+    - "Task and folds re-derived from the archive's member list and vocal_imitations.txt with copied hear-preprocess code (hear_split.py); equal to HEAR's fold files (Zenodo 6332517): 5 601 of 5 601 clips, same fold, same label. HEAR's split_k_folds needs its fourth seed (split_k_folds_retry_2) before every fold holds all 302 labels."
+    - "Floors: map_mean_floor is 1/302 = 0.0033 by construction (constant scores: each class's AP is its prevalence); top1_acc_floor (each fold's train-majority class) is 0.0011. Random scores give an expected mAP of 0.0071 (the chance value: the expected AP of a random ranking, mean over the classes), above the floor because AP rewards the few positives ranked high by luck."
+    - "Noise: about 6 positives per class per fold, so a fold's mAP moves with a handful of rankings. No interval is reported for map_mean (a clip bootstrap of a macro AP over so few positives is biased; on synthetic scores its percentile interval missed the point estimate): read map_per_fold and map_std."
+    - "top1_acc_mean has the pooled Wilson interval over 5 601 rows: about ±0.013 at 0.5. Treat mAP gaps below 0.02 at one seed as unresolved."
+    - "HEAR's folds are drawn over files: 434 of the 470 participant ids have imitations in several folds, so a participant's voice can help; numbers are optimistic against a participant-grouped split. HEAR chose this on purpose (the participant split made the folds unstable)."
+    - "Readout: HEAR's leaderboard trains an MLP on ONE fold (the next fold validates, grid search); this probe trains on the TWO other folds (about 12 imitations per class) and selects its epoch (one learning rate, no grid) on the validation cross-entropy of a random 10 % of them (about 370 rows, about one per class): more training rows and another head, not comparable to HEAR's table digit for digit."
+    - "Not comparable: X-ARES' vocalimitations task (its own fold tars, accuracy headline), and the dataset's intended query-by-vocal-imitation retrieval (rank the reference recordings for an imitation)."
+    - "HEAR feeds every model the first 11.26 s of a clip, zero-padded to 11.26 s (8 of 5 601 clips are longer), resampled with soxr to the model's rate: the bridge template's default, declared per model, not the protocol. The stored rates differ per clip (8 to 192 kHz): resample per clip."
+readout_params: {}

@@ -1,0 +1,73 @@
+{
+ "benchmark": "vocal_imitations",
+ "generator": 1,
+ "population": {
+  "eval": 192,
+  "floor": 0,
+  "folds": 3,
+  "train": 128
+ },
+ "protocol_version": 1,
+ "recorded_with": {
+  "commit": "8038f5be24447e05532b1c2958887245743d40b2+dirty",
+  "externals": {},
+  "folder_source": {
+   "eval": "1c34dc9f7ff49434814549f67031eb16e9ee9cc09a57461443918282b2eeff0c",
+   "reader": null
+  },
+  "protocol_hash": "4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f",
+  "scorer": {
+   "kind": "probe",
+   "name": "clf",
+   "version": 1
+  },
+  "scoring_hash": "3701e9b7020435b7d2971a585590d3bf31cff14183d24895f8c94a1b6f27caac",
+  "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
+ },
+ "schema": "yavih-conformance-1",
+ "tolerance": {
+  "map_mean": 0.001,
+  "map_mean_floor": 0.001,
+  "map_per_fold": 0.001,
+  "map_std": 0.001,
+  "n_eval": 0.001,
+  "n_folds": 0.001,
+  "top1_acc_floor": 0.001,
+  "top1_acc_mean": 0.001,
+  "top1_acc_per_fold": 0.001,
+  "top1_acc_std": 0.001
+ },
+ "values": {
+  "*": {
+   "ci95": {
+    "top1_acc_mean": [
+     0.0,
+     0.01961514606675411
+    ]
+   },
+   "controls": {},
+   "floors": {
+    "map_mean_floor": 0.0033112582781456954,
+    "top1_acc_floor": 0.005208333333333333
+   },
+   "metrics": {
+    "map_mean": 0.01566070595970846,
+    "map_per_fold": [
+     0.016086502361261842,
+     0.017514667993260815,
+     0.013380947524602713
+    ],
+    "map_std": 0.002099497120725008,
+    "n_eval": 192,
+    "n_folds": 3,
+    "top1_acc_mean": 0.0,
+    "top1_acc_per_fold": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "top1_acc_std": 0.0
+   }
+  }
+ }
+}
