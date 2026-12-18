@@ -9,19 +9,19 @@
  },
  "protocol_version": 1,
  "recorded_with": {
-  "commit": "2dd991b8c95cd782d45514ff3a309c0edea4f022+dirty",
+  "commit": "838d322d568cf53014cd367574fe7621d255c332",
   "externals": {},
   "folder_source": {
-   "eval": "adf2cb1b41cb4e4c63ab45230cb76181ec5055c3b6a618cd3f71296d1833dc84",
+   "eval": "815635f80c8eda494e28dd66130a629586f1828e75417776f3ce8341c9978836",
    "reader": null
   },
-  "protocol_hash": "edbc370c76ff1ad2c1fe71ea0b45752e6c4d3ebc8fc8b8a2222e0e98617d8a4a",
+  "protocol_hash": "76362c4ab7e6ef4d630e72711d90ae3d5e68e02d08ec56252bed036108ca37c1",
   "scorer": {
    "kind": "probe",
-   "name": "clf",
+   "name": "beijing_opera",
    "version": 1
   },
-  "scoring_hash": "cd2170823d877aa1a761ac0a09283635c56f53a7271027271f28726ab88765e5",
+  "scoring_hash": "14c48103db215b531cc9da9de1f42a7132e0dd4aa1cb023d38c60d1737577cdd",
   "yavih_version": "1.0.1.dev20+g451fa120a.d20261102"
  },
  "schema": "yavih-conformance-1",
