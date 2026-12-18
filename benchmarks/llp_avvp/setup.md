@@ -146,7 +146,8 @@ Bridge-side mistakes that pass validation:
 - **Wrong `t`.** `t` is a fraction of the stream's own `duration_s`, from the pts of the frames actually decoded
   (or a window's centre), never from the requested times or a fixed 10 s. Audio windows centred in padding the
   bridge added carry `t = -1`. A `t` that is wrong but inside the consumed span passes `E_RULE_MISMATCH`.
-- **Assuming 10 s.** 780 video and 702 audio tracks are shorter than 9.9 s (6.2 s at the least). A rule that asks
+- **Assuming 10 s.** 780 video and 702 audio tracks are shorter than 9.9 s (6.2 s at the least; `info` describes the
+  tracks, while benchmark.yaml's `short_clips: 683` counts containers shorter than 9.9 s). A rule that asks
   for frames or samples beyond the media is `E_TIMES_OUT_OF_MEDIA` unless declared (`edge: clamp`, `pad: zeros`,
   `pad_to_s`). Seconds the media does not cover are still scored.
 - **Low frame rates.** 66 clips run below 8 fps: 80 uniform frames then repeat decoded frames (the pts say so).

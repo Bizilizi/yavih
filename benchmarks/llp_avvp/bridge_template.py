@@ -18,9 +18,10 @@ Preprocessing source: TODO <repo>@<commit> <file>::<function>, e.g. the model's 
 What LLP hands ``encode`` (setup.md "Input contract"): per Sample, two RawStreams over the SAME stored mp4
 (llp_videos/<ytid>.mp4; ``RawStream.open()`` gives a seekable file object, so PyAV/torchaudio decode it in place):
 
-    s.streams["video"].info: duration_s (6.8-10.2 s; 683 clips are shorter than 9.9 s), fps, width x height
+    s.streams["video"].info: duration_s of the video track (6.8-10.2 s; 780 tracks shorter than 9.9 s), fps, width x height
                              (mixed resolutions and aspect ratios), container, bytes
-    s.streams["audio"].info: duration_s, sample_rate, n_samples, channels, container, bytes (AAC)
+    s.streams["audio"].info: duration_s of the audio track (6.2-10.0 s; 702 shorter than 9.9 s), sample_rate, n_samples,
+                             channels, container, bytes (AAC)
     s.meta["facts"]       == {"num_segments": 10, "segment_seconds": 1.0}   (labels are per media second)
 
 Nothing is decoded, cut, resized or padded for you. Every model-side choice is yours and is declared in
@@ -53,7 +54,8 @@ Gotchas (setup.md "Gotchas"; all pass validation silently):
       information: give such tokens t = -1 and expose per-frame / per-window tokens.
     * Report t from the frames you actually decoded (pts / duration_s), not from the times you asked for;
       ``used`` must carry the same pts (E_RULE_MISMATCH tolerance: half a frame + 1 ms).
-    * 683 clips last less than 9.9 s (6.8 s at the least) and the two tracks differ in length: never assume
+    * Clips are shorter than 10 s and the two tracks differ in length (780 video and 702 audio tracks last less
+      than 9.9 s, 6.2 s at the least; the 683 of benchmark.yaml ``short_clips`` count containers): never assume
       10 s. Audio tokens centred in padding you added carry t = -1.
     * Mixed resolutions and aspect ratios: a centre crop keeps a different region per clip (pos is per_sample).
     * Normalization constants come from the model's pretraining recipe; per-clip statistics only when they
