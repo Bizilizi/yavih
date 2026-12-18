@@ -125,6 +125,10 @@ dcase2016_sed: manifest sha ok; labels ok; curation ok; targets_sha_ok=None; der
 Extract all three splits (`train`, `valid`, `test`): the probe fits on `train`, selects the grid point, its epoch
 and the event postprocessing on `valid`, and scores `test`.
 
+The probe always trains HEAR's 8 grid points, each with a sed_eval validation every 10 epochs, in a smoke run too:
+the probe unit of `yavih plan smoke` (2 files per split) takes 5 to 15 minutes on 8 CPU cores, and the full probe
+about 12 minutes on a GPU (`budget.probe_minutes_ref`).
+
 ## Gotchas
 
 Bridge-side mistakes that pass validation:
