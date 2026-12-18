@@ -124,6 +124,7 @@ otherwise); rerun it with `--verify` to re-check the videos against the PNGs.
   the possible and impossible movies differ only after the event, and anything shared leaks the comparison.
   `bridge check` scrambles `row`, `clip_id` and `split` for that reason.
 - The headline picks the best of the `C + 1` rows per block on the scored pairs, so a bridge with more context
-  settings scores higher by selection alone; compare models at equal `C`.
+  settings scores higher by selection alone; compare models at equal `C`. Every row's value for every block is in
+  `per_row` of the run's `probe_fit.json` (the probe's seed directory, next to `result.json`).
 - The kit's `dev/reference.txt` (other scene names, labels in a fixed order) does not describe this archive: the
   labels come from each movie's `status.json`, frozen in the manifest.

@@ -12,7 +12,7 @@ maximum), and scores:
   "Relative Accuracy (avg)" / "(max)" and "AUROC (avg)" / "(max)"; per block the best row (each context and
   "Filtered"), then the mean over the three blocks: ``rel_acc`` (headline), ``rel_acc_max``, ``auroc``,
   ``auroc_max``, and ``rel_acc_o1`` .. ``rel_acc_o3``. ``rel_acc_filtered`` is the "Filtered" row alone (no choice
-  among the rows). Every per-row value is in ``result.json`` ``fit.per_row``.
+  among the rows). Every per-row value is in the run's ``probe_fit.json`` (``per_row``), next to ``result.json``.
 - the official error rates (``intphys_score.py``): per block over its complete quadruplets, with the plausibility
   ``P = -(mean over the windows of the "Filtered" surprise)``: ``lr_o1`` .. ``lr_o3`` (L_R) and ``la_o1`` ..
   ``la_o3`` (L_A, ``1 - AUC``), and their means over the blocks ``lr_mean`` / ``la_mean`` (yavih's aggregates).
@@ -261,7 +261,7 @@ def _meta(rows: np.ndarray, ids: list[str], groups: Mapping[str, list[Any]], n_c
 
 def per_row_table(outputs: np.ndarray, split_meta: Mapping[str, Any]) -> dict[str, list[dict[str, Any]]]:
     """``{block: [{row, <compute_metrics keys>}, ...]}``: every context row and "Filtered" of every block that holds a
-    complete pair (``fit.per_row`` of ``result.json``)."""
+    complete pair (``per_row`` of the run's ``probe_fit.json``)."""
     out: dict[str, list[dict[str, Any]]] = {}
     k = _n_rows(outputs)
     for b in BLOCKS:

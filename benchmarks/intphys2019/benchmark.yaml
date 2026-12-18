@@ -175,7 +175,7 @@ metrics:
   ci:
     rel_acc_filtered: binomial
   notes:
-    - "Headline rel_acc = V-JEPA's 'Relative Accuracy (avg)' as its IntPhys figures report it: per block the best of the rows (each of the bridge's C context settings and 'Filtered'), chosen on the same 60 pairs it scores, then the mean over O1-O3. That choice is a selection on the evaluation set: rel_acc_filtered (no choice) and fit.per_row (every row) sit next to it."
+    - "Headline rel_acc = V-JEPA's 'Relative Accuracy (avg)' as its IntPhys figures report it: per block the best of the rows (each of the bridge's C context settings and 'Filtered'), chosen on the same 60 pairs it scores, then the mean over O1-O3. That choice is a selection on the evaluation set: rel_acc_filtered makes no choice; every row is in the run's probe_fit.json (per_row)."
     - "Chance is 0.5 for one row; the best of C + 1 rows of a model without signal lands above it (V-JEPA's 20 untrained networks score 0.50 to 0.52; six independent rows would give about 0.58). Compare models at equal C."
     - "A block holds 30 quadruplets = 60 pairs: one pair is 0.017; a block's 95 % CI is about ±0.12, the three-block mean's about ±0.07 (rel_acc_filtered's binomial CI over 180 pairs). The authors meant the dev set for tuning, not detailed comparison."
     - "Scored as V-JEPA's evaluation does (facebookresearch/jepa-intuitive-physics @ 302a2e8, copied into vjepa_metrics.py): per movie the mean (or max) of its surprise over the windows; a pair is correct iff possible < impossible, strictly (a tie is wrong: tie_rate). Fractions; the paper prints percentages."
