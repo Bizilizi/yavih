@@ -87,9 +87,9 @@ statistic is computed.
   `channels` (1), `container` (`wav`), `bytes`, from the site census
   (`$YAVIH_HOME/media_info/vocal_imitations-<manifest_hash12>.jsonl.gz`) or a live header probe.
 * Facts (`meta["facts"]`): none. `protocol.clip_seconds` is null: the clips have no common length.
-* Materialization: none. HEAR's preprocessing trims or zero-pads every clip to 11.26 s and resamples it to 48 kHz
-  and then to the model's rate; here the bridge does both, and declares them (the template's default is HEAR's
-  11.26 s).
+* Materialization: none. HEAR's preprocessing trims or zero-pads every clip to 11.26 s at its stored rate, then
+  resamples that copy with soxr straight to each rate it serves (16, 22.05, 32, 44.1 and 48 kHz; a model reads the
+  copy at its own rate); here the bridge does both, and declares them (the template's default is HEAR's 11.26 s).
 * Folds: each manifest `split` value `fold00` … `fold02` is read as its own split (1 867 rows each); features must
   not depend on the fold or the batch.
 * The bridge decides and declares in `describe()["input"]["audio"]` (recorded with every number): the temporal
