@@ -52,8 +52,9 @@ accuracy, averaged over the seven folds. The scoring code is HEAR's own
 [hear-preprocess](https://github.com/hearbenchmark/hear-preprocess)'s. Every fold holds each position equally often,
 so chance and the floor (always answering the most frequent training position) are both 25 %.
 
-The benchmark is tiny: one clip moves a fold's accuracy by six to eight points and the pooled 95 % interval is about
-ten points wide either way, so differences of a few points between models mean little.
+The benchmark is tiny: one clip moves a fold's accuracy by six to eight points, the pooled 95 % interval is about
+ten points wide either way, and the probe's random seed alone moved one model's score by ten points, so differences
+of a few points between models mean little, and a result is the mean of several seeds.
 
 Not this benchmark: HEAR's own leaderboard, which trains for as long but with its own MLP, grid-searching its
 learning rate and depth on a sixth fold, so its numbers are close relatives, not the same; and the task of the same
