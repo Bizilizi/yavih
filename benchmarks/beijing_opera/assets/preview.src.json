@@ -1,0 +1,18 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "audio",
+      "split": "fold00",
+      "rows": [
+        "222206__ajaysm__daluo-19",
+        "222312__ajaysm__xiaoluo-15"
+      ],
+      "source_sha256": "4f1998d78cf7f5691d6a65f723f8d07d83ed681e1bcaa76ed6f2c8a9720e0ce8",
+      "files": {
+        "preview.png": 374127
+      }
+    }
+  }
+}
