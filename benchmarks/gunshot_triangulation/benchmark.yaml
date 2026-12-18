@@ -192,5 +192,6 @@ metrics:
     - "Clips are HEAR's own cut (copied segmentation, prepare/02_segment.py), equal to HEAR's published clips sample for sample; folds are HEAR's fold files, equal to hear_split.split_k_folds over the firearm ids."
     - "HEAR's leaderboard trains an MLP on 5 folds, validates on the next fold and grid-searches lr and depth; here the yavih attentive probe trains with HEAR's schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4 on 5 firearms and selects its epoch by loss on a 6th (holdout_groups): close, not identical numbers."
     - "Level is a cue, not the answer: median clip RMS falls from mic1 (0.126) to mic4 (0.062), ranges overlap, every clip peaks at full scale. Nothing is normalized; HEAR's 1.5 s trim/pad is a no-op; resampling from 48 kHz is the bridge's choice."
+    - "Timing is a cue of HEAR's cut (clips start 0.125 s before microphone 1's onset): the pistols' shots (firearms 1-4) start within 1 ms of 0.125 s on all four microphones, the rifles' (firearms 5-7) at 0.125 s on mic1, 0.153-0.155 s on mic2, 0.176-0.184 s on mic3, 0.185-0.192 s on mic4."
     - "Not mteb/MAEB GunshotTriangulation (one train split, mteb's own random cross-validation, a weapon-classification description): its numbers are not comparable."
 readout_params: {}

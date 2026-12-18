@@ -162,7 +162,10 @@ report `invariance.rerun_bit_identical: true`, `batch_rel_l2` and `order_rel_l2`
   never heard in training. Do not re-split by clip or shot: that gives other numbers.
 * **48 kHz, 1.5 s.** Resample per clip to the model's rate and declare the resampler (HEAR used SoX, `soxr`). A model
   with a longer window pads as its own recipe pads short audio (declare `pad_to_s`), never to the batch maximum. The
-  recordings are aligned on each device's first shot, so the shot starts 0.125 s into every microphone-1 clip and
-  between 0.125 and 0.19 s into the others (later shots drift): do not cut a window that drops the first 0.25 s.
+  clips are cut at the same aligned position on all four recordings, 0.125 s before microphone 1's onset (HEAR's
+  cut). Where the shot starts (first sample with |x| >= 0.8): the pistols' shots (firearms 1-4) within 1 ms of
+  0.125 s on all four microphones; the rifles' (firearms 5-7) at 0.125 s on mic1, 0.153-0.155 s on mic2,
+  0.176-0.184 s on mic3 and 0.185-0.192 s on mic4, so in the three rifle folds the onset's position alone separates
+  the microphones. Timing is a cue of the cut: do not cut a window that drops the first 0.25 s.
 * **Do not feed the raw recordings or HEAR's archive to the bridge.** The reader serves `clips/`; `raw/` and `hear/`
   are prepare-time inputs (HEAR's 48 kHz clips equal the staged ones anyway).

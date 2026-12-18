@@ -51,7 +51,9 @@ Gotchas (setup.md "Gotchas") — each passes validation and silently changes the
 * **48 kHz.** Resample per clip to the model's rate and declare the resampler; HEAR resampled with SoX (``soxr``).
 * **Short clips.** A model with a longer input window (e.g. 10 s) gets 1.5 s: pad as the model's own recipe pads
   short audio (declare ``pad_to_s``), never to the batch maximum, and never loop the clip unless that IS the recipe
-  (then declare a ``custom`` rule). The shot starts 0.125 to 0.19 s into a clip.
+  (then declare a ``custom`` rule). HEAR cuts every clip 0.125 s before microphone 1's onset: the pistols' shots
+  (firearms 1-4) start within 1 ms of 0.125 s on all four microphones, the rifles' (firearms 5-7) at 0.125 s on
+  mic1, 0.153-0.155 s on mic2, 0.176-0.184 s on mic3, 0.185-0.192 s on mic4. Keep the first 0.25 s.
 * Do not read the clip's file name or path: its prefix is the answer.
 * Return the same ``N`` for every sample (fixed-length input -> fixed token count).
 """
