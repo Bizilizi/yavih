@@ -316,7 +316,7 @@ def bridge_new(bench: str, *, model: str, reading: str | None = None, out: str |
               f"# Read the contract first: `yavih bench show {bench_name} setup` (Input / Output contract, Gotchas).\n"
               "# Fill every TODO from the model's own code (weights_ref, the input rules, the norm constants and their source);\n"
               "# the template's rule values are one common recipe: declare what this model does. Pasted source that holds\n"
-              "# triple double quotes would close the docstring below: write those quotes as three single quotes.\n"
+              f"# {_quote_advice(text)}\n"
               f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --synthetic`, and `--out <profile.json>` on the staged data.\n")
     text = header + text
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -324,6 +324,14 @@ def bridge_new(bench: str, *, model: str, reading: str | None = None, out: str |
     return {"bench": bench_name, "model": model, "reading": reading, "path": str(dest.resolve()), "template": str(src),
             "filled": filled, "next": [f"yavih bench show {bench_name} setup",
                                        f"yavih bridge check {dest} --bench {bench_name} --synthetic"]}
+
+
+def _quote_advice(template: str) -> str:
+    """The header line on pasting source into the template's docstring, for the quotes that docstring opens with: most
+    templates open it with three double quotes, a few with ``r\'\'\'`` so that pasted code keeps its own docstrings."""
+    single = re.match(r"\s*[rRuU]?'{3}", template) is not None
+    mine, other = ("three single quotes", "three double quotes") if single else ("three double quotes", "three single quotes")
+    return f"{mine} would close the docstring below (it opens with them): write those quotes as {other}."
 
 
 def _reading_arg(m: re.Match, reading: str) -> str:

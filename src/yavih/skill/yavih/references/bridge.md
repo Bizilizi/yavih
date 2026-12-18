@@ -396,8 +396,10 @@ a `describe()` with the `input` block to fill, `used` reporting, `grid_pos` with
 
 1. **Docstring**: paste the model's own preprocessing source verbatim (frame sampling, resize/crop,
    normalization, resampling, mel front end). `bridge check` warns `W_NO_PREPROCESSING_SOURCE`
-   when the slot is empty. Source that holds a `"""` docstring of its own would close the slot: paste
-   it with those quotes written `'''`, and say so in one line.
+   when the slot is empty. Source that holds the quotes the slot opens with would close it: most
+   templates open it with `"""` (write the pasted ones `'''`), a few with `r'''` so that pasted
+   docstrings stay as they are (write a pasted `'''` as `"""`); the header of the copy names which, and
+   say so in one line.
 2. **Class attributes**: `batch_size`, `dtype`, `pos_mode`, `streams`, `ARGS` (`name` is an optional label).
 3. **`__init__`**: load weights from `self.args` (offline; nothing downloaded in `encode`),
    `.eval()`, device, `fingerprint_state_dict` once.

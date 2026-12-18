@@ -179,6 +179,13 @@ def test_bridge_new_reading_arg_and_out(capsys, tmp_path):
     assert rc == 1 and env["errors"][0]["code"] == "E_ARG"
 
 
+def test_bridge_new_header_names_the_quotes_its_docstring_opens_with(tmp_path):
+    """Pasted source must not close the template's docstring: the header's advice follows the quotes it opens with."""
+    for name, closing in (("esc50", "# three double quotes would close"), ("vggsounder_retrieval", "# three single quotes would close")):
+        text = Path(shipped.bridge_new(name, model="m", out=tmp_path / f"m_{name}.py")["path"]).read_text(encoding="utf-8")
+        assert closing in text, name
+
+
 @pytest.mark.parametrize("name", PACKAGED)
 def test_bridge_new_works_for_every_packaged_template(tmp_path, name):
     rec = shipped.bridge_new(name, model="m", out=tmp_path / f"m_{name}.py")
