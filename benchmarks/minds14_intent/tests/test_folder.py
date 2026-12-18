@@ -285,8 +285,10 @@ def test_scorer_is_the_core_clf_on_language_pairs():
     ev = F.load_module(HERE / "eval.py", "minds14_intent_eval_pairs")
     s = ev.SCORER
     assert (s.name, s.family, s.kind, s.version) == ("minds14_intent", "clf", "probe", 1)
-    for field in ("label_kinds", "train", "head", "loss", "geometry", "head_families", "losses", "floor_outputs"):
+    for field in ("label_kinds", "head", "loss", "geometry", "head_families", "losses", "floor_outputs"):
         assert getattr(s, field) == getattr(clf.SCORER, field), field
+    assert dict(s.train) == {"lr": 1e-4, "lr_grid": (3e-5, 1e-4, 3e-4), "weight_decay": 1e-4, "max_epochs": 100,
+                             "batch_size": 32, "patience": 10, "warmup_fraction": 0.0}
     assert s.score is ev.run_minds14 and s.conformance_population is not None
     pairs = ev.language_pairs(FOLDS)
     assert [t for _, t in pairs] == FOLDS

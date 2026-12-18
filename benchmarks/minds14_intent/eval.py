@@ -12,16 +12,17 @@ difference:
 
 * the manifest's ``split`` is ``<lang>_f<k>`` (the KFold test fold ``k`` of a row within its language; 60 values in
   ``splits.folds``, language by language);
-* for each language and fold, the core ``clf`` probe (``attentive_probe_v1``, the pinned ``clf`` schedule, ``ce``,
-  selection rows carved from its training rows) trains on the four other folds of that language and scores the
-  held-out fold (:func:`language_pairs`): 60 fits;
+* for each language and fold, the core ``clf`` probe (``attentive_probe_v1``, ``ce``, this folder's schedule
+  :data:`TRAIN`, selection rows carved from its training rows) trains on the four other folds of that language and
+  scores the held-out fold (:func:`language_pairs`): 60 fits;
 * ``acc_lang_mean`` (headline): per language, the mean over its five folds of the fold accuracy (argmax against the
   label, scikit-learn's ``accuracy_score`` in MAEB), then the mean over the 12 languages (MAEB's ``_calculate_avg_scores``
   and the task's mean over subsets, transcribed); ``acc_per_language``: the 12 language scores, alphabetical order;
   ``acc_lang_mean_floor``: the same score of each fit's train-majority intent (the label-only floor);
   the pooled Wilson interval over the 6 951 held-out rows (``ci: pooled_binomial``, from :func:`correct`).
 
-Head, loss, schedule, targets and floors are the core's (``family="clf"``). The driver :func:`run_minds14` is
+Head, loss, targets and floors are the core's (``family="clf"``); the schedule is this folder's (:data:`TRAIN`: a
+fit has a few hundred rows, which the core ``clf`` schedule leaves untrained). The driver :func:`run_minds14` is
 ``yavih.readouts.clf._run_folds`` (yavih core) with the fold loop replaced by the 60 (language, fold) pairs; the
 conformance population (:func:`_population`) is the core ``clf`` folds population with each fold's training rows
 drawn from its own language only. Module scope: stdlib, numpy and yavih core (torch is imported by the core trainer
@@ -256,8 +257,19 @@ def _population(ctx: Any, tag: str) -> dict[str, Any]:
             "floor_outputs": np.concatenate(floors_, axis=0), "eval_splits": held, "eval_rows": all_rows}
 
 
-#: The core ``clf`` scorer under this folder's name, with the per-language driver and its conformance population.
+#: The probe's schedule: the core ``clf`` one with a smaller batch, a longer run and an lr grid. A fit has a few
+#: hundred rows (about 350 to 500 training rows plus the selection rows); at the core batch of 256 an epoch is two
+#: optimizer steps and the probe stays at the uniform-guess loss. The lr that trains the probe depends on the model's
+#: features, so the trainer fits one arm per lr of the grid and keeps the arm with the lowest loss on the selection
+#: rows (carved from the training rows; never an eval row). Weight decay, warmup and ``lr`` stay the core's. MAEB
+#: prescribes no schedule for a trained probe (its readout is a logistic regression): this is the folder's choice
+#: (docs/contributing-a-benchmark.md "The benchmark defines the benchmark", rule 3).
+TRAIN: dict[str, Any] = {**_clf.SCORER.train, "batch_size": 32, "max_epochs": 100, "patience": 10,
+                         "lr_grid": (3e-5, 1e-4, 3e-4)}
+
+#: The core ``clf`` scorer under this folder's name, with the per-language driver, its conformance population and
+#: this folder's schedule.
 SCORER: Scorer = dataclasses.replace(
     _clf.SCORER, name="minds14_intent", version=1, module=__name__, family="clf", score=run_minds14,
-    conformance_population=_population,
+    conformance_population=_population, train=TRAIN,
 )

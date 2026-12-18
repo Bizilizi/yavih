@@ -275,6 +275,7 @@ metrics:
     - "Chance is 1/14 = 0.071. The floor (each fit's train-majority intent on its held-out fold) is about 0.06; the largest intent holds 4 to 16 % of a language."
     - "The interval is a Wilson interval over the 6 951 held-out rows taken as independent: about ±0.012 at 0.5 and ±0.009 at 0.8. One language (about 580 rows): about ±0.04. Treat gaps below 0.015 at one seed as unresolved."
     - "MAEB's readout is scikit-learn LogisticRegression(max_iter=100) on mean-pooled embeddings, trained on 8 clips per intent drawn from the four training folds. Here the core clf attentive probe trains on every row of them: numbers are not MAEB's."
+    - "The probe's schedule is the folder's: batch 32, at most 100 epochs, patience 10, lr chosen among 3e-5, 1e-4 and 3e-4 by the loss on the selection rows. A fit has about 350 to 500 training rows, and the core clf schedule (batch 256, 30 epochs, one lr) leaves it untrained."
     - "There are no speaker ids: a caller's other requests may sit in other folds of the same language (MAEB's folds ignore speakers, like these)."
     - "The paper (Gerz et al. 2021) scored an ASR-plus-text-encoder cascade on three unpublished random 60/40 splits per language, with en-AU and en-US: not comparable."
     - "Audio is 8 kHz telephone speech (G.711 mu-law). MAEB resamples it to each model's rate with torchaudio's Resample and feeds the whole clip; here that is the bridge template's default, declared per model."
