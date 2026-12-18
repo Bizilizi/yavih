@@ -65,8 +65,10 @@ official code of the suite that defines the task, not usable as a wheel):
   with patience 20, lr 1e-4, no lr grid (no HEAR code: HEAR trains its own MLP with a grid search; the core `clf`
   block is one gradient step per epoch on a fold's ~170 fitted rows).
 
-Prepare-time tools: `curl`, `md5sum`, `sha256sum`, and a python with `numpy` and `soundfile` for steps 01 to 03
-(the yavih `[media]` extra has it). The bridge decodes with its own stack (the template uses `soundfile`).
+Prepare-time tools: `curl`, `md5sum`, `sha256sum`, and a python: the steps run the `python` on `PATH`, or the
+interpreter named by `PY` (`PY=/path/to/python yavih bench prepare beijing_opera 03`). Step 01 needs the standard
+library only, step 02 `soundfile`, step 03 `yavih`, `numpy` and `soundfile`: the environment yavih is installed in,
+with its `[media]` extra, has all of them. The bridge decodes with its own stack (the template uses `soundfile`).
 
 ## Input contract
 
