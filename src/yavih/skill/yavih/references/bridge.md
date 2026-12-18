@@ -191,7 +191,8 @@ int; `null` for a model that takes each clip at its stored rate), `resample` (th
 nothing is resampled) and `features` (the feature type); other keys are free-form. `norm`: the constants and their `source` (the
 model's own pretraining recipe: repository, commit, file); per-clip statistics only when they ARE that
 recipe; never batch or dataset statistics. A model that normalizes nothing declares `{"source": "none:
-<why>"}`; a `TODO` source or a null constant fails `bridge check` (`E_TEMPLATE_UNFILLED`). `decoder`:
+<why>"}`; one that only rescales (pixels divided by 255, no mean or std) declares that scale with its
+source, `{"scale": 1/255, "source": …}`; a `TODO` source or a null constant fails `bridge check` (`E_TEMPLATE_UNFILLED`). `decoder`:
 `{lib, version, …}` as the library reports it.
 
 ### What `used` reports, per clip and stream
