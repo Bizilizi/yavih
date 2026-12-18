@@ -1,0 +1,284 @@
+# minds14_intent: people read README.md, the agent reads setup.md first.
+# Values under `manifest` are produced by make_manifest.py from PolyAI's original csvs (`--check` confirms them).
+# The protocol is MAEB's MInDS14 (mteb @ 9ce1378): 12 language subsets, each split on its own by
+# KFold(5, shuffle=True, random_state=42); one classifier per language and fold, trained on the other four folds of
+# that language; the score is the accuracy averaged over a language's folds, then over the 12 languages. The
+# manifest's split is <language>_f<fold>; eval.py's scorer runs the core clf probe on the 60 (language, fold) pairs.
+schema_version: 3
+name: minds14_intent
+aliases: []
+title: MInDS-14 spoken intent detection (MAEB's 12 languages, 5 folds each, 14 e-banking intents, 6 951 clips)
+capability: [audio]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.2,<2"   # the yavih core releases that can load and score this folder; not hashed
+header:
+  name: MInDS-14
+  title: "Multilingual and Cross-Lingual Intent Detection from Spoken Data"
+  venue: "Gerz et al. · EMNLP 2021"
+  abstract: >-
+    Short 8 kHz recordings of crowd-sourced customer requests to an e-banking assistant, such as asking for a card to be
+    frozen, each labelled with one of 14 intents. MAEB evaluates 12 language varieties: a model names the intent of
+    a clip, with five-fold cross-validation inside each language.
+  chips: ["audio · 8 kHz mu-law speech", "14-way intent classification", "12 languages × 5 folds", "6 951 clips", "accuracy, mean over languages"]
+scorer: minds14_intent
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 1ca94892f5fbc4d76db4a062f1622a6c80804da189cdd1e67af12fbf37e0da51
+    input_hash: fc1cca44fd6ab334667f330085f4dc31edf7a07f08407b75a020f3a31f633fda
+
+source:
+  kind: public_url
+  urls:
+    - "https://huggingface.co/datasets/PolyAI/minds14"
+    - "https://huggingface.co/datasets/PolyAI/minds14/resolve/75900a7c6f93f014f25b50d16596a6da89add3a5/data/MInDS-14.zip"
+    - "https://aclanthology.org/2021.emnlp-main.591/"
+    - "https://github.com/embeddings-benchmark/mteb/blob/9ce1378a8cc2c92d68a8caf54f138f79de02cba7/mteb/tasks/classification/multilingual/m_in_ds14.py"
+  licence: "CC BY-NC-SA 4.0 per the archive's license.md; the Hugging Face dataset card says CC BY 4.0 (mteb repeats cc-by-4.0)"
+  revision: "PolyAI/minds14@75900a7c6f93f014f25b50d16596a6da89add3a5 data/MInDS-14.zip"
+  bytes: 471355396
+  sha256:
+    "MInDS-14.zip": "595c040b4c5fba0cfa55138f4954ef68ee4d38bad2bb46d620feb75b40f476fc"
+    "MInDS-14/text.zip": "4aa76a05fa8a8aeb1301e7dd8148031e7948516a82b9e990409c46bd0fff9316"
+    "audio.sha256sum": "5e10b419dccce90ad2ce82bf6f01c919491b145cf9a709ef4cfdeba6485e9127"
+  notes: >-
+    PolyAI's original release, one zip in the dataset's Hugging Face repository (a later revision of the repository
+    re-packs the same data as per-language parquet files; the pinned revision keeps the original archive). It holds
+    MInDS-14/audio.zip (8 168 wavs: 8 kHz mono G.711 mu-law, in <lang>~<INTENT>/ directories), MInDS-14/text.zip
+    (one csv per language variety: filepath, text_asr, text_translated, intent), aux-en.csv (English text for the
+    paper's cross-lingual training, unused) and license.md. MAEB reads mteb/minds14-multilingual @ 58d73d2c, a
+    parquet copy with the same rows in the same order (all 14 csvs checked row by row; its audio bytes were not
+    compared). audio.sha256sum = sha256 of `sha256sum` over the 6 951 extracted wavs, C-locale path order (prepare 02).
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "Public download of PolyAI's MInDS-14.zip (0.47 GB) from the dataset's Hugging Face repository at the pinned revision; yavih bench prepare minds14_intent 01-03 runs unattended"
+budget:
+  clips: {
+    cs_cz_f0: 115, cs_cz_f1: 115, cs_cz_f2: 115, cs_cz_f3: 115, cs_cz_f4: 114,
+    de_de_f0: 123, de_de_f1: 122, de_de_f2: 122, de_de_f3: 122, de_de_f4: 122,
+    en_gb_f0: 119, en_gb_f1: 119, en_gb_f2: 118, en_gb_f3: 118, en_gb_f4: 118,
+    es_es_f0: 98, es_es_f1: 97, es_es_f2: 97, es_es_f3: 97, es_es_f4: 97,
+    fr_fr_f0: 108, fr_fr_f1: 108, fr_fr_f2: 108, fr_fr_f3: 108, fr_fr_f4: 107,
+    it_it_f0: 140, it_it_f1: 139, it_it_f2: 139, it_it_f3: 139, it_it_f4: 139,
+    ko_kr_f0: 119, ko_kr_f1: 119, ko_kr_f2: 118, ko_kr_f3: 118, ko_kr_f4: 118,
+    nl_nl_f0: 131, nl_nl_f1: 131, nl_nl_f2: 131, nl_nl_f3: 131, nl_nl_f4: 130,
+    pl_pl_f0: 113, pl_pl_f1: 113, pl_pl_f2: 112, pl_pl_f3: 112, pl_pl_f4: 112,
+    pt_pt_f0: 121, pt_pt_f1: 121, pt_pt_f2: 121, pt_pt_f3: 121, pt_pt_f4: 120,
+    ru_ru_f0: 108, ru_ru_f1: 108, ru_ru_f2: 108, ru_ru_f3: 108, ru_ru_f4: 107,
+    zh_cn_f0: 101, zh_cn_f1: 101, zh_cn_f2: 100, zh_cn_f3: 100, zh_cn_f4: 100
+  }
+  media_gb: 0.626   # measured: the 6 951 staged wavs the manifest reads, 626 209 184 B
+  extract_min_per_1k_clips_ref: 1.0  # measured: wav2vec2-base (torchaudio), whole clip, one clip per forward, shared GPU, 4 decode workers; 0.98 and 0.83 min per 1k over all 6 951 clips in two runs
+  probe_minutes_ref: {minds14_intent: 17}  # measured: 60 fits of 3 lr arms each (the folder's schedule) on wav2vec2-base features (8 tokens), shared GPU: 1004 s of fit in one run, 504 s and 731 s in two others
+
+manifest:
+  file: manifest.csv.gz
+  sha256: "0b0478095b969430d2a2259c099d9c49ce36fab3c0c196e7f836045953312427"
+  classes: classes.csv
+  classes_sha256: "f04cd58dff79eee85f76cdd1402a84cdda2871d77bcb4c850cd628736cf0ff40"
+  key: clip_id
+  label:
+    column: label
+    kind: single
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_path: {type: str, role: media, stream: audio}
+    language: {type: str, role: extra}   # the csv's language variety (cs-CZ ... zh-CN); the split's prefix
+    lang_row: {type: int, role: extra}   # the row's 0-based index in its language's csv: what KFold splits (MAEB's parquet row)
+  upstream:
+    source: "PolyAI/minds14 @ 75900a7 data/MInDS-14.zip: MInDS-14/text.zip, the 14 <lang>.csv (filepath, text_asr, text_translated, intent)"
+    sha256: "4aa76a05fa8a8aeb1301e7dd8148031e7948516a82b9e990409c46bd0fff9316"
+    rows: 8168
+    note: >-
+      Rows = the 12 evaluated languages in alphabetical order, each in its csv's order. clip_id =
+      <lang>.<INTENT>.<file stem>; label = the intent in lower case (classes.csv is the HF builder's intent_class
+      order, so a class index is MAEB's intent_class); split = <lang>_f<k>, k the test fold of
+      KFold(5, shuffle=True, random_state=42) over the language's csv rows (make_manifest.py, a copy of
+      scikit-learn's KFold, equal to sklearn 1.9.0 on every language); rel_path = audio/<lang>/<INTENT>/<file>.wav.
+      No cap, no draw. Folds hold 97 to 140 rows and all 14 intents, except ru_ru_f2 (13).
+    upstream_files:
+      "PolyAI/minds14/data/MInDS-14.zip": "595c040b4c5fba0cfa55138f4954ef68ee4d38bad2bb46d620feb75b40f476fc"
+      "MInDS-14/text.zip": "4aa76a05fa8a8aeb1301e7dd8148031e7948516a82b9e990409c46bd0fff9316"
+      "text.zip/cs-CZ.csv": "2384f4a7261887de729ae70ecc0c10b3b515138a637dad0ca4134870368b3d4a"
+      "text.zip/de-DE.csv": "bcd84fe869ce36fd361c48c7fbee4f6cf2fdab0f9879098c95773a8d1db81722"
+      "text.zip/en-AU.csv": "d57205737b780e74c1ffa12f8c673cccc06488f9870d60551c43ea33ec48375d"
+      "text.zip/en-GB.csv": "71e84a1cf4d1dd889fcf972070a8c35e4bbe004523d0a5a22e01994017777c19"
+      "text.zip/en-US.csv": "f070ae9f3ff1d02362dd3e253800c4d55a5c5d1079f0ff3247f2956d8a5e8f68"
+      "text.zip/es-ES.csv": "ea8a6768fe30f87a183af92ca8afbe45d871f40f232a7ba396f8f59cb2fc54cd"
+      "text.zip/fr-FR.csv": "ca7003195b38369d9aeda9f7364930ba06e411c3746c62c87372081e08bf74cc"
+      "text.zip/it-IT.csv": "8af6a633bb2871a95614b493328181c9fa1abfddb465d0223c0047b06d6e6f1f"
+      "text.zip/ko-KR.csv": "ffaa30b94e0348ba4868a03e3fdfdc5d4aa96d7058e074b9b12f43cd3369c741"
+      "text.zip/nl-NL.csv": "449c91f67b74a12230e11e84ef0cf98e2cf894a1ecfdcb602a2567d3506df295"
+      "text.zip/pl-PL.csv": "c7f747d7bc95f59188fa1dcdf8f31651824893ea9183304d7c07ed6f796f8356"
+      "text.zip/pt-PT.csv": "740802be613abfebd02b7a596ab4b4ffe793e8288f404c1b348d69080da6d2e5"
+      "text.zip/ru-RU.csv": "653bd389863e26064981a4ecf292568282198a3e2239075ec8e9152698f531a4"
+      "text.zip/zh-CN.csv": "e91234356df08eab4f4547a567b3511ac81ed2b5a8ffb44ca63424b77fe0a163"
+    curation:
+      total_upstream: 8168
+      per_split:
+        cs_cz_f0: {listed: 115, staged: 115, missing: 0}
+        cs_cz_f1: {listed: 115, staged: 115, missing: 0}
+        cs_cz_f2: {listed: 115, staged: 115, missing: 0}
+        cs_cz_f3: {listed: 115, staged: 115, missing: 0}
+        cs_cz_f4: {listed: 114, staged: 114, missing: 0}
+        de_de_f0: {listed: 123, staged: 123, missing: 0}
+        de_de_f1: {listed: 122, staged: 122, missing: 0}
+        de_de_f2: {listed: 122, staged: 122, missing: 0}
+        de_de_f3: {listed: 122, staged: 122, missing: 0}
+        de_de_f4: {listed: 122, staged: 122, missing: 0}
+        en_gb_f0: {listed: 119, staged: 119, missing: 0}
+        en_gb_f1: {listed: 119, staged: 119, missing: 0}
+        en_gb_f2: {listed: 118, staged: 118, missing: 0}
+        en_gb_f3: {listed: 118, staged: 118, missing: 0}
+        en_gb_f4: {listed: 118, staged: 118, missing: 0}
+        es_es_f0: {listed: 98, staged: 98, missing: 0}
+        es_es_f1: {listed: 97, staged: 97, missing: 0}
+        es_es_f2: {listed: 97, staged: 97, missing: 0}
+        es_es_f3: {listed: 97, staged: 97, missing: 0}
+        es_es_f4: {listed: 97, staged: 97, missing: 0}
+        fr_fr_f0: {listed: 108, staged: 108, missing: 0}
+        fr_fr_f1: {listed: 108, staged: 108, missing: 0}
+        fr_fr_f2: {listed: 108, staged: 108, missing: 0}
+        fr_fr_f3: {listed: 108, staged: 108, missing: 0}
+        fr_fr_f4: {listed: 107, staged: 107, missing: 0}
+        it_it_f0: {listed: 140, staged: 140, missing: 0}
+        it_it_f1: {listed: 139, staged: 139, missing: 0}
+        it_it_f2: {listed: 139, staged: 139, missing: 0}
+        it_it_f3: {listed: 139, staged: 139, missing: 0}
+        it_it_f4: {listed: 139, staged: 139, missing: 0}
+        ko_kr_f0: {listed: 119, staged: 119, missing: 0}
+        ko_kr_f1: {listed: 119, staged: 119, missing: 0}
+        ko_kr_f2: {listed: 118, staged: 118, missing: 0}
+        ko_kr_f3: {listed: 118, staged: 118, missing: 0}
+        ko_kr_f4: {listed: 118, staged: 118, missing: 0}
+        nl_nl_f0: {listed: 131, staged: 131, missing: 0}
+        nl_nl_f1: {listed: 131, staged: 131, missing: 0}
+        nl_nl_f2: {listed: 131, staged: 131, missing: 0}
+        nl_nl_f3: {listed: 131, staged: 131, missing: 0}
+        nl_nl_f4: {listed: 130, staged: 130, missing: 0}
+        pl_pl_f0: {listed: 113, staged: 113, missing: 0}
+        pl_pl_f1: {listed: 113, staged: 113, missing: 0}
+        pl_pl_f2: {listed: 112, staged: 112, missing: 0}
+        pl_pl_f3: {listed: 112, staged: 112, missing: 0}
+        pl_pl_f4: {listed: 112, staged: 112, missing: 0}
+        pt_pt_f0: {listed: 121, staged: 121, missing: 0}
+        pt_pt_f1: {listed: 121, staged: 121, missing: 0}
+        pt_pt_f2: {listed: 121, staged: 121, missing: 0}
+        pt_pt_f3: {listed: 121, staged: 121, missing: 0}
+        pt_pt_f4: {listed: 120, staged: 120, missing: 0}
+        ru_ru_f0: {listed: 108, staged: 108, missing: 0}
+        ru_ru_f1: {listed: 108, staged: 108, missing: 0}
+        ru_ru_f2: {listed: 108, staged: 108, missing: 0}
+        ru_ru_f3: {listed: 108, staged: 108, missing: 0}
+        ru_ru_f4: {listed: 107, staged: 107, missing: 0}
+        zh_cn_f0: {listed: 101, staged: 101, missing: 0}
+        zh_cn_f1: {listed: 101, staged: 101, missing: 0}
+        zh_cn_f2: {listed: 100, staged: 100, missing: 0}
+        zh_cn_f3: {listed: 100, staged: 100, missing: 0}
+        zh_cn_f4: {listed: 100, staged: 100, missing: 0}
+      excluded:
+        "en-AU / en-US: in the dataset, not among MAEB's 12 evaluated subsets (m_in_ds14.py EVAL_LANGS_MAP)": 1217
+      short_clips: 0
+      leakage_audit:
+        against: "speakers across folds: MInDS-14 publishes no speaker ids, so overlap cannot be checked; MAEB's KFold is drawn over rows"
+        excluded: 0
+
+splits:
+  train: []
+  eval: []
+  floor: []
+  folds: [
+    cs_cz_f0, cs_cz_f1, cs_cz_f2, cs_cz_f3, cs_cz_f4,
+    de_de_f0, de_de_f1, de_de_f2, de_de_f3, de_de_f4,
+    en_gb_f0, en_gb_f1, en_gb_f2, en_gb_f3, en_gb_f4,
+    es_es_f0, es_es_f1, es_es_f2, es_es_f3, es_es_f4,
+    fr_fr_f0, fr_fr_f1, fr_fr_f2, fr_fr_f3, fr_fr_f4,
+    it_it_f0, it_it_f1, it_it_f2, it_it_f3, it_it_f4,
+    ko_kr_f0, ko_kr_f1, ko_kr_f2, ko_kr_f3, ko_kr_f4,
+    nl_nl_f0, nl_nl_f1, nl_nl_f2, nl_nl_f3, nl_nl_f4,
+    pl_pl_f0, pl_pl_f1, pl_pl_f2, pl_pl_f3, pl_pl_f4,
+    pt_pt_f0, pt_pt_f1, pt_pt_f2, pt_pt_f3, pt_pt_f4,
+    ru_ru_f0, ru_ru_f1, ru_ru_f2, ru_ru_f3, ru_ru_f4,
+    zh_cn_f0, zh_cn_f1, zh_cn_f2, zh_cn_f3, zh_cn_f4
+  ]   # <language>_f<k>: each is held out once against the four other folds of its own language (eval.py)
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_path
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/minds14"
+      description: >-
+        MInDS-14.zip (step 01) and what step 02 extracts from it: audio/<lang>/<INTENT>/<file>.wav (the 6 951 wavs of
+        the 12 evaluated languages, 0.63 GB; the archive's <lang>~<INTENT>/ directories with ~ as /) and
+        MInDS-14/text/<lang>.csv, MInDS-14/text.zip, MInDS-14/license.md, MInDS-14/aux-en.csv.
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    audio: "the MInDS-14 wav exactly as stored (RIFF WAV, G.711 mu-law, 8 kHz, mono, 1.37 to 67.9 s, median 8.3 s); nothing decoded, resampled, trimmed or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+
+external: []
+
+protocol:
+  clip_seconds: null            # clips vary from 1.37 to 67.9 s; the task sets no length, each MAEB model wrapper decides it
+  train_draw: null              # uncapped: each (language, fold) probe trains on every row of the four other folds of its language
+  views: none
+
+metrics:
+  headline: acc_lang_mean
+  list: [acc_lang_mean, acc_per_language, n_folds, n_eval]
+  floors: [acc_lang_mean_floor]
+  controls: []
+  chance: {acc_lang_mean: 0.071429}
+  ci: {acc_lang_mean: pooled_binomial}
+  bootstrap: {samples: 2000, seed: 0}
+  aggregation: {over: folds, report: [mean, per_fold]}
+  notes:
+    - "Headline: MAEB's MInDS14 score. Accuracy of each (language, fold) probe on its held-out fold, averaged over the language's 5 folds, then over the 12 languages (mteb abstasks/classification.py, transcribed in eval.py)."
+    - "acc_per_language lists cs-CZ, de-DE, en-GB, es-ES, fr-FR, it-IT, ko-KR, nl-NL, pl-PL, pt-PT, ru-RU, zh-CN. Each language's probe sees only that language: no cross-lingual training."
+    - "Chance is 1/14 = 0.071. The floor (each fit's train-majority intent on its held-out fold) is about 0.06; an intent holds 4.3 to 15.2 % of its language's clips (the largest one 7.6 to 15.2 %)."
+    - "The interval is a Wilson interval over the 6 951 held-out rows taken as independent: about ±0.012 at 0.5 and ±0.009 at 0.8. One language (about 580 rows): about ±0.04. Treat gaps below 0.015 at one seed as unresolved."
+    - "MAEB's readout is scikit-learn LogisticRegression(max_iter=100) on mean-pooled embeddings, trained on 8 clips per intent drawn from the four training folds. Here the core clf attentive probe trains on every row of them: numbers are not MAEB's."
+    - "The probe's schedule is the folder's: batch 32, at most 100 epochs, patience 10, lr chosen among 3e-5, 1e-4 and 3e-4 by the loss on the selection rows. A fit has about 350 to 500 training rows, and the core clf schedule (batch 256, 30 epochs, one lr) leaves it untrained."
+    - "On wav2vec2-base (torchaudio, last layer, 8 time bins) this probe reads 0.106, MAEB's 8-shot logistic regression on the mean token 0.096, a logistic regression on every training row 0.155: with a few hundred training clips per fit, a linear classifier can read more than the probe."
+    - "There are no speaker ids: a speaker's other requests may sit in other folds of the same language (MAEB's folds ignore speakers, like these)."
+    - "The paper (Gerz et al. 2021) scored an ASR-plus-text-encoder cascade on three unpublished random 60/40 splits per language, with en-AU and en-US: not comparable."
+    - "Audio is 8 kHz G.711 mu-law. The task sets no clip length: MAEB resamples each clip to the model's rate (torchaudio's Resample at its defaults) and each model's wrapper decides the length it encodes (wav2vec2: the whole clip; Whisper: the first 30 s, which cuts 349 clips). The bridge declares both; the template's default is the whole clip, MAEB's wav2vec2 wrapper's choice."
+
+readout_params: {}

@@ -1,0 +1,8 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: audio
+  split: en_gb_f0
+  rows:
+  - en-GB.FREEZE.60268f43c421a821df7c18a1
+  - en-GB.ATM_LIMIT.60268e7cc421a821df7c187d
