@@ -54,7 +54,7 @@ budget:
   clips: {fold00: 48, fold01: 47, fold02: 47, fold03: 47, fold04: 47}
   media_gb: 0.069             # measured: the 236 unpacked wavs, 69 359 512 B (the archive, kept next to them, adds 0.03 GB)
   extract_min_per_1k_clips_ref: 1.0   # measured: wav2vec2-base (95 M), 4.77 s input resampled to 16 kHz, one clip per forward, shared 24 GB GPU, 4 decode workers: 13.6 s of extract wall for 236 clips in 5 shards (0.96; model load included; bridge check: 61.6 clips/s)
-  probe_minutes_ref: {beijing_opera: 1}         # measured: eval run, five attentive probes on 25 x 768 fp16 tokens, 188-189 train rows each, shared GPU: 17.9 s (result.json timing.wall_s)
+  probe_minutes_ref: {beijing_opera: 1}   # measured: eval run, five attentive probes (eval.py TRAIN: batches of 32, up to 100 epochs, patience 20) on wav2vec2-base 25 x 768 fp16 tokens, 188-189 train rows each, shared GPU: seeds 0 / 1 / 2 took 29.1 / 34.4 / 24.7 s (result.json timing.wall_s) and scored top1_acc_mean 0.809 / 0.775 / 0.762
 
 manifest:
   file: manifest.csv.gz
@@ -170,7 +170,7 @@ metrics:
     - "Headline: HEAR's top1_acc (hear-eval-kit Top1Accuracy, copied into hear_score.py) per held-out fold, mean of 5; top1_acc_std is the sample std (ddof 1). HEAR's mAP, d_prime, aucroc: not computed."
     - "Folds re-derived from the archive's file names with copied hear-preprocess code (hear_split.py); equal to HEAR's own fold files (Zenodo 6332517) for all 236 clips, fold and label."
     - "Chance is 1/4 (0.25). The floor (each fold's train-majority class) is 0.212 on the full set (0.250 / 0.128 / 0.191 / 0.255 / 0.234 per fold); under --sample, the run's top1_acc_floor. An interval reaching the floor is no result."
-    - "Tiny set: Wilson 95 % interval over the 236 pooled rows is about ±0.064 at 0.5, ±0.055 at 0.75, ±0.038 at 0.9; one fold of 47 rows: about ±0.14. Treat gaps below 0.05 at one seed as unresolved."
+    - "Tiny set: Wilson 95 % interval over the 236 pooled rows is about ±0.064 at 0.5, ±0.055 at 0.75, ±0.038 at 0.9; one fold of 47 rows: about ±0.14. The interval says nothing about the probe's seed: on wav2vec2-base features (last layer, 25 pooled tokens) seeds 0 / 1 / 2 give 0.809 / 0.775 / 0.762, a spread of 0.047. Run seeds 0-2 and report their spread."
     - "Stroke length is a strong cue (every bangu stroke is under 0.6 s): a classifier on log duration alone scores about 0.51 here. HEAR keeps it (zero-padding to 4.77 s); a model scoring near 0.5 may only hear length."
     - "Folds are drawn over files: one player, two or three instruments per class, all in every fold. Numbers are optimistic and not instrument-independent."
     - "Two daluo files hold identical audio (fold03 rows 28-29): validate reports E_DUPLICATE_CLIPS for them and bridge_template.py waives it in describe(). A duplicate on any other row is a bridge bug."
