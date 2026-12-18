@@ -3,7 +3,7 @@ into three folds and scored with this folder's ``eval.py`` (HEAR's ``mAP`` and `
 driver and the folder metrics run in every stage, not only in the conformance stage.
 
 ``make_stand_in`` builds the core fixture with :func:`yavih.testing.make_synthetic_like` (the real folder's name,
-stream and info keys over tiny generated wavs), then deals each class's rows round-robin to ``fold00`` … ``fold04``,
+stream and info keys over tiny generated wavs), then deals each class's rows round-robin to ``fold00`` … ``fold02``,
 copies ``eval.py`` and ``hear_score.py`` next to it and takes the real folder's ``metrics`` block. The oracle and
 random test bridges are the core's. Module scope: stdlib and yavih core (pyyaml through the core). Copied from
 ``voxlingua107``'s stand-in with three folds instead of five.
