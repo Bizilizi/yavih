@@ -342,6 +342,16 @@ def test_row_seed_is_per_row(mat):
     assert 0 <= a < 2**32
 
 
+def test_materialize_names_a_missing_source(tmp_path: Path, mat):
+    """A source clip the VGGSound tree lacks is found before anything runs (not refused as an unreadable frame)."""
+    (tmp_path / "video").mkdir()
+    (tmp_path / "audio").mkdir()
+    for name in ("video/a_000001.mp4", "audio/a_000001.wav", "video/b_000002.mp4"):
+        (tmp_path / name).write_bytes(b"x")
+    by_src = {f"video/{c}.mp4": [{"src_audio": f"audio/{c}.wav"}] for c in ("a_000001", "b_000002", "c_000003")}
+    assert sorted(mat.absent_sources(by_src, tmp_path)) == ["video/b_000002.mp4", "video/c_000003.mp4"]
+
+
 # ----------------------------------------------------------------------------- reader smoke + template bridge
 
 

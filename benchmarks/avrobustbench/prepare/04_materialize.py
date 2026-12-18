@@ -34,6 +34,10 @@ to the materialization log (one JSON line per row, with the recipe sha256 so a c
 file), one file per writer: ``<derived_root>/_materialize/log[.<i>-of-<n>].jsonl``; readers merge every
 ``log*.jsonl``.
 
+A selected row whose source mp4 or wav is absent from ``--source-root`` (a VGGSound clip not staged here) is
+skipped before anything runs: counted as ``rows_source_missing`` and named on stderr, never logged, so it stays
+missing and is materialized by a later run once its source is staged (exit 0).
+
 Refusals by design (the row stays missing, ``"refused": true`` in its record, exit 0): a source video in which cv2
 cannot read one of the 10 frame indices, a source wav that is not 16 kHz mono, an audio corruption that fails on a
 very short wav (``interference`` samples chunk positions in ``range(total - chunk)``). Build refusals (exit 2): an
@@ -362,6 +366,11 @@ def process_clip(job: dict) -> list[dict]:
     return recs
 
 
+def absent_sources(by_src: dict[str, list[dict]], src_root: Path) -> dict[str, list[dict]]:
+    """The source clips (``src_video`` -> its selected rows) whose mp4 or wav is not under ``src_root``."""
+    return {s: rs for s, rs in by_src.items() if not ((src_root / s).is_file() and (src_root / rs[0]["src_audio"]).is_file())}
+
+
 # ----------------------------------------------------------------------------- main
 
 
@@ -420,6 +429,17 @@ def main(argv: list[str] | None = None) -> int:
     by_src: dict[str, list[dict]] = defaultdict(list)
     for r in todo:
         by_src[r["src_video"]].append(r)
+    # A source clip absent from the VGGSound tree (removed from YouTube, not staged here) is no refusal: nothing is
+    # tried and nothing is logged, so its rows stay missing and are materialized once the source is staged.
+    absent = absent_sources(by_src, src_root)
+    n_absent = sum(len(rs) for rs in absent.values())
+    if absent:
+        first = next(iter(absent))
+        print(f"[{NAME}] source missing: {n_absent} selected rows of {len(absent)} source clips have no source mp4 or wav "
+              f"under {src_root} (e.g. {first}, {absent[first][0]['src_audio']}); skipped, not logged, retried when staged",
+              file=sys.stderr)
+        by_src = {s: rs for s, rs in by_src.items() if s not in absent}
+        todo = [r for r in todo if r["src_video"] not in absent]
     jobs = [{"src_video": s, "src_audio": rs[0]["src_audio"], "rows": rs, "recipe": mat, "recipe_sha256": rsha,
              "out_root": str(out_root), "source_root": str(src_root), "versions": versions,
              "drift": ns.allow_version_drift} for s, rs in by_src.items()]
@@ -446,7 +466,8 @@ def main(argv: list[str] | None = None) -> int:
             if k % 50 == 0 or k == len(futs):
                 el = time.time() - t0
                 print(f"[{NAME}] {k}/{len(futs)} clips, {n_ok} rows ok, {n_ref} refused, {n_err} failed, {el:.0f} s", file=sys.stderr)
-    print(json.dumps({"rows_ok": n_ok, "rows_refused": n_ref, "rows_failed": n_err, "seconds": round(time.time() - t0, 1),
+    print(json.dumps({"rows_ok": n_ok, "rows_refused": n_ref, "rows_failed": n_err, "rows_source_missing": n_absent,
+                      "seconds": round(time.time() - t0, 1),
                       "recipe_sha256": rsha, "log": str(log_path)}))
     return 1 if n_err else 0
 

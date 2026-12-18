@@ -203,9 +203,12 @@ yavih bench prepare avrobustbench 04 -- --status     # verified / listed / refus
 yavih bench verify avrobustbench --census
 ```
 
-Step 04 exits 0 when every selected row is verified or refused **by design** (`refused`: cv2 cannot read one of the
-10 frame indices, a source wav that is not 16 kHz mono, an audio corruption that cannot run on a very short wav), 1
-on an unexpected failure (logged with `error`), 2 on a build that differs from the pins or missing corruption assets.
+Step 04 exits 0 when every selected row is verified, refused **by design** (`refused`: cv2 cannot read one of the
+10 frame indices, a source wav that is not 16 kHz mono, an audio corruption that cannot run on a very short wav) or
+without its source (`source missing` on stderr, `rows_source_missing` in its JSON: the VGGSound tree under
+`media_root` lacks the clip's mp4 or wav, as step 01 counts; nothing is logged for it, and a later run materializes it
+once the source is staged), 1 on an unexpected failure (logged with `error`), 2 on a build that differs from the pins
+or missing corruption assets.
 It resumes: rows with a log record of the current recipe and both files present are skipped. A capped run
 (`plan build --sample N`) needs `N >= 16`, best a multiple of 16: every metric needs at least one scored row under
 each of the 16 conditions, and the probe refuses (`E_METRICS_INCOMPLETE`) otherwise. Refused rows stay
