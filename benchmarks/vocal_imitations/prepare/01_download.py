@@ -30,6 +30,7 @@ and in range mode resumes from the first member still missing.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import io
 import os
 import shutil
@@ -104,7 +105,7 @@ class RangeFile(io.RawIOBase):
                     if len(data) == hi - lo + 1:
                         break
                     log(f"short read of bytes {lo}-{hi} ({len(data)} B); retry {attempt + 1} of 5")
-                except (OSError, ConnectionError, TimeoutError) as e:
+                except (OSError, http.client.HTTPException) as e:
                     log(f"range read of bytes {lo}-{hi} failed ({e!r}); retry {attempt + 1} of 5")
                 time.sleep(10)
             else:
@@ -212,7 +213,7 @@ def stage_range(root: Path) -> None:
                     written += 1
                     if written % 500 == 0:
                         log(f"  {written} written")
-        except (OSError, ConnectionError, TimeoutError) as e:   # resume from the first member still missing
+        except (OSError, http.client.HTTPException) as e:   # resume from the first member still missing
             attempts += 1
             log(f"transfer interrupted after {written} wavs ({e!r}); retry {attempts} of 5")
             if attempts >= 5:

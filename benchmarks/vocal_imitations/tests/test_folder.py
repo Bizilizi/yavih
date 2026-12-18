@@ -235,6 +235,35 @@ def test_step01_staged_names(rows: list[dict[str, str]]):
         assert step1.staged_path(Path("root"), info) == Path("root") / r["rel_path"]
 
 
+def test_step01_range_read_retries_truncated_body(monkeypatch: pytest.MonkeyPatch):
+    """A range read whose body ends early (``http.client.IncompleteRead``, which is not an ``OSError``) is retried."""
+    import http.client
+
+    step1 = F.load_module(HERE / "prepare" / "01_download.py")
+    calls: list[tuple[int, int]] = []
+
+    class Resp:
+        def __init__(self, lo: int, hi: int):
+            self.lo, self.hi = lo, hi
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self) -> bytes:
+            calls.append((self.lo, self.hi))
+            if len(calls) == 1:
+                raise http.client.IncompleteRead(b"x")
+            return bytes(self.hi - self.lo + 1)
+
+    monkeypatch.setattr(step1, "_open", lambda lo, hi=None: Resp(lo, hi))
+    monkeypatch.setattr(step1.time, "sleep", lambda s: None)
+    assert step1.RangeFile(100, block=10).read(5) == bytes(5)
+    assert calls == [(0, 9), (0, 9)]
+
+
 # ----------------------------------------------------------------------------- the copied HEAR scorer
 
 
