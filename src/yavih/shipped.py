@@ -316,7 +316,9 @@ def bridge_new(bench: str, *, model: str, reading: str | None = None, out: str |
               "(`yavih bridge new`).\n"
               f"# Read the contract first: `yavih bench show {bench_name} setup` (Input / Output contract, Gotchas).\n"
               "# Fill every TODO from the model's own code (weights_ref, the input rules, the norm constants and their source);\n"
-              "# the template's rule values are one common recipe: declare what this model does. Pasted source that holds\n"
+              "# the template's rule values are one common recipe: declare what this model does. A model that normalizes nothing\n"
+              "# declares \"norm\": {\"source\": \"none: <why>\"} with no constants; an audio model that takes each clip at its stored\n"
+              "# rate declares front_end \"sample_rate\": None (`yavih skill show --ref bridge`). Pasted source that holds\n"
               f"# {_quote_advice(text)}\n"
               + (f"# then `yavih bridge check {dest.as_posix()} --bench {bench_name} --synthetic`, and `--out <profile.json>` on the staged data.\n"
                  if synthetic else
