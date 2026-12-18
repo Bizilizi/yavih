@@ -217,6 +217,39 @@
    "scorer": "clf",
    "title": "AV synchronization-offset classification (9 offsets, transient VGGSound clips, stationary floor)"
   },
+  "beijing_opera": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "fold00": 48,
+    "fold01": 47,
+    "fold02": 47,
+    "fold03": 47,
+    "fold04": 47
+   },
+   "core": ">=1.2,<2",
+   "header_title": "A Study of Instrument-wise Onset Detection in Beijing Opera Percussion Ensembles",
+   "media_gb": 0.069,
+   "name": "beijing_opera",
+   "obtain": "auto",
+   "path": "benchmarks/beijing_opera",
+   "protocol_hash": "76362c4ab7e6ef4d630e72711d90ae3d5e68e02d08ec56252bed036108ca37c1",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "b2ca9ce8a658ba9af99d1ff87128143791819b55",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/beijing_opera",
+     "protocol_hash": "76362c4ab7e6ef4d630e72711d90ae3d5e68e02d08ec56252bed036108ca37c1",
+     "protocol_version": 1,
+     "tree": "39e06bcae9f12e62efdab60dd11c1a96d0cade73"
+    }
+   ],
+   "scorer": "beijing_opera",
+   "title": "Beijing Opera percussion instrument classification (4 classes, HEAR 2021 5-fold CV, mean top-1 accuracy)"
+  },
   "charades": {
    "aliases": [],
    "capability": [
@@ -280,6 +313,38 @@
    ],
    "scorer": "clf",
    "title": "CREMA-D speech emotion recognition (6 emotions, HEAR 2021 5-fold CV, mean top-1 accuracy)"
+  },
+  "dcase2016_sed": {
+   "aliases": [],
+   "capability": [
+    "audio",
+    "temporal"
+   ],
+   "clips": {
+    "test": 14,
+    "train": 44,
+    "valid": 14
+   },
+   "core": ">=1.1,<2",
+   "header_title": "Sound Event Detection in Synthetic Audio: Analysis of the DCASE 2016 Task Results",
+   "media_gb": 0.76,
+   "name": "dcase2016_sed",
+   "obtain": "auto",
+   "path": "benchmarks/dcase2016_sed",
+   "protocol_hash": "2834dd4b71ed38607a5c77f96ec670557b0a8feaf30304b0571acf465661bd25",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "72bfd8a1fb166a85e356a9b94c2032c61050b968",
+     "core": ">=1.1,<2",
+     "path": "benchmarks/dcase2016_sed",
+     "protocol_hash": "2834dd4b71ed38607a5c77f96ec670557b0a8feaf30304b0571acf465661bd25",
+     "protocol_version": 1,
+     "tree": "37b10b2dae0b4d8aa914d788ab2f235c810e1cf7"
+    }
+   ],
+   "scorer": "dcase2016_sed",
+   "title": "DCASE 2016 task 2, office sound event detection (11 classes, HEAR 2021 protocol)"
   },
   "diving48": {
    "aliases": [],
@@ -509,6 +574,42 @@
    "scorer": "clf",
    "title": "FSD50K 200-class multi-label audio tagging (Freesound clips, macro mAP)"
   },
+  "gunshot_triangulation": {
+   "aliases": [],
+   "capability": [
+    "audio",
+    "spatial"
+   ],
+   "clips": {
+    "fold00": 12,
+    "fold01": 12,
+    "fold02": 12,
+    "fold03": 12,
+    "fold04": 16,
+    "fold05": 12,
+    "fold06": 12
+   },
+   "core": ">=1.2,<2",
+   "header_title": "Gunshots recorded in an open field using iPod Touch devices",
+   "media_gb": 0.013,
+   "name": "gunshot_triangulation",
+   "obtain": "auto",
+   "path": "benchmarks/gunshot_triangulation",
+   "protocol_hash": "660516f247f4e260ac5c1aa7dcfb1e042f7897b2d9b01a64eb11debe0666e15b",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "ebfbdf21b8ea4c86a589c3d773bc7f50d8e0de85",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/gunshot_triangulation",
+     "protocol_hash": "660516f247f4e260ac5c1aa7dcfb1e042f7897b2d9b01a64eb11debe0666e15b",
+     "protocol_version": 1,
+     "tree": "94d005f594e8b50966a0850403024036d5dbcd7f"
+    }
+   ],
+   "scorer": "gunshot_triangulation",
+   "title": "Gunshot Triangulation microphone identification (4 recording positions, HEAR 2021 7-fold leave-one-firearm-out CV, mean top-1 accuracy)"
+  },
   "in1k": {
    "aliases": [
     "imagenet1k",
@@ -541,6 +642,36 @@
    ],
    "scorer": "clf",
    "title": "ImageNet-1K image classification (frozen 50/class train draw, full 50k val)"
+  },
+  "intphys2019": {
+   "aliases": [],
+   "capability": [
+    "visual",
+    "temporal"
+   ],
+   "clips": {
+    "dev": 360
+   },
+   "core": ">=1.1,<2",
+   "header_title": "IntPhys 2019: A Benchmark for Visual Intuitive Physics Understanding",
+   "media_gb": 2.36,
+   "name": "intphys2019",
+   "obtain": "auto",
+   "path": "benchmarks/intphys2019",
+   "protocol_hash": "7ce2d33202c871d0dde27348c1ad599a0158e234ad7d9fb40f0a76699e74c9cf",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "d8ea7143a260b3d1a4bdf32c305c122b6555d39b",
+     "core": ">=1.1,<2",
+     "path": "benchmarks/intphys2019",
+     "protocol_hash": "7ce2d33202c871d0dde27348c1ad599a0158e234ad7d9fb40f0a76699e74c9cf",
+     "protocol_version": 1,
+     "tree": "97999fad71692702bf160914b66dba37d9db9b12"
+    }
+   ],
+   "scorer": "intphys2019",
+   "title": "IntPhys 2019 intuitive physics (dev set; a model's own surprise on matched possible vs impossible movies, V-JEPA relative accuracy)"
   },
   "k400": {
    "aliases": [],
@@ -666,6 +797,94 @@
    ],
    "scorer": "clf",
    "title": "Mimetics out-of-context action recognition (713 mimed YouTube clips of 50 Kinetics-400 classes; probe trained on Kinetics-400, video only)"
+  },
+  "minds14_intent": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "cs_cz_f0": 115,
+    "cs_cz_f1": 115,
+    "cs_cz_f2": 115,
+    "cs_cz_f3": 115,
+    "cs_cz_f4": 114,
+    "de_de_f0": 123,
+    "de_de_f1": 122,
+    "de_de_f2": 122,
+    "de_de_f3": 122,
+    "de_de_f4": 122,
+    "en_gb_f0": 119,
+    "en_gb_f1": 119,
+    "en_gb_f2": 118,
+    "en_gb_f3": 118,
+    "en_gb_f4": 118,
+    "es_es_f0": 98,
+    "es_es_f1": 97,
+    "es_es_f2": 97,
+    "es_es_f3": 97,
+    "es_es_f4": 97,
+    "fr_fr_f0": 108,
+    "fr_fr_f1": 108,
+    "fr_fr_f2": 108,
+    "fr_fr_f3": 108,
+    "fr_fr_f4": 107,
+    "it_it_f0": 140,
+    "it_it_f1": 139,
+    "it_it_f2": 139,
+    "it_it_f3": 139,
+    "it_it_f4": 139,
+    "ko_kr_f0": 119,
+    "ko_kr_f1": 119,
+    "ko_kr_f2": 118,
+    "ko_kr_f3": 118,
+    "ko_kr_f4": 118,
+    "nl_nl_f0": 131,
+    "nl_nl_f1": 131,
+    "nl_nl_f2": 131,
+    "nl_nl_f3": 131,
+    "nl_nl_f4": 130,
+    "pl_pl_f0": 113,
+    "pl_pl_f1": 113,
+    "pl_pl_f2": 112,
+    "pl_pl_f3": 112,
+    "pl_pl_f4": 112,
+    "pt_pt_f0": 121,
+    "pt_pt_f1": 121,
+    "pt_pt_f2": 121,
+    "pt_pt_f3": 121,
+    "pt_pt_f4": 120,
+    "ru_ru_f0": 108,
+    "ru_ru_f1": 108,
+    "ru_ru_f2": 108,
+    "ru_ru_f3": 108,
+    "ru_ru_f4": 107,
+    "zh_cn_f0": 101,
+    "zh_cn_f1": 101,
+    "zh_cn_f2": 100,
+    "zh_cn_f3": 100,
+    "zh_cn_f4": 100
+   },
+   "core": ">=1.2,<2",
+   "header_title": "Multilingual and Cross-Lingual Intent Detection from Spoken Data",
+   "media_gb": 0.626,
+   "name": "minds14_intent",
+   "obtain": "auto",
+   "path": "benchmarks/minds14_intent",
+   "protocol_hash": "1ca94892f5fbc4d76db4a062f1622a6c80804da189cdd1e67af12fbf37e0da51",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "7310f7f583a2b431bfb3601e3c2a172b05443af9",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/minds14_intent",
+     "protocol_hash": "1ca94892f5fbc4d76db4a062f1622a6c80804da189cdd1e67af12fbf37e0da51",
+     "protocol_version": 1,
+     "tree": "f742b2224385bb0d286d339d266cb8f56d01d9b9"
+    }
+   ],
+   "scorer": "minds14_intent",
+   "title": "MInDS-14 spoken intent detection (MAEB's 12 languages, 5 folds each, 14 e-banking intents, 6 951 clips)"
   },
   "nsynth": {
    "aliases": [],
@@ -1242,6 +1461,37 @@
    "scorer": "vggss_loc",
    "title": "VGG-SS training-free sound-source localization (cIoU@0.5, AUC on heatmaps)"
   },
+  "vocal_imitations": {
+   "aliases": [],
+   "capability": [
+    "audio"
+   ],
+   "clips": {
+    "fold00": 1867,
+    "fold01": 1867,
+    "fold02": 1867
+   },
+   "core": ">=1.2,<2",
+   "header_title": "Vocal Imitation Set: a dataset of vocally imitated sound events using the AudioSet ontology",
+   "media_gb": 3.376,
+   "name": "vocal_imitations",
+   "obtain": "auto",
+   "path": "benchmarks/vocal_imitations",
+   "protocol_hash": "4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f",
+   "protocol_version": 1,
+   "revisions": [
+    {
+     "commit": "0e8cd002ec97939368cd3b88dd2e1daaaba0efb6",
+     "core": ">=1.2,<2",
+     "path": "benchmarks/vocal_imitations",
+     "protocol_hash": "4e797c6861439c2e5ad2c0844b9e3c8e24a9d1f8062e0f6ef92063d671ae9f1f",
+     "protocol_version": 1,
+     "tree": "40b20e84c6ac34df7a6b20b982388a96dbc0a710"
+    }
+   ],
+   "scorer": "clf",
+   "title": "Vocal Imitation Set, which sound an imitation imitates (HEAR 2021 vocal_imitation, 302 classes, 3-fold CV, mean mAP)"
+  },
   "voxlingua107": {
    "aliases": [],
    "capability": [
@@ -1277,6 +1527,6 @@
   }
  },
  "catalog_version": 1,
- "commit": "cf9a8ed660d19de4a64e9bc7828639a186408026",
+ "commit": "74f66ec577d25e04ad1e044f1190592d72f41a47",
  "repo": "Bizilizi/yavih"
 }
