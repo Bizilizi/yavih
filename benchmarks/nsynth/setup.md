@@ -25,6 +25,13 @@ PY=python yavih bench prepare nsynth 03   # 5 000 wav headers (64 000 frames, 16
 yavih bench prepare nsynth 04       # make_manifest.py --check from the staged examples.json, then bench verify
 ```
 
+A tree that is already staged in this layout (`<media_root>/nsynth-<split>/audio/` with the 5 000 wavs and
+`nsynth-<split>/examples.json`; a shared read-only copy included): set `media_root` to it, skip steps 01 and 02, and
+run steps 03 and 04, which compare and write nothing into the data root or the folder (step 04 runs `--check` by
+default; the census and the data status go under `$YAVIH_HOME`). Steps 03 and 04 read the three `examples.json`: a
+staged tree without them can be checked only with `yavih bench verify nsynth --census` (presence, headers and a
+decode sample of the listed wavs), or after step 02 extracts them into a writable root.
+
 * Sizes: 25.2 GB of archives (the download; keep or delete them after step 02), then 0.64 GB of staged wavs
   (5 000 × 128 044 B) and the three `examples.json` (train 270 MB). Budget about 26 GB of disk while staging.
 * Time: the downloads ran at about 40 MB/s here (about 11 minutes); step 02 reads every archive once
