@@ -198,6 +198,10 @@ probes every cell, about 20 minutes at 35 cells/s on a busy network file system)
   bin centres between two frames. The isolation gate's lossless copy has other timestamps, so a time near the
   midpoint of two frames can decode the neighbouring frame there, and `video_seg` fails `E_MODALITY_LEAK` although
   the bridge reads no audio.
+- Caution, sample rates: the original track is stored at its own rate (44.1 or 48 kHz) and the perturbed wav at 16 kHz
+  (16 or 22.05 kHz for the timbre pairs). A front end that is not invariant to the rate (one that takes each clip at its
+  stored rate) may tell the original from the perturbed audio by the rate alone, whatever the content; resampling
+  both to the model's rate keeps the rate out of the comparison.
 - Embed every complete segment of each stream on its own clock and never align, cut or pad one stream to another:
   the shorter, shifted or sped-up copy IS the test. An `edited_seg` cut to the video's length, or a `video_seg`
   limited to the edited audio's span, scores something else.
