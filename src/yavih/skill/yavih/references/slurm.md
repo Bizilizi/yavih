@@ -64,7 +64,8 @@ bridges:
 `profile.describe` fails the schema, or the profile records no passed hard checks. A profile that
 already misses the output contract yields a plan-time `not_applicable` probe unit, no extracts.
 `yavih plan smoke yavih-bench/matrices/<model>.yaml --out $R/_plans/<model>-smoke.jsonl` plans the smoke run first (the few rows each benchmark names for it, under
-`<out>-smoke`, results never stored, report rows marked partial).
+`<out>-smoke`, results never stored, report rows marked partial). Its extract units ask the full run's `mem_gb`
+(`16 + 4 · cpus`: memory follows the model and the decode workers, not the row count); only `minutes` shrink.
 
 ## Resources per unit → sbatch
 

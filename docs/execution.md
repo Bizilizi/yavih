@@ -343,7 +343,12 @@ rows make a smoke run is the benchmark's knowledge, not the caller's.
   twenty rows; a metric that fails for any other reason refuses the result, on a smoke run too;
 - everything lives under the separate runs root `<out>-smoke`, with its own `_report/`, and the unit ids are
   derived from the full run's ids: a smoke run shares nothing with the full run, and the full plan of the same
-  matrix later starts from nothing.
+  matrix later starts from nothing;
+- **the same `needs` per unit, but the minutes.** A smoke extract unit loads the same model and decodes with the
+  same `cpus − 1` workers as a full one, and memory follows those, not the row count: its `mem_gb` is the full
+  formula's `16 + 4 · cpus` (36 at `cpus: 5`), which yavih cannot shrink without knowing the model's size. Only
+  `minutes` scale with the rows. `plan run --local` does not read `needs`; on a scheduler, the sbatch `--mem`
+  line may ask less for the smoke run of a small model, or the matrix's `cpus` can be lowered.
 
 ### Capped runs: `plan build --sample N` (deprecated)
 
