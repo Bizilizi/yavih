@@ -256,7 +256,7 @@ output_contract:
 external: []
 
 protocol:
-  clip_seconds: null            # clips vary from 1.37 to 67.9 s; MAEB hands each model the whole clip
+  clip_seconds: null            # clips vary from 1.37 to 67.9 s; the task sets no length, each MAEB model wrapper decides it
   train_draw: null              # uncapped: each (language, fold) probe trains on every row of the four other folds of its language
   views: none
 
@@ -278,6 +278,6 @@ metrics:
     - "The probe's schedule is the folder's: batch 32, at most 100 epochs, patience 10, lr chosen among 3e-5, 1e-4 and 3e-4 by the loss on the selection rows. A fit has about 350 to 500 training rows, and the core clf schedule (batch 256, 30 epochs, one lr) leaves it untrained."
     - "There are no speaker ids: a speaker's other requests may sit in other folds of the same language (MAEB's folds ignore speakers, like these)."
     - "The paper (Gerz et al. 2021) scored an ASR-plus-text-encoder cascade on three unpublished random 60/40 splits per language, with en-AU and en-US: not comparable."
-    - "Audio is 8 kHz telephone speech (G.711 mu-law). MAEB resamples it to each model's rate with torchaudio's Resample and feeds the whole clip; here that is the bridge template's default, declared per model."
+    - "Audio is 8 kHz G.711 mu-law. The task sets no clip length: MAEB resamples each clip to the model's rate (torchaudio's Resample at its defaults) and each model's wrapper decides the length it encodes (wav2vec2: the whole clip; Whisper: the first 30 s, which cuts 349 clips). The bridge declares both; the template's default is the whole clip, MAEB's wav2vec2 wrapper's choice."
 
 readout_params: {}

@@ -26,12 +26,14 @@ What the reader hands you per sample (setup.md "Input contract"):
 * Folds: the extractor runs this bridge once per split ``"cs_cz_f0"`` … ``"zh_cn_f4"`` (12 languages × 5 folds) and
   60 probes reuse the features; your features must not depend on the split or on the batch a clip lands in.
 
-The defaults here are MAEB's handling of the task (mteb @ 9ce1378a8cc2c92d68a8caf54f138f79de02cba7): every model
-gets the whole clip (no cut, no padding; ``TEMPORAL = {"rule": "full", "max_s": None, "pad_to_s": None}``),
-resampled to the model's rate per clip with ``torchaudio.transforms.Resample(orig_freq, new_freq)`` at its defaults
-(``mteb/models/modality_collators.py`` ``AudioCollator.resample_audio``), and MAEB's wrappers mean-pool the last
-hidden state over the clip's frames (``mteb/models/model_implementations/wav2vec2_models.py``). Here the frames of
-the whole clip are average-pooled into ``n_tokens`` equal time bins (``N = n_tokens``; ``n_tokens=1`` is MAEB's mean
+The defaults here follow MAEB (mteb @ 9ce1378a8cc2c92d68a8caf54f138f79de02cba7). The task sets no clip length:
+each model's wrapper decides the length it encodes (``max_audio_length_seconds``: its wav2vec2 wrapper the whole
+clip, its Whisper wrapper the first 30 s). The default here is the wav2vec2 wrapper's whole clip (no cut, no padding;
+``TEMPORAL = {"rule": "full", "max_s": None, "pad_to_s": None}``), resampled to the model's rate per clip with
+``torchaudio.transforms.Resample(orig_freq, new_freq)`` at its defaults (``mteb/models/modality_collators.py``
+``AudioCollator.resample_audio``, which also truncates when a wrapper sets a cap), and MAEB's wrappers mean-pool
+the last hidden state over the clip's frames (``mteb/models/model_implementations/wav2vec2_models.py``). Here the
+frames of the whole clip are average-pooled into ``n_tokens`` equal time bins (``N = n_tokens``; ``n_tokens=1`` is MAEB's mean
 pooling). These are model-side choices, not the protocol: change them (and declare them) when your model's own
 recipe differs.
 
@@ -81,7 +83,7 @@ class Minds14IntentBridge(Bridge):
     #   {"rule": "span", "start_s": "centre", "length_s": 10.0, "pad": "zeros"}   a centred 10 s cut
     #   {"rule": "custom", "description": "..."}            anything else: a legitimate opt-out,
     #                                                       noted by validate (N_RULE_CUSTOM), never penalized
-    TEMPORAL: dict = {"rule": "full", "max_s": None, "pad_to_s": None}   # TODO: MAEB's whole clip by default
+    TEMPORAL: dict = {"rule": "full", "max_s": None, "pad_to_s": None}   # TODO: the whole clip by default (MAEB's wav2vec2 wrapper)
 
     def __init__(self, bench: Any, args: dict | None = None) -> None:
         super().__init__(bench, args)

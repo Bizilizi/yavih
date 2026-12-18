@@ -76,13 +76,15 @@ resampled, trimmed, padded or normalized.
   `bytes`, from the site census (`$YAVIH_HOME/media_info/minds14_intent-<manifest_hash12>.jsonl.gz`) or a live
   header probe. `duration_s` and `n_samples` differ from clip to clip.
 * Facts (`meta["facts"]`): none. `protocol.clip_seconds` is null: the clips have no common length.
-* Materialization: none. MAEB hands each model the whole clip, resampled to the model's rate; here the bridge does
-  that and declares it (the template's defaults are MAEB's).
+* Materialization: none. The task sets no clip length: MAEB resamples each clip to the model's rate with torchaudio's
+  `Resample` at its defaults, and each model's wrapper decides the length it encodes (its wav2vec2 wrapper the whole
+  clip, its Whisper wrapper the first 30 s). Here the bridge does both and declares them (the template's default is
+  the whole clip, MAEB's wav2vec2 wrapper's choice).
 * Splits: each manifest `split` value `<lang>_f<k>` (`cs_cz_f0` … `zh_cn_f4`, 97 to 140 rows) is read as its own
   split; features must not depend on the split or the batch. The transcriptions in PolyAI's csvs are never handed
   over.
 * The bridge decides and declares in `describe()["input"]["audio"]` (recorded with every number): the temporal
-  rule (`full` alone = the whole clip, MAEB's; `full` with `max_s` = a cap; `span` = a cut; `custom` = anything else),
+  rule (`full` alone = the whole clip, MAEB's wav2vec2 wrapper's; `full` with `max_s` = a cap; `span` = a cut; `custom` = anything else),
   the resampler and target rate, the front end, the normalization constants with their source, and the decoder. It
   reports per clip `used = {"audio": {"samples": [[lo, hi]], "pad": [left, right]}}` in native-rate (8 kHz) samples.
 
