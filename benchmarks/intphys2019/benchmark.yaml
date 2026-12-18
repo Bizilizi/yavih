@@ -1,0 +1,194 @@
+# yavih benchmark folder — IntPhys 2019 intuitive physics, violation of expectation (schema 3). Values under `manifest`
+# and `budget.clips` are written by make_manifest.py; `make_manifest.py --check` re-derives them.
+schema_version: 3
+name: intphys2019
+aliases: []
+title: IntPhys 2019 intuitive physics (dev set; a model's own surprise on matched possible vs impossible movies, V-JEPA relative accuracy)
+capability: [visual, temporal]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+header:
+  name: IntPhys 2019
+  title: "IntPhys 2019: A Benchmark for Visual Intuitive Physics Understanding"
+  venue: "Riochet et al. · TPAMI 2022"
+  abstract: >-
+    Rendered scenes in matched quadruplets: two possible movies and two impossible ones in which objects pop in or
+    out of existence, change shape, or teleport behind an occluder. Without training, a model's own surprise, its
+    error at predicting the movie, should be lower for each possible movie than for its matched impossible one.
+  chips: ["video", "possible vs impossible", "360 movies", "training-free surprise", "v", "relative accuracy"]
+core: ">=1.1,<2"   # the yavih core releases that can load and score this folder; not hashed
+scorer: intphys2019
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release.
+    invalidates: false
+    protocol_hash: 7ce2d33202c871d0dde27348c1ad599a0158e234ad7d9fb40f0a76699e74c9cf   # recorded, outside the hashed payload; `yavih bench lint` checks it
+    input_hash: 616236520482f83f9a7d8567c30448852361b7674d85b4d9864f5a6a257ff0a2
+
+source:
+  kind: public_url
+  urls:
+    - https://intphys.cognitive-ml.fr/download.html
+    - https://download-intphys.cognitive-ml.fr/dev.tar.gz
+    - https://download-intphys.cognitive-ml.fr/starting_kit.zip
+    - https://arxiv.org/abs/1803.07616
+    - https://github.com/facebookresearch/jepa-intuitive-physics
+  licence: >-
+    CC BY 4.0: the download page says "This dataset is released under the Creative Commons Attribution 4.0
+    International License". The starting kit's score.py (copied into intphys_score.py) states no licence; the V-JEPA
+    evaluation code copied into vjepa_metrics.py is CC BY-NC 4.0.
+  revision: "dev.tar.gz of 2019-10-05, md5 6a72715007f2f3b0e9546bfa8d8fc39b"
+  bytes: 3203229667
+  sha256:
+    "dev.tar.gz": 441eebe09f6583a18dbcd9d2b6c6b5667c66bac99e3875622e0768dc22e16a0a
+    "starting_kit.zip": e37aaf7da006b7657ae03f06c9ada88b9ac3f3b79bc88c7782390fa6d4c58569
+  notes: >-
+    The labelled dev set of the IntPhys 2019 challenge (blocks O1 object permanence, O2 shape constancy, O3
+    spatio-temporal continuity; 30 quadruplets each), one archive on CoML's own download server (the md5 the download
+    page lists). The archive holds 100 PNG frames per movie plus depth, masks and status.json; it extracts to dev/
+    (3.1 GB). The test set (3 x 1 080 quadruplets, 108 GB) has hidden labels and is scored only on the challenge
+    server; the 15 000 training movies (140 GB) are possible-only and not needed by this training-free protocol.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "prepare/01_download.sh fetches dev.tar.gz from CoML's download server anonymously over HTTPS (3.2 GB, md5 and sha256 checked); 02 extracts it, 03 encodes each movie losslessly"
+budget:
+  clips: {dev: 360}
+  media_gb: 2.36   # the 360 lossless videos the rows read (video/, 2 358 206 696 bytes), measured on the staged copy; the extracted archive (dev/, 3.1 GB) and the download (3.2 GB) come on top during prepare
+  extract_min_per_1k_clips_ref: 3.6   # TODO: measure with a real predictive model on a GPU; 3.6 is a lower bound: a CPU copy-last-frame toy bridge took 77 s for the 360 movies (4 decode workers)
+  probe_minutes_ref: {intphys2019: 0.1}   # measured: the folder scorer on all 360 movies, 5.7 s wall on CPU (features of a [5, 17] toy bridge; the cost does not depend on the model)
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 1ce20618a42ab66d50bdfe25e778dda5b4c1c89ab8be03669a8c101fd58c443e
+  classes: null
+  classes_sha256: null
+  key: clip_id
+  label:
+    column: null
+    kind: none
+  columns:
+    block: {type: str, role: extra}
+    quadruplet: {type: str, role: extra}
+    movie: {type: int, role: extra}
+    possible: {type: int, role: extra}
+    pair: {type: str, role: extra}
+    breaking_point: {type: int, role: extra}
+    rel_frames: {type: str, role: extra}
+    rel_video: {type: str, role: media, stream: video}
+  upstream:
+    source: "dev.tar.gz of the IntPhys 2019 download page (https://download-intphys.cognitive-ml.fr/dev.tar.gz): the status.json labels and the scene frames of its 360 movies"
+    sha256: 441eebe09f6583a18dbcd9d2b6c6b5667c66bac99e3875622e0768dc22e16a0a
+    rows: 360
+    note: >-
+      One row per movie, 90 quadruplets (30 per block O1, O2, O3) of two possible and two impossible movies. Labels
+      from each movie's status.json (the archive is shuffled within each quadruplet); pairs from V-JEPA's get_matches
+      on the breaking points (metadata sha256 2c5ab6ef46cde6f63c4b1ca8d36f2f8898cdd1dc2588c99f98ef6f0cfdc1f637). The
+      starting kit's dev/reference.txt names other scenes and is not used.
+    upstream_files:
+      "dev.tar.gz": 441eebe09f6583a18dbcd9d2b6c6b5667c66bac99e3875622e0768dc22e16a0a
+    curation:
+      total_upstream: 360
+      per_split:
+        dev: {listed: 360, staged: 360, missing: 0}
+      excluded: {}
+
+splits:
+  train: []
+  eval: [dev]
+  floor: []
+  folds: null
+  unused: []
+  min_eval_coverage: 0.95
+
+fields:
+  video:
+    storage: file
+    kind: video
+    media_column: rel_video
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/intphys2019"
+      description: "raw/dev.tar.gz (the download); dev/{O1,O2,O3}/<scene>/<movie>/ (the extracted archive: scene/ PNG frames, depth/, masks/, status.json); video/{O1,O2,O3}/<scene>/<movie>.mkv (the lossless videos prepare/03_materialize.py writes, the handed-over files)"
+  tar_index: null
+  derived: {}
+
+input_contract:
+  handed_over:
+    video: >-
+      the movie's 100 rendered frames (288 x 288 RGB, the archive's scene/ PNGs) as one lossless FFV1 video in
+      Matroska at 15 fps (6.67 s), decoded pixel-identical to the PNGs; no depth, masks or labels
+  info:
+    video: [duration_s, fps, n_frames, width, height, container, bytes]
+  facts: []
+  materialize:   # the pin is the recipe; every output is verified pixel for pixel against its PNGs (prepare/03_materialize.py)
+    kind: png_frames_to_ffv1
+    source_column: rel_frames
+    output_column: rel_video
+    fps: 15
+    frames: 100
+    tool:
+      name: ffmpeg
+      version_pin: "6.1.1-3ubuntu5"
+      # command = ["ffmpeg", *args]; {frames} = <media_root>/<rel_frames>, {out} = the output file
+      args: ["-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-framerate", "15", "-start_number", "1",
+             "-i", "{frames}/scene_%03d.png", "-map", "0:v:0", "-c:v", "ffv1", "-level", "3", "-g", "1",
+             "-slicecrc", "1", "-pix_fmt", "bgr0", "-map_metadata", "-1", "-fflags", "+bitexact",
+             "-flags:v", "+bitexact", "-an", "{out}"]
+
+output_contract:
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: []
+    streams: []
+    grid: null
+    t_bins: null
+  schema:
+    surprise: {type: array, dtype: [float16, float32], shape: [C, W], stats: true}   # the model's surprise per context setting (C) and sliding window (W, in time order)
+
+external: []
+
+protocol:
+  clip_seconds: null
+  train_draw: null
+  views: none
+
+metrics:
+  headline: rel_acc
+  list: [rel_acc, rel_acc_o1, rel_acc_o2, rel_acc_o3, rel_acc_filtered, rel_acc_max, auroc, auroc_max,
+         lr_o1, lr_o2, lr_o3, la_o1, la_o2, la_o3, lr_mean, la_mean, tie_rate, lr_tie_rate, invalid_rate, n_eval]
+  table: [rel_acc, rel_acc_o1, rel_acc_o2, rel_acc_o3, rel_acc_filtered, lr_mean, la_mean]
+  floors: []
+  controls: []
+  chance: {rel_acc: 0.5, rel_acc_o1: 0.5, rel_acc_o2: 0.5, rel_acc_o3: 0.5, rel_acc_filtered: 0.5, rel_acc_max: 0.5, auroc: 0.5,
+           auroc_max: 0.5, lr_o1: 0.5, lr_o2: 0.5, lr_o3: 0.5, la_o1: 0.5, la_o2: 0.5, la_o3: 0.5, lr_mean: 0.5, la_mean: 0.5}
+  ci:
+    rel_acc_filtered: binomial
+  notes:
+    - "Headline rel_acc = V-JEPA's 'Relative Accuracy (avg)' as its IntPhys figures report it: per block the best of the rows (each of the bridge's C context settings and 'Filtered'), chosen on the same 60 pairs it scores, then the mean over O1-O3. That choice is a selection on the evaluation set: rel_acc_filtered makes no choice; every row is in the run's probe_fit.json (per_row)."
+    - "Chance is 0.5 for one row; the best of C + 1 rows of a model without signal lands above it (V-JEPA's 20 untrained networks score 0.50 to 0.52; six independent rows would give about 0.58). Compare models at equal C."
+    - "A block holds 30 quadruplets = 60 pairs: one pair is 0.017; a block's 95 % CI is about ±0.12, the three-block mean's about ±0.07 (rel_acc_filtered's binomial CI over 180 pairs). The authors meant the dev set for tuning, not detailed comparison."
+    - "Scored as V-JEPA's evaluation does (facebookresearch/jepa-intuitive-physics @ 302a2e8, copied into vjepa_metrics.py): per movie the mean (or max) of its surprise over the windows; a pair is correct iff possible < impossible, strictly (a tie is wrong: tie_rate). Fractions; the paper prints percentages."
+    - "The window mean is taken in float64; V-JEPA's code takes it in float32, where near-equal movies tie and count wrong."
+    - "On V-JEPA's published raw surprises the float64 mean moves 131 of 3 468 per-row values (a relative accuracy by one or two pairs, an AUROC by at most 0.0004), nearly all in its untrained networks (0.51 to 0.53 here against the published 0.50 to 0.52); no relative accuracy of a trained model moves."
+    - "The bridge defines the surprise; V-JEPA's: L1 between predicted and layer-normed target features of the masked future, contexts of 2 to 10 frames in 16-frame windows (stride 2) over frames 0, 2, .., 96 (C = 5, W = 17). One [C, W] shape for every movie."
+    - "lr_* / la_* are the official error rates (starting kit score.py, intphys_score.py; lower is better) per block over its 30 quadruplets, plausibility P = -window mean of the Filtered surprise. L_R compares the summed P of each quadruplet's two possible movies with its two impossible ones, so one large gap can outweigh a wrong pair; rel_acc compares the pairs one by one."
+    - "lr_mean / la_mean are this folder's means over the three blocks; the challenge reports each block."
+    - "L_R counts a quadruplet whose summed plausibilities tie as correct (score.py: `if pos < imp`), the opposite of rel_acc: a constant surprise has lr_* 0.0, the best value, with rel_acc 0.0 and la_* 0.5."
+    - "The IntPhys site (news of 2020-01-27) calls this a bug, corrected on its leaderboard to 0.5; the score.py of the starting kit served today still has it and is copied as it is. lr_tie_rate is the fraction of quadruplets it applies to."
+    - "The kit's visible / occluded split has no source in the dev archive (scenes O1/01 .. O3/30; the kit's dev/reference.txt names other scenes and orders labels the archive contradicts): this folder scores per block only. Labels are the archive's status.json, pairs frozen in the manifest as V-JEPA builds them."
+    - "Low-level change alone scores well above chance: a bridge without a model (it predicts that the last context frame stays: surprise = mean absolute RGB difference of the later frames from it, template windows and contexts, 288 px) measured rel_acc 0.78 (rel_acc_filtered 0.76)."
+    - "V-JEPA's pixel-space variant (vit-l-rope-howto-pixels) has rel_acc 0.59 and its untrained networks 0.50 to 0.52: read a model's number against such baselines, not only against chance."
+    - "Dev-set numbers, as V-JEPA reports them: the hidden test set (3 x 1 080 quadruplets) is scored only on the challenge server and is not in this folder."
+
+readout_params: {}

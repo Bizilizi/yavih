@@ -1,0 +1,18 @@
+schema_version: 1
+figures:
+- id: preview
+  kind: intphys2019_quadruplet
+  split: dev
+  rows:
+  - O1_03_1
+  - O1_03_4
+  - O1_03_3
+  - O1_03_2
+- id: clip
+  kind: motion
+  split: dev
+  rows:
+  - O1_03_2
+  options:
+    start_s: 2.6
+    seconds: 4.0

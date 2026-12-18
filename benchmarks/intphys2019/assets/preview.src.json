@@ -1,0 +1,32 @@
+{
+  "preview_version": 1,
+  "design_version": 1,
+  "figures": {
+    "preview": {
+      "kind": "intphys2019_quadruplet",
+      "split": "dev",
+      "rows": [
+        "O1_03_1",
+        "O1_03_4",
+        "O1_03_3",
+        "O1_03_2"
+      ],
+      "source_sha256": "38f990ca833d54facdcfb893e2a97b5d980c9fa780c48827193d6159c9dd5ed7",
+      "files": {
+        "preview.png": 921042
+      }
+    },
+    "clip": {
+      "kind": "motion",
+      "split": "dev",
+      "rows": [
+        "O1_03_2"
+      ],
+      "source_sha256": "2ef8f1e95128efc95db86cb4ff6445591c93cd1dd2c9ed0d0f31f75d52c27150",
+      "files": {
+        "clip.gif": 671298,
+        "clip.mp4": 236166
+      }
+    }
+  }
+}
