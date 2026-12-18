@@ -34,8 +34,8 @@ weapon fired: each fold holds out one firearm, so every answer is about a gun th
 Seth Cooper and Steven Shaw (Montana State University) recorded the shots on 29 June 2018 in Gallatin County,
 Montana, and published the four raw recordings in 2020, one long 48 kHz, 16-bit file per device, made with a
 recorder app that bypasses the phone's audio processing. Seven firearms were fired in turn, four pistols and three
-rifles, 22 shots in all (four from the first pistol, three from each of the others). The data was released for
-gunshot localization research, without a classification task.
+rifles, 22 shots in all (four from the first pistol, three from each of the others). The release describes the
+recordings and the four positions and defines no task.
 
 HEAR 2021 defined the task: it finds the 22 shots on microphone 1 with the authors' own onset rule, cuts a 1.5 s
 clip from just before each shot out of all four aligned recordings, and labels each clip with its microphone, giving
