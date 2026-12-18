@@ -79,12 +79,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "0a3e81a314cf6e24c35962bf601004d154130a30",
      "core": ">=1.1,<2",
      "path": "benchmarks/av_syncbench",
      "protocol_hash": "00c04d59158f537d0099886843bb72cb1d47c6ac33bf9d380c6457c4aa7e6741",
      "protocol_version": 1,
-     "tree": "e92cbcf638efd25dcbf474eb5d66a28edcb24985"
+     "tree": "c7a558984cdbb0e552335a4e41b08d43149f0863"
     }
    ],
    "scorer": "av_syncbench",
@@ -174,12 +174,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "8fd00fbf94cedabdf6e173eda50e1b202fd75c2e",
      "core": ">=1.1,<2",
      "path": "benchmarks/avrobustbench",
      "protocol_hash": "adf7bf5a9796ad06f030f2e1e8c1b11cde4c64b37bc6706b4221b52efaac585e",
      "protocol_version": 1,
-     "tree": "e06b2c8edeb0451f13c8f286a6f008aa51834f92"
+     "tree": "c3c21f18449f6d0aa12e10f8957fa6e9d7be407a"
     }
    ],
    "scorer": "clf",
@@ -303,12 +303,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "6aa0e0f39496296456a0e6c96700e38b326569de",
+     "commit": "3b68cd1f25486fbabe556ebc943823c58cb0a34f",
      "core": ">=1.1,<2",
      "path": "benchmarks/crema_d",
      "protocol_hash": "ea847aba46af54bf055ff5c1ccd9250a240f431e159a13b09fbbbb2327f51d2a",
      "protocol_version": 1,
-     "tree": "e646dd2be9f411960ae84cc719e31c570962b588"
+     "tree": "686bb6c067a7cae7f89bb637d6cb4a402f9f2a82"
     }
    ],
    "scorer": "clf",
@@ -366,12 +366,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "7f4a0ee341acc4963939cd59ca9db006d33515eb",
      "core": ">=1.1,<2",
      "path": "benchmarks/diving48",
      "protocol_hash": "c2ff5186381048b0192098535f14618f77ea1bbba275327f7c580b40b559e4ea",
      "protocol_version": 1,
-     "tree": "c393ae0a4c2e5cd41762cdbe536f0b1846da4fc9"
+     "tree": "99512afb5c0cd97c1fdea2c764dd82e27bd5ab02"
     }
    ],
    "scorer": "clf",
@@ -757,12 +757,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "9b0dcdf01a2aa3b35a88348f093f7ddbb19f0714",
      "core": ">=1.1,<2",
      "path": "benchmarks/llp_avvp",
      "protocol_hash": "a5b67ef7fcaf8db327290859e376baa115fb46a578fc6269aba239cbd3387ec7",
      "protocol_version": 1,
-     "tree": "c57f5ca132061501499f46e8ff85a473f0315938"
+     "tree": "d468ba7faaa269033b0e1790717fc3e37d0174c0"
     }
    ],
    "scorer": "llp_avvp",
@@ -905,12 +905,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "c55239c95dd77c6e1a6c9f28e570d4ba7130bef6",
      "core": ">=1.1,<2",
      "path": "benchmarks/nsynth",
      "protocol_hash": "71120de04f058f8875c1711f9849fa33543dcad5fce4e384391962c69e1d1c1a",
      "protocol_version": 1,
-     "tree": "e24336be41107ceae6f8b4d7dccd08f45e9a9d81"
+     "tree": "5ad293a71ad1437a68963719de5e3bb04c838d3f"
     }
    ],
    "scorer": "clf",
@@ -1066,12 +1066,12 @@
    "protocol_version": 1,
    "revisions": [
     {
-     "commit": "d532f8a8510e0a02a6fa9daf1a87067bf0a9cbb8",
+     "commit": "e37ab6ed4b528cbf898ad9433204f91fcdb8aac7",
      "core": ">=1.1,<2",
      "path": "benchmarks/speech_commands",
      "protocol_hash": "086539c3bcce6a4a1d527c81ccff7a853479c3e821fbc139030809dcd18d76ac",
      "protocol_version": 1,
-     "tree": "a4a898203ba788cf67cd07fa4a8a3c37ba6cfc1e"
+     "tree": "ecb1a96134656e50f5a2861dacff1ceeaf4be4fe"
     }
    ],
    "scorer": "clf",
@@ -1527,6 +1527,6 @@
   }
  },
  "catalog_version": 1,
- "commit": "ef6727f51a974ab52ab13c1539fa511d326095c2",
+ "commit": "9b0dcdf01a2aa3b35a88348f093f7ddbb19f0714",
  "repo": "Bizilizi/yavih"
 }
