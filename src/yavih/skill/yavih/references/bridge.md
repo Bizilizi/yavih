@@ -225,8 +225,11 @@ the position part of `E_RULE_MISMATCH`), canaries and the bridge check invarianc
 token's temporal centre as a fraction of ITS stream's `duration_s`; `(y, x)` = its spatial centre
 as fractions of the ORIGINAL frame's height and width, before your resize or crop (AS-20K: the
 stored frame); `-1` = no coordinate on that axis (images have `t = -1`; a token centred in padding
-you added has `t = -1`); all four `-1` = a global token (CLS, pooled). Readouts read tokens where
-they lie in the media, so any frame count, crop or resolution works; `clf` ignores pos.
+you added has `t = -1`); all four `-1` = a global token (CLS, pooled). A token pooled over the whole
+frame (one token per frame) has a time but no spatial point: `(stream, t, -1, -1)`, not the frame's
+centre `0.5`, which would tell a grid or box readout that the token lies in the middle cell. Readouts
+read tokens where they lie in the media, so any frame count, crop or resolution works; `clf` ignores
+pos (`pos_mode = "none"` serves any token set there).
 
 ```python
 grid_pos(T, H, W, stream, t_centres=None, region=(0.0, 0.0, 1.0, 1.0), cls=False)   # float32 [(1 if cls) + T*H*W, 4]
