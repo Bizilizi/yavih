@@ -182,8 +182,8 @@ probes every cell, about 20 minutes at 35 cells/s on a busy network file system)
   L1 to L3, speed 0.80x to 1.25x; then voice timbre and instrument timbre), so the first 20 rows hold one pair of
   each and every prefix of `20 k` rows (`k` up to 229) holds `k` of each. With fewer than 20 rows a group is
   empty, the binomial interval of its accuracy (`acc_timbre`, `acc_instrument_timbre`, ...) has `n = 0`, and the
-  scorer refuses the result with `E_METRICS_INCOMPLETE`. `--sample 32` covers every group; a multiple of 20 keeps
-  the groups balanced.
+  scorer refuses the result with `E_METRICS_INCOMPLETE`. `--sample 32` covers every group, and so does `yavih plan
+  smoke` (the manifest marks no smoke rows, so it reads the first 32); a multiple of 20 keeps the groups balanced.
 - `yavih bridge check <bridge> --bench av_syncbench --synthetic` is refused with `E_SYNTHETIC`: the core's synthetic
   check covers the core scorers only, not this folder's own pairwise scorer. Check the bridge on the staged data
   (`yavih bridge check <bridge> --bench av_syncbench --out <profile>`, the line `plan init` prints); the folder's own
