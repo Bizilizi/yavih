@@ -70,9 +70,10 @@ official code of the suite that defined the task, not usable as a wheel):
   `ExtractMetadata`) and `hearpreprocess/pipeline.py` (file stem, `split_k_folds`) -> `hear_split.py`, called by
   `prepare/02_segment.py` and `make_manifest.py` (prepare time only; `hearpreprocess` needs luigi, librosa and numba);
 * readout: this folder's scorer `gunshot_triangulation` (`eval.py` `SCORER`): yavih's core `clf` attentive probe
-  and driver, trained with HEAR's schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4
-  (hear-eval-kit `heareval/predictions/task_predictions.py` `PARAM_GRID`); HEAR's own MLP and its lr and depth grid
-  search are not used, so the numbers are close to HEAR's, not identical.
+  and driver, trained with HEAR's schedule (one full-batch step per epoch, up to 500 epochs,
+  patience 60 epochs (HEAR's 20 validation checks, one every third epoch)) at lr 1e-4 (hear-eval-kit
+  `heareval/predictions/task_predictions.py` `PARAM_GRID`); HEAR's own MLP and its lr and depth grid search are not
+  used, so the numbers are close to HEAR's, not identical.
 
 Prepare-time tools: `curl`, `md5sum`, `sha256sum`, and a python with `numpy` and `soundfile` for steps 02 and 03
 (the yavih `[media]` extra has them). The bridge decodes with its own stack (the template uses `soundfile`).
@@ -118,8 +119,9 @@ spatial targets (`target_frame: null`). What validate checks on every member: th
 `info` within one sample (`E_RULE_MISMATCH`; a `custom` rule is a legitimate opt-out, noted as `N_RULE_CUSTOM`),
 canaries re-encoded in another batch composition agree within `1e-5` rel-L2 (`E_BATCH_INVARIANCE`), pos in
 `[0, 1] ∪ {-1}`. Eligibility is `clf`'s default. Each fold's probe trains on the six other folds with HEAR's
-schedule (one full-batch step per epoch, up to 500 epochs, patience 20) at lr 1e-4 and chooses its epoch by loss on
-one whole firearm of them (`protocol.holdout_groups: [firearm_id]`).
+schedule (one full-batch step per epoch, up to 500 epochs, patience 60 epochs (HEAR's 20 validation checks, one
+every third epoch)) at lr 1e-4 and chooses its epoch by loss on one whole firearm of them
+(`protocol.holdout_groups: [firearm_id]`).
 
 ```yaml
 shape: fixed

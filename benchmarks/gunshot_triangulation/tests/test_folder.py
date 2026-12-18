@@ -163,11 +163,12 @@ def test_metric_names_resolve(spec: dict):
 
 def test_scorer_is_clf_with_hear_schedule(spec: dict):
     """The folder's scorer is the core ``clf`` driver with hear-eval-kit's PARAM_GRID schedule (500 epochs,
-    patience 20, batch 1024: one full-batch step per epoch) at yavih's lr 1e-4 without a grid."""
+    patience 60 epochs (HEAR's 20 validation checks, one every third epoch), batch 1024: one full-batch step per
+    epoch) at yavih's lr 1e-4 without a grid."""
     import yavih.readouts.clf
 
     sc = _eval().SCORER
-    assert sc.train == dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=20, warmup_fraction=0.0)
+    assert sc.train == dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=60, warmup_fraction=0.0)
     assert sc.driver() is yavih.readouts.clf.run_clf
     assert sc.family == "clf"
     assert list(spec["budget"]["probe_minutes_ref"]) == ["gunshot_triangulation"]

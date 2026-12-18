@@ -4,8 +4,9 @@
 and the same driver (``yavih.readouts.clf.run_clf``) under ``splits.folds`` (one probe per held-out fold, i.e. per
 held-out firearm, trained on the other six; ``protocol.holdout_groups: [firearm_id]`` makes it choose its epoch on
 one whole firearm of those six), trained with HEAR's schedule: one full-batch step per epoch, up to 500 epochs,
-patience 20 (hear-eval-kit ``PARAM_GRID``). What turns the probe's outputs into the number is HEAR's own code,
-copied into ``hear_score.py`` next to this file (hear-eval-kit ``Top1Accuracy`` and ``aggregate_test_results``):
+patience 60 epochs (hear-eval-kit ``PARAM_GRID``: 20 validation checks, one every third epoch). What turns the
+probe's outputs into the number is HEAR's own code, copied into ``hear_score.py`` next to this file (hear-eval-kit
+``Top1Accuracy`` and ``aggregate_test_results``):
 
 * ``top1_acc_mean`` (headline): HEAR's ``top1_acc`` of each held-out fold (argmax of the outputs against the
   one-hot target), then the mean over the seven folds, as HEAR's ``aggregate_test_results`` reports it;
@@ -157,12 +158,13 @@ METRICS: dict[str, MetricSpec] = {
 
 
 # The core ``clf`` scorer under this folder's name, with HEAR's training schedule. Three values change, from
-# hear-eval-kit @ 8559649 heareval/predictions/task_predictions.py PARAM_GRID: max_epochs 500, patience 20 and
-# batch_size 1024 (the whole training set of a fold in one batch, i.e. one optimizer step per epoch). What stays
-# yavih's: the attentive head, AdamW, lr 1e-4 without a grid (HEAR's lr grid is tuned for its MLP; its 3.2e-3 arm
-# does not train this head), the cosine schedule, and selection by loss every epoch (HEAR checks its validation
-# score every third epoch).
+# hear-eval-kit @ 8559649 heareval/predictions/task_predictions.py PARAM_GRID: max_epochs 500, batch_size 1024 (the
+# whole training set of a fold in one batch, i.e. one optimizer step per epoch) and patience 60 epochs (HEAR's
+# patience of 20 counts validation checks, and it validates every third epoch: check_val_every_n_epoch 3). What
+# stays yavih's: the attentive head, AdamW, lr 1e-4 without a grid (HEAR's lr grid is tuned for its MLP; its 3.2e-3
+# arm does not train this head), the cosine schedule, and selection by loss, checked every epoch (HEAR stops and
+# selects on its validation score).
 SCORER: Scorer = dataclasses.replace(
     _clf.SCORER, name="gunshot_triangulation", version=1, module=__name__, family="clf", score=_clf.run_clf,
-    train=dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=20, warmup_fraction=0.0),
+    train=dict(lr=1e-4, lr_grid=(), weight_decay=1e-4, max_epochs=500, batch_size=1024, patience=60, warmup_fraction=0.0),
 )

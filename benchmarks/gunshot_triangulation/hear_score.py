@@ -16,7 +16,8 @@ d_prime, aucroc]``, the first being the task's primary score):
 Not copied: ``MeanAveragePrecision``, ``DPrime`` and ``AUCROC`` (HEAR's secondary scores of the task; they need
 scikit-learn and SciPy, which the probe environment does not have) and HEAR's downstream MLP and its grid search (the
 readout here is yavih's attentive ``clf`` probe, trained with HEAR's schedule: one full-batch step per epoch, up to
-500 epochs, patience 20, at lr 1e-4, selecting its epoch by loss). heareval itself is not imported: its wheel pins
+500 epochs, patience 60 epochs (HEAR's 20 validation checks, one every third epoch), at lr 1e-4, selecting its epoch
+by loss). heareval itself is not imported: its wheel pins
 ``numpy==1.19.2`` and TensorFlow, and ``score.py`` imports torch, ``sed_eval`` and ``dcase_util`` at module scope.
 
 Module scope imports the standard library and numpy only.
