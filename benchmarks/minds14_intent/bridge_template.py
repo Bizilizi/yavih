@@ -16,7 +16,7 @@ repository, commit and file:line it came from; ``describe()["input"]["audio"]`` 
 What the reader hands you per sample (setup.md "Input contract"):
 
 * ``sample.streams["audio"]`` — the ONLY stream, a ``RawStream`` over the stored MInDS-14 wav: ``path``,
-  ``bytes()``, ``open()`` (seekable; soundfile reads it). It is 8 kHz telephone speech stored as G.711 mu-law
+  ``bytes()``, ``open()`` (seekable; soundfile reads it). It is 8 kHz speech stored as G.711 mu-law
   (soundfile decodes it to float). Nothing is decoded, resampled, trimmed or padded for you.
 * ``stream.info`` (guaranteed keys): ``duration_s`` (1.37 to 67.9 s, median 8.3 s; it varies per clip),
   ``sample_rate`` 8000, ``n_samples``, ``channels`` 1, ``container`` "wav", ``bytes``. Use these facts, never a

@@ -18,7 +18,7 @@ header:
     Short 8 kHz recordings of crowd-sourced customer requests to an e-banking assistant, such as asking for a card to be
     frozen, each labelled with one of 14 intents. MAEB evaluates 12 language varieties: a model names the intent of
     a clip, with five-fold cross-validation inside each language.
-  chips: ["audio · 8 kHz telephone speech", "14-way intent classification", "12 languages × 5 folds", "6 951 clips", "accuracy, mean over languages"]
+  chips: ["audio · 8 kHz mu-law speech", "14-way intent classification", "12 languages × 5 folds", "6 951 clips", "accuracy, mean over languages"]
 scorer: minds14_intent
 protocol_version: 1
 changelog:

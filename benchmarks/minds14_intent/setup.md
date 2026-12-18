@@ -140,7 +140,7 @@ marked rows (three per split) before the full run.
 
 ## Gotchas
 
-* **8 kHz telephone audio.** A 16 kHz model needs every clip resampled (per clip, deterministic, declared);
+* **8 kHz audio.** A 16 kHz model needs every clip resampled (per clip, deterministic, declared);
   MAEB uses `torchaudio.transforms.Resample` at its defaults. Feeding 8 kHz samples as 16 kHz passes validation and
   ruins the features.
 * **Mu-law, not PCM.** The wavs are G.711 mu-law; `soundfile` (libsndfile) decodes them to float. A decoder that
