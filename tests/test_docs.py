@@ -90,6 +90,25 @@ def test_every_cli_command_is_documented() -> None:
     assert not missing, f"docs/cli.md does not document: {missing}"
 
 
+def test_every_cli_command_is_listed_in_its_group_help() -> None:
+    """argparse lists a subcommand in its group's ``--help`` only when the subcommand has a ``help`` text."""
+    from yavih.cli import build_parser
+
+    def walk(parser: argparse.ArgumentParser, prefix: tuple[str, ...] = ()) -> list[str]:
+        out: list[str] = []
+        for action in parser._actions:
+            if isinstance(action, argparse._SubParsersAction):
+                listed = {a.dest for a in action._choices_actions}
+                for name, sub in action.choices.items():
+                    if name not in listed:
+                        out.append(" ".join((*prefix, name)))
+                    out.extend(walk(sub, (*prefix, name)))
+        return out
+
+    hidden = walk(build_parser())
+    assert not hidden, f"subcommands without help (absent from their group's --help): {hidden}"
+
+
 def test_exit_codes_and_envelope_are_documented() -> None:
     from yavih import cli
 
