@@ -64,10 +64,12 @@ and checked by step 04 (exit 2 on a mismatch; `--allow-version-drift` runs anywa
 
 - **ffmpeg `4.4.2-0ubuntu0.22.04.1`** with **libx264 `core 163 r3060 5db6aa6`** (Ubuntu 22.04's `apt install
   ffmpeg`), **ImageMagick `6.9.11-60`** (`libmagickwand-6.q16-6`, what Wand loads).
-- Python, in the yavih environment: `pip install opencv-python-headless==4.11.0.86 scikit-image==0.25.2 Wand==0.6.13`
-  on top of yavih's own numpy 2.4.6, torch 2.3.1, torchaudio 2.3.1, torchvision 0.18.1, scipy 1.17.1, pillow 11.2.1,
-  soundfile 0.13.1 (`tool.python`), plus PyAV for the verification. The authors pinned opencv-python 4.11.0.86,
-  scikit-image 0.25.2, pillow 11.2.1 and Wand 0.6.13 too.
+- Python, in a prepare environment of its own (not the model's, whose torch is its own): a venv with every
+  `tool.python` pin, `pip install numpy==2.4.6 torch==2.3.1 torchaudio==2.3.1 torchvision==0.18.1 scipy==1.17.1
+  pillow==11.2.1 soundfile==0.13.1 opencv-python-headless==4.11.0.86 scikit-image==0.25.2 Wand==0.6.13 av pyyaml`
+  and `pip install --no-deps yavih`; run the steps with that venv's `yavih` (`<venv>/bin/yavih bench prepare
+  avrobustbench 04 -- …`). PyAV is for the verification. The authors pinned opencv-python 4.11.0.86, scikit-image
+  0.25.2, pillow 11.2.1 and Wand 0.6.13 too.
 
 ## Input contract
 
