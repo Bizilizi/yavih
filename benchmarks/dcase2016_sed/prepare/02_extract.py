@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""dcase2016_sed step 2/3: extract the 72 mixtures (18 development + 54 public-test scenes) and their annotations.
+"""dcase2016_sed step 2/3: extract the 72 mixtures (18 development + 54 public-test) and their annotations.
 
     yavih bench prepare dcase2016_sed 02                 # root = $(yavih config get dcase2016_sed.media_root)
     ROOT=/path/to/datasets/dcase2016_sed yavih bench prepare dcase2016_sed 02

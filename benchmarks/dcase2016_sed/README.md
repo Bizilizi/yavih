@@ -58,8 +58,8 @@ dropped. Split, readout, decoding and scores are copied from HEAR's code ([hear-
 [hear-eval-kit](https://github.com/hearbenchmark/hear-eval-kit)) and sed_eval ([sed_eval](https://github.com/TUT-ARG/sed_eval))
 into the folder.
 
-Not this benchmark: the 2016 challenge's own setup (training on the isolated samples and the development scenes,
-testing on the 54 public-test scenes, ranked by the segment error rate); DCASE 2016 task 3 (real-life recordings);
+Not this benchmark: the 2016 challenge's own setup (training on the isolated samples and the development mixtures,
+testing on the 54 public-test mixtures, ranked by the segment error rate); DCASE 2016 task 3 (real-life recordings);
 and later DCASE detection tasks scored with PSDS.
 
 ## Reference numbers

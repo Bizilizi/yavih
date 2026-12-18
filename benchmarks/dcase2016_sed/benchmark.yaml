@@ -22,7 +22,7 @@ header:
   title: "Sound Event Detection in Synthetic Audio: Analysis of the DCASE 2016 Task Results"
   venue: "Lafay, Benetos & Lagrange · WASPAA 2017"
   abstract: >-
-    72 two-minute office scenes, synthesised from isolated recordings of 11 sound classes (door slams, coughs,
+    72 two-minute office recordings, synthesised from isolated recordings of 11 sound classes (door slams, coughs,
     speech, keys and others) over background noise. A model marks when each sound starts; HEAR 2021 scores the
     onsets within 200 ms with sed_eval's event-based F-measure.
   chips: ["audio", "sound event detection", "72 mixtures of 120 s", "11 classes", "HEAR 2021 split 44 / 14 / 14", "onset F-measure"]
@@ -181,7 +181,7 @@ metrics:
   notes:
     - "Fractions in [0, 1], as HEAR reports them. event_onset_200ms_fms: sed_eval's event-based F-measure, onsets only, 200 ms collar, micro over all events of the 14 test files; segment_1s_er: the segment-based error rate on 1 s segments (lower is better; DCASE 2016's ranking metric)."
     - "Floor (no event predicted; no class is active 5 % of the time): event_onset_200ms_fms 0, segment_1s_er 1.0. Reference events as frames at a 50 ms hop, decoded the same way: event_onset_200ms_fms 0.998, segment_1s_er 0.058 on test. An AST-shaped ViT-B with random weights (50 ms hop) reaches 0.50 / 0.53: a score near it says little about pretraining."
-    - "Readout: HEAR's frame-wise MLP (FullyConnectedPrediction: 1 or 2 hidden layers of 1024, BatchNorm, dropout 0.1, sigmoid, BCE), its first 8 grid points (seed 42 shuffle), Adam, batch 1024, validation every 10 epochs, patience 20, up to 500 epochs; the best grid point and its postprocessing (250 ms median filter; events of 125 or 250 ms at least; threshold 0.5) chosen on valid."
+    - "Readout: HEAR's frame-wise MLP (FullyConnectedPrediction: 1 or 2 hidden layers of 1024, BatchNorm, dropout 0.1, sigmoid, BCE), its first 8 grid points (seed 42 shuffle), Adam, batch 1024, validation every 10 epochs, patience 20, up to 500 epochs; the best grid point and its postprocessing (250 ms median filter; threshold 0.5; events of at least 125 or 250 ms) chosen on valid."
     - "Frames: each audio token is one frame at t x duration_s (ms, rounded to 0.01); tokens at the same time are averaged. The median filter spans round(250 ms / hop) frames, so the bridge's hop changes the decoding: HEAR asks for a hop of at most 50 ms."
     - "Copied from HEAR as it is: the train loader never shuffles (split_name is a list, so its shuffle test is false): files in the Random(0) order of HEAR's memmap, frames in time order, every epoch."
     - "The folder's choices where HEAR's code cannot be followed: a NaN validation or test F-measure (no event predicted) is read as 0 (HEAR zeroes it for its postprocessing choice only; under HEAR, PyTorch Lightning's early stopping ends that grid point at a NaN validation score, and a NaN test score is reported as NaN); each grid point is seeded seed x 100 + its index (HEAR seeds once with 42)."
