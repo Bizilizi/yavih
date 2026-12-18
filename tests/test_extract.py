@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import yaml
 
 from test_extract_fixtures import (
     INPUT_HASH,
@@ -1398,6 +1399,13 @@ def test_bridge_check_synthetic_stands_in_for_the_benchmark(tmp_path: Path, monk
     monkeypatch.setenv("YAVIH_DATA__REALBOX__MEDIA_ROOT", str(tmp_path / "staged-elsewhere"))
     prof = bridge_check(bridge=Probe, bench=str(real), n=3, synthetic=True, decode_workers=1)
     assert prof["status"] == "ok" and prof["synthetic"] is True and prof["n"] == 3
+    # a second root of the real benchmark, configured for it, is valid configuration under --synthetic too
+    spec = yaml.safe_load((real / "benchmark.yaml").read_text(encoding="utf-8"))
+    spec["data"]["roots"]["second_root"] = {"default": str(tmp_path / "second"), "description": "a second root"}
+    (real / "benchmark.yaml").write_text(yaml.safe_dump(spec, sort_keys=False), encoding="utf-8")
+    monkeypatch.setenv("YAVIH_DATA__REALBOX__SECOND_ROOT", str(tmp_path / "second-staged-elsewhere"))
+    prof = bridge_check(bridge=Probe, bench=str(real), n=3, synthetic=True, decode_workers=1)
+    assert prof["status"] == "ok" and prof["synthetic"] is True
 
 
 @pytest.mark.parametrize("name", ["esc50", "k400", "in1k", "vggsounder", "ave", "nyuv2_depth"])

@@ -596,7 +596,9 @@ A failed hard check exits 2 and writes no profile. A check the bridge waives in 
 A second instance that describes itself differently stays `E_RERUN_DRIFT` whatever is waived.
 
 `--synthetic` runs every check on a tiny generated stand-in of the benchmark (its stream names and kinds,
-guaranteed facts and label facts) before any data is staged; it writes no profile and refuses `--out`.
+guaranteed facts and label facts) before any data is staged; it writes no profile and refuses `--out`. The stand-in
+reads only its own generated media: the data roots configured for the real benchmark are valid configuration (the
+stand-in declares each of them) and are never read, and the split it reports is the stand-in's.
 
 ### `profile.json`
 

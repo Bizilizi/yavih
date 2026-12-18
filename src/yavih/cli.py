@@ -1725,7 +1725,7 @@ def cmd_bridge_check(ns: argparse.Namespace) -> Envelope:
         f"  {rules_line(dict(profile.get('rules_checked') or {}), profile.get('describe'))}\n"
         + stream_line(profile.get("stream"))
         + f"  clips_per_s={profile.get('clips_per_s')} at decode_workers={profile.get('decode_workers')} "
-        f"(n={profile.get('n')}, split={profile.get('split')})\n"
+        f"(n={profile.get('n')}, split={profile.get('split')}{' of the stand-in' if profile.get('synthetic') else ''})\n"
         f"  describe_sha256={str(dsha)[:12] if dsha else None} (consistency only, never identity)\n"
         f"  run directory: runs/{bench_name}/{model}/{reading}/\n"
     )

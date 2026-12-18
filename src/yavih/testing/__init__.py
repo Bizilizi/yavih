@@ -834,6 +834,14 @@ def make_synthetic_like(tmp: str | os.PathLike, bench: Any, *, n_eval: int = 32,
     for key in ic["facts"]:
         if key in real.spec.protocol and type(real.spec.protocol[key]) is type(spec["protocol"].get(key)):
             spec["protocol"][key] = real.spec.protocol[key]
+    # The stand-in carries the real benchmark's name, so the configuration's [data.<name>] table, written for the real
+    # folder, is checked against the stand-in's roots: it declares every root of the real folder too (each a directory
+    # of its own, which nothing reads), and a site that configures a second root (mimetics' k400_root) is not refused.
+    own_roots = spec["data"]["roots"]
+    for key in real.spec.raw["data"]["roots"]:
+        if key not in own_roots:
+            own_roots[key] = {"default": str(Path(tmp) / "unused_roots" / real.name / key),
+                              "description": f"declared so that the real {real.name}'s configured {key} is valid; nothing reads it"}
     spec["title"] = f"Synthetic stand-in for {real.name} (yavih bridge check --synthetic)"
     if real.spec.readout not in READOUTS:  # a folder scorer of a core family: it scores its own stand-in
         _own_scorer(folder, spec, real)
