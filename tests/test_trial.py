@@ -98,7 +98,8 @@ def test_bench_trial_synthetic(name, capsys, yavih_home, runs_dir, monkeypatch):
     h = rec["headline"]
     # --readout-fast swaps the probe's schedule; a scorer that trains nothing (stateless) scores the standard way
     trains = registry.get(Benchmark.load(name).spec.readout).is_probe
-    assert h["clears_floor"] is True and h["standard"] is (not trains) and h["value"] > h["floor"], h
+    assert h["clears_floor"] is True and h["standard"] is (not trains), h
+    assert (h["value"] > h["floor"]) if h["higher_is_better"] else (h["value"] < h["floor"]), h  # an error-rate headline lies under it
     assert any("synthetic stand-in" in lim for lim in rec["limits"])
     if name in ("fsd50k", "audioset20k", "vggsounder"):  # multi / multi_sets: trialled single-label
         assert any("single-label" in lim for lim in rec["limits"]), rec["limits"]
@@ -234,3 +235,33 @@ def test_a_headline_without_a_floor_is_held_to_its_chance_level():
                                metric_specs={"ciou_floor": SimpleNamespace(floor_of=("ciou@0.5",))})
     h = _headline(declared, {"metrics": {"ciou@0.5": 0.9}, "floors": {"ciou_floor": 0.2}, "ci95": {"ciou@0.5": [0.8, 1.0]}}, readout_fast=True)
     assert h["floor_name"] == "ciou_floor" and h["clears_floor"] is True  # a floor named off-stem pairs through its floor_of
+
+
+def test_a_lower_is_better_headline_clears_under_its_floor():
+    """A headline whose ``MetricSpec`` says ``higher_is_better=False`` (an error rate such as an EER) clears its floor,
+    or its chance level, when its CI's upper bound (without a CI: its value) lies under it: an oracle at 0.0 clears a
+    floor above it, a value above the floor does not, and a CI reaching the floor does not either."""
+    from types import SimpleNamespace
+
+    from yavih.trial import _headline
+
+    err = SimpleNamespace(higher_is_better=False, floor_of=())
+
+    def bench(chance, floors=()):
+        specs = {"err": err, **{f: SimpleNamespace(higher_is_better=False, floor_of=("err",)) for f in floors}}
+        return SimpleNamespace(spec=SimpleNamespace(metrics=SimpleNamespace(headline="err", chance=chance)), metric_specs=specs)
+
+    oracle = _headline(bench({"err": 0.5}), {"metrics": {"err": 0.0}, "floors": {}, "ci95": {"err": [0.0, 0.01]}}, readout_fast=True)
+    assert oracle["floor_name"] == "chance" and oracle["clears_floor"] is True and oracle["higher_is_better"] is False and "_status" not in oracle
+    above = _headline(bench({"err": 0.5}), {"metrics": {"err": 0.6}, "floors": {}, "ci95": {"err": [0.55, 0.65]}}, readout_fast=True)
+    assert above["clears_floor"] is False and above["_status"] == "failed" and "CI upper bound 0.65" in above["_message"]
+    reaching = _headline(bench({"err": 0.5}), {"metrics": {"err": 0.4}, "floors": {}, "ci95": {"err": [0.3, 0.5]}}, readout_fast=True)
+    assert reaching["clears_floor"] is False  # the upper bound on the chance level is no result
+    floor = _headline(bench({}, floors=("err_floor",)), {"metrics": {"err": 0.0}, "floors": {"err_floor": 0.3}}, readout_fast=True)
+    assert floor["floor_name"] == "err_floor" and floor["clears_floor"] is True  # no CI: the value decides
+    over = _headline(bench({}, floors=("err_floor",)), {"metrics": {"err": 0.35}, "floors": {"err_floor": 0.3}}, readout_fast=False)
+    assert over["clears_floor"] is False and over["_status"] == "warning" and "lower is better" in over["note"]
+    # higher is better stays the default: the same numbers without a direction read the other way round
+    plain = SimpleNamespace(spec=SimpleNamespace(metrics=SimpleNamespace(headline="err", chance={"err": 0.5})))
+    assert _headline(plain, {"metrics": {"err": 0.0}, "floors": {}}, readout_fast=True)["clears_floor"] is False
+    assert _headline(plain, {"metrics": {"err": 0.6}, "floors": {}}, readout_fast=True)["higher_is_better"] is True

@@ -19,7 +19,9 @@ The chain is the one a real run takes, stage by stage:
 7. ``report`` — ``yavih.report.report`` over the stand-in's run directory;
 8. ``headline`` — the headline metric against its floor (a headline without a floor, such as a training-free
    retrieval R@1, against its ``metrics.chance`` level): the oracle must clear it under ``readout_fast`` (the pinned
-   schedule may underfit a few dozen synthetic rows, so without it a miss is a ``warning``).
+   schedule may underfit a few dozen synthetic rows, so without it a miss is a ``warning``). Clearing follows the
+   metric's ``higher_is_better``: the CI's lower bound above the floor, or for a lower-is-better metric (an error rate
+   such as an EER) its upper bound under it; without a CI the value decides.
 
 Stand-ins: a folder that ships ``testing.py`` with ``make_stand_in(work, real, *, n_eval, n_train) -> folder`` builds its
 own stand-in (a folder with the real folder's name, its ``eval.py`` and scorer included, over generated media), and may
@@ -236,13 +238,19 @@ def _headline(bench: Any, result: dict, *, readout_fast: bool) -> dict:
     if floor is None and isinstance(chance.get(name), (int, float)):
         # a headline without a floor (a training-free retrieval scorer: chance is k / n) is held to its chance level
         floor_name, floor = "chance", float(chance[name])
+    # The metric's direction (``MetricSpec.higher_is_better``; a folder's ``eval.py`` METRICS may say False, an error
+    # rate such as an EER): higher is better clears on the CI's lower bound above the floor, lower is better on its
+    # upper bound under it. A metric without a direction is read as higher is better.
+    higher = getattr(specs.get(name), "higher_is_better", None) is not False
     ci = (result.get("ci95") or {}).get(name)
-    lower = ci[0] if isinstance(ci, list) and len(ci) == 2 else value
-    clears = isinstance(lower, (int, float)) and isinstance(floor, (int, float)) and lower > floor
+    bound = (ci[0] if higher else ci[1]) if isinstance(ci, list) and len(ci) == 2 else value
+    clears = isinstance(bound, (int, float)) and isinstance(floor, (int, float)) and (bound > floor if higher else bound < floor)
     out: dict[str, Any] = {"metric": name, "value": value, "floor_name": floor_name, "floor": floor, "ci95": ci, "clears_floor": bool(clears),
-                           "standard": bool(result.get("standard"))}
+                           "higher_is_better": higher, "standard": bool(result.get("standard"))}
     if not clears:
-        msg = (f"the oracle's {name} {'CI lower bound ' if ci else ''}{lower} does not clear {floor_name} {floor}: the features encode the "
+        which = ("CI lower bound " if higher else "CI upper bound ") if ci else ""
+        msg = (f"the oracle's {name} {which}{bound} does not clear {floor_name} {floor}"
+               f"{'' if higher else ' (lower is better: it must lie under it)'}: the features encode the "
                "label, so the folder's readout, labels or floor do not fit together")
         if readout_fast:
             out.update(_status="failed", _message=msg)
@@ -264,7 +272,7 @@ def run_trial(
     docstring). Returns ``{benchmark, folder, readout, synthetic, readout_fast, bridge, ok, exit_code, stages, headline,
     failed, paths, limits, stand_in}``: ``stages`` one record per :data:`STAGES` entry (``status`` ``ok`` | ``warning`` |
     ``failed`` | ``skipped`` | ``not_applicable``, ``seconds``, ``detail``, ``error``), ``stand_in`` ``folder`` | ``core`` | ``none``, ``headline`` ``{metric, value, floor_name, floor, ci95,
-    clears_floor, standard}``, ``exit_code`` 0, 2 (a stage failed a contract) or 3 (a stage was not ready), ``paths``
+    clears_floor, higher_is_better, standard}``, ``exit_code`` 0, 2 (a stage failed a contract) or 3 (a stage was not ready), ``paths``
     the kept files (``keep`` only). The real folder is loaded first, in the caller's environment; then the
     trial runs isolated (no user root, store, home or config is read or written).
 
@@ -514,7 +522,8 @@ def format_trial(rec: dict) -> str:
     if h.get("metric"):
         ci = h.get("ci95")
         lines.append(f"headline {h['metric']} = {h.get('value')}" + (f" (ci95 {ci})" if ci else "") +
-                     f", floor {h.get('floor_name')} = {h.get('floor')}: {'clears' if h.get('clears_floor') else 'does NOT clear'}")
+                     f", floor {h.get('floor_name')} = {h.get('floor')}" + ("" if h.get("higher_is_better", True) else " (lower is better)") +
+                     f": {'clears' if h.get('clears_floor') else 'does NOT clear'}")
     for lim in rec.get("limits") or []:
         lines.append(f"limit: {lim}")
     for k, v in (rec.get("paths") or {}).items():
