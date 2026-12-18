@@ -61,7 +61,7 @@ budget:
   clips: {fold00: 12, fold01: 12, fold02: 12, fold03: 12, fold04: 16, fold05: 12, fold06: 12}
   media_gb: 0.013             # measured: the 88 staged clips, 12 675 872 B (the raw recordings they are cut from, kept next to them, add 0.75 GB)
   extract_min_per_1k_clips_ref: 0.5   # measured: wav2vec2-base (95 M), 1.5 s at 48 kHz resampled to 16 kHz, one clip per forward, shared 24 GB GPU, 4 decode workers: bridge check 36.6 clips/s (0.46); the seven 12-16-clip shards took 48 s of wall, mostly model loading
-  probe_minutes_ref: {gunshot_triangulation: 0.25}      # measured: eval run, seven attentive probes on 15 x 768 fp16 tokens, 72-76 rows per fold (one firearm held out for selection), shared GPU: 14.6 s (result.json timing.wall_s)
+  probe_minutes_ref: {gunshot_triangulation: 1.8}      # measured: eval run, seven attentive probes on 15 x 768 fp16 tokens, 72-76 rows per fold (one firearm held out for selection), HEAR's schedule (up to 500 full-batch epochs, patience 20), shared GPU: seeds 0 / 1 / 2 took 109 / 68 / 38 s (result.json timing.wall_s; the largest)
 
 manifest:
   file: manifest.csv.gz
