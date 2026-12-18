@@ -193,9 +193,10 @@ yavih bench prepare avrobustbench 01
 yavih bench prepare avrobustbench 03
 # a validation sample first: 64 eval clips x 16 conditions + 640 train clips (seeded choice)
 yavih bench prepare avrobustbench 04 -- --sample-clips 64 --sample-train 640 --workers 4
-# or exactly the rows a capped run reads (`yavih plan build --sample 64`): the first 64 rows of each split; eval rows
-# are clip-major (a clip's 16 conditions are consecutive), so 64 eval rows = 4 whole clips
-yavih bench prepare avrobustbench 04 -- --first 64 --workers 4
+# or exactly the rows the smoke run reads (`yavih plan smoke`: the manifest marks no smoke rows, so the first 32 rows
+# of each split): eval rows are clip-major (a clip's 16 conditions are consecutive), so 32 eval rows = 2 whole clips
+yavih bench prepare avrobustbench 04 -- --first 32 --workers 4
+# (a capped run, `yavih plan build --sample N`, reads the first N rows: `--first N`)
 # then every row (244 736 rows of 34 046 source clips), e.g. as an array of shards, each with its own log:
 #   yavih bench prepare avrobustbench 04 -- --all --shard <i>/<n> --workers 4
 yavih bench prepare avrobustbench 04 -- --all --workers 4
