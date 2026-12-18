@@ -1,0 +1,195 @@
+# yavih benchmark folder: DCASE 2016 task 2 (sound event detection in synthetic office audio) in HEAR 2021's protocol.
+# Rows: make_manifest.py from the annotation files of the organisers' two archive.org items; split, labels, readout
+# and scores are HEAR 2021's dcase2016_task2 (eval.py -> sed.py). People: README.md; the agent: setup.md.
+schema_version: 3
+name: dcase2016_sed
+aliases: []
+title: DCASE 2016 task 2, office sound event detection (11 classes, HEAR 2021 protocol)
+capability: [audio, temporal]   # yavih.suites.CAPABILITIES; groups the README and the index; not hashed
+core: ">=1.1,<2"   # the yavih core releases that can load and score this folder; not hashed
+scorer: dcase2016_sed
+protocol_version: 1
+changelog:
+  - version: 1
+    date: "2026-12-17"
+    reason: Initial release, frozen from the DCASE 2016 task 2 annotation files in HEAR 2021's dcase2016_task2 split.
+    invalidates: false
+    protocol_hash: 2834dd4b71ed38607a5c77f96ec670557b0a8feaf30304b0571acf465661bd25
+    input_hash: 47b583d21b166ca77626a02728ecd4310a53f1e3a887e533ec7b0bae489f5082
+
+header:
+  name: DCASE 2016 task 2
+  title: "Sound Event Detection in Synthetic Audio: Analysis of the DCASE 2016 Task Results"
+  venue: "Lafay, Benetos & Lagrange · WASPAA 2017"
+  abstract: >-
+    72 two-minute office recordings, synthesised from isolated recordings of 11 sound classes (door slams, coughs,
+    speech, keys and others) over background noise. A model marks when each sound starts; HEAR 2021 scores the
+    onsets within 200 ms with sed_eval's event-based F-measure.
+  chips: ["audio", "sound event detection", "72 mixtures of 120 s", "11 classes", "HEAR 2021 split 44 / 14 / 14", "onset F-measure"]
+
+source:
+  kind: public_url
+  urls:
+    - "https://dcase.community/challenge2016/task-sound-event-detection-in-synthetic-audio"
+    - "https://archive.org/details/dcase2016_task2_train_dev"
+    - "https://archive.org/details/dcase2016_task2_test_public"
+    - "https://github.com/hearbenchmark/hear-preprocess"
+    - "https://github.com/hearbenchmark/hear-eval-kit"
+  revision: "hear-preprocess@610d864b2c0f7064eaeced98ee8992d3914d58f1; hear-eval-kit@855964977238e89dfc76394aa11c37010edb6f20"
+  licence: >-
+    DCASE 2016 task 2 data by the organisers (Lafay, Benetos, Lagrange): the development archive is CC BY 3.0, the
+    public test archive CC BY 4.0 (the archive.org items' licence fields); cite the IEEE DCASE 2016 Challenge.
+    HEAR code (hear-preprocess, hear-eval-kit): Apache-2.0; sed_eval: MIT.
+  bytes: 454068915             # the two zip archives (125 450 464 + 328 618 451 B)
+  sha256:
+    dcase2016_task2_train_dev.zip: 789563e5631974cfa4d219cc7978f0059587e13b7fb84d4eb95ae1a8da7fece1
+    dcase2016_task2_test_public.zip: 615d930026cf89de695057f9a9e48d77c07325059daf742c3dcc2ab780d0af8f
+  notes: >-
+    The organisers published both archives on archive.org (the links of the DCASE 2016 task page; hear-preprocess
+    pins the same URLs and md5s). The development archive also holds the 220 isolated training samples, which
+    HEAR does not use. HEAR's own task archive (Zenodo record 6332517) is not needed: make_manifest.py re-derives
+    its split and events from the file names and annotations, and --hear-archive checks them against it.
+
+obtain:   # who must act before the data can be staged here (yavih bench list); not hashed
+  tier: auto
+  how: "Nobody acts by hand: prepare/01 downloads the two public archive.org zips (0.45 GB, no account), 02 extracts the 72 mixtures and their annotations"
+
+budget:
+  clips: {train: 44, valid: 14, test: 14}
+  media_gb: 0.76              # measured: the 72 extracted wavs, 762 051 168 B (every row reads one)
+  extract_min_per_1k_clips_ref: 12.0   # measured: an AST-shaped ViT-B (random weights; 16 kHz fbank, 12 windows of 10 s per clip, 2 400 x 768
+                                       # tokens at a 50 ms hop), fp32, 4 decode workers, shared 24 GB GPU: bridge check 1.72 clips/s = 9.7;
+                                       # the extraction of the 72 clips 63.5 s over three shards = 14.7 (model start-up included)
+  probe_minutes_ref: {dcase2016_sed: 12}   # measured: the full HEAR fit on those features (8 grid points, 3 820 epochs, 105 600 train
+                                           # frames, validation every 10 epochs) 11.1 min on the shared 24 GB GPU
+
+manifest:
+  file: manifest.csv.gz
+  sha256: 0cd7546526aa32d9d4aeedd2b052d828d00542cccba3dba88bff5fc1204db69d
+  classes: classes.csv
+  classes_sha256: 98961ac4f8c7602c084405222c02a7b4a7b281b594093c28cac65c44b7c53998
+  key: clip_id
+  label:
+    column: labels            # the classes occurring in the mixture (every mixture holds all 11)
+    kind: multi
+    sep: ";"
+    class_key: name
+    sets: null
+    train_set: null
+    allow_unknown: false
+    empty_ok: false
+  columns:
+    rel_audio: {type: str, role: media, stream: audio}   # sound/<stem>.wav
+    events: {type: str, role: label_aux}   # onset:offset:label;... in seconds, the annotation file's strings in file order
+    origin: {type: str, role: extra}       # dev or test: the 2016 partition the file comes from
+    ebr: {type: int, role: extra}          # event-to-background ratio of the simulation (dB): -6, 0, 6
+    nec: {type: int, role: extra}          # the simulation's event-count parameter (file name)
+    poly: {type: int, role: extra}         # 0 monophonic, 1 polyphonic (overlapping events)
+  upstream:
+    source: "DCASE 2016 task 2 annotation/*.txt of dcase2016_task2_train_dev.zip (18) and dcase2016_task2_test_public.zip (54), archive.org"
+    sha256: b0998e755e024eabc076d5d113886c5f087adada196393f6a88d87729404910f
+    rows: 72
+    note: >-
+      One row per mixture: the 18 development and 54 public-test mixtures, pooled and re-split by file as HEAR 2021
+      does (sorted stems shuffled with random.Random("split_train_test_val"): 14 valid, 14 test, 44 train; checked
+      equal to the split files of HEAR's published task, make_manifest.py --hear-archive). The 220 isolated training
+      samples are not used. 2 376 events, 216 per class; every mixture holds every class. upstream.sha256 is the
+      sha256 of the sorted "<sha256>  <stem>.txt" listing of the 72 annotation files.
+    upstream_files:
+      dcase2016_task2_train_dev.zip: 789563e5631974cfa4d219cc7978f0059587e13b7fb84d4eb95ae1a8da7fece1
+      dcase2016_task2_test_public.zip: 615d930026cf89de695057f9a9e48d77c07325059daf742c3dcc2ab780d0af8f
+      "annotation/*.txt (sorted sha256sum listing of the 72 files)": b0998e755e024eabc076d5d113886c5f087adada196393f6a88d87729404910f
+    curation:
+      total_upstream: 72
+      per_split:
+        train: {listed: 44, staged: 44, missing: 0}
+        valid: {listed: 14, staged: 14, missing: 0}
+        test: {listed: 14, staged: 14, missing: 0}
+      excluded: {}
+      leakage_audit: {against: "file-stem overlap between train, valid and test (asserted empty)", excluded: 0}
+      # invariant: 44 + 14 + 14 == 72
+
+splits:
+  train: [train, valid]       # train: fitted; valid: HEAR's model and postprocessing selection, never fitted (sed.py)
+  eval: [test]
+  floor: []
+  folds: null
+  unused: []
+  min_eval_coverage: 1.0
+
+fields:                       # hashed: what is handed over
+  audio:
+    storage: file
+    kind: audio
+    media_column: rel_audio
+    root: media_root
+    layout: dir
+    layout_params: {}
+    required: true
+
+targets: null
+
+data:
+  roots:
+    media_root:
+      default: "${data.root}/dcase2016_sed"
+      description: >-
+        sound/<stem>.wav: the 72 mixtures extracted from the two archives (prepare/02); annotation/<stem>.txt their
+        annotations (read by make_manifest.py only); downloads/ the two zips (prepare/01; kept unless step 02 runs
+        with KEEP_ZIPS=0)
+  tar_index: null
+  derived: {}
+
+input_contract:               # hashed; setup.md "## Input contract" ends with a copy
+  handed_over:
+    audio: "the mixture's WAV file (sound/<stem>.wav from the organisers' archive) exactly as stored: 120 s, 44.1 kHz, mono, 16-bit PCM; nothing decoded, resampled, cut or padded"
+  info:
+    audio: [duration_s, sample_rate, n_samples, channels, container, bytes]
+  facts: []
+  materialize: null
+
+output_contract:              # hashed; machine-checked by validate; setup.md "## Output contract" ends with a copy
+  shape: fixed
+  coordinates: media
+  target_frame: null
+  requires:
+    pos: [t]
+    streams: [audio]
+    grid: null
+    t_bins: 120               # every second of the 120 s mixture holds a timed audio token
+
+external: []                  # sed_eval ships no wheel: HEAR's scores and sed_eval's metrics are copied into the folder
+
+protocol:                     # label facts and HEAR's fixed scoring settings (hashed)
+  clip_seconds: 120.0         # hear-preprocess sample_duration
+  train_draw: null
+  views: none
+  num_segments: 120           # the 1 s segments of segment_1s_er (and of the t_bins eligibility)
+  segment_seconds: 1.0
+  onset_collar_s: 0.2         # event_onset_200ms_fms: t_collar
+
+metrics:
+  headline: event_onset_200ms_fms
+  list: [event_onset_200ms_fms, event_onset_200ms_precision, event_onset_200ms_recall, event_onset_200ms_fms_unseen_scenes, segment_1s_er, n_events]
+  table: [event_onset_200ms_fms, segment_1s_er]
+  floors: [event_onset_200ms_fms_floor]
+  controls: []
+  chance: {}
+  ci: {event_onset_200ms_fms: bootstrap_clip, segment_1s_er: bootstrap_clip}
+  bootstrap: {samples: 2000, seed: 0}
+  aggregation: null
+  notes:
+    - "Fractions in [0, 1], as HEAR reports them. event_onset_200ms_fms: sed_eval's event-based F-measure, onsets only, 200 ms collar, micro over all events of the 14 test files; segment_1s_er: the segment-based error rate on 1 s segments (lower is better; DCASE 2016's ranking metric)."
+    - "Floor (no event predicted; no class is active 5 % of the time): event_onset_200ms_fms 0, segment_1s_er 1.0. Reference events as frames at a 50 ms hop, decoded the same way: event_onset_200ms_fms 0.998, segment_1s_er 0.058 on test. An AST-shaped ViT-B with random weights (50 ms hop) reaches 0.50 / 0.53: a score near it says little about pretraining."
+    - "Readout: HEAR's frame-wise MLP (FullyConnectedPrediction: 1 or 2 hidden layers of 1024, BatchNorm, dropout 0.1, sigmoid, BCE), its first 8 grid points (seed 42 shuffle), Adam, batch 1024, validation every 10 epochs, patience 20, up to 500 epochs; the best grid point and its postprocessing (250 ms median filter; threshold 0.5; events of at least 125 or 250 ms) chosen on valid."
+    - "Frames: each audio token is one frame at t x duration_s (ms, rounded to 0.01); tokens at the same time are averaged. The median filter spans round(250 ms / hop) frames, so the bridge's hop changes the decoding: HEAR asks for a hop of at most 50 ms."
+    - "Copied from HEAR as it is: the train loader never shuffles (split_name is a list, so its shuffle test is false): files in the Random(0) order of HEAR's memmap, frames in time order, every epoch."
+    - "The folder's choices where HEAR's code cannot be followed: a NaN validation or test F-measure (no event predicted) is read as 0 (HEAR zeroes it for its postprocessing choice only; under HEAR, PyTorch Lightning's early stopping ends that grid point at a NaN validation score, and a NaN test score is reported as NaN); each grid point is seeded seed x 100 + its index (HEAR seeds once with 42)."
+    - "14 test files, about 470 events, one population: the 95 % clip-bootstrap interval of a good system spans several points of F; run several seeds before reading a gap of 0.02."
+    - "The 72 mixtures are 24 scenes, each rendered at three event-to-background ratios (-6, 0, +6 dB): the three files of a scene hold the same events at the same times over the same background recording (four background recordings, 18 files each); only the event level differs."
+    - "HEAR splits by file, so 10 of the 14 test files (341 of the 473 test events) have a train file of the same scene and the other 4 a valid file: the headline is mostly detection in scenes whose audio was trained on at another event level, not in unseen scenes."
+    - "event_onset_200ms_fms_unseen_scenes is the same score over the 4 test files (132 events, 2 scenes) whose scene is in no train file; their scenes are in valid, which selects but does not fit."
+    - "HEAR's split trains on 2016 public-test mixtures: numbers are not comparable with the DCASE 2016 leaderboard (54 test files, segment error rate, models trained on the isolated samples) nor, unless the embedding is the same, with HEAR's own table."
+    - "Scored by hear-eval-kit's heareval/score.py and sed_eval's sound_event metrics, copied (hear_score.py, sed_eval_metrics.py); readout and decoding from heareval/predictions/task_predictions.py (hear_predictions.py, sed.py)."
+
+readout_params: {}
