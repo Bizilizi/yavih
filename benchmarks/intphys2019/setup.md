@@ -117,9 +117,10 @@ otherwise); rerun it with `--verify` to re-check the videos against the PNGs.
 - A model that only encodes has no surprise to return: `surprise` must be the model's own prediction error (or
   likelihood, reconstruction error) per window, not a distance between two of its embeddings that the bridge
   invents.
-- A constant or tied surprise is scored wrong, never half right (strict `<`): watch `tie_rate`, typically from a
-  float16 output that rounds two close values to one; for `rel_acc`; the official `lr_*` counts a tied quadruplet
-  as correct (`lr_tie_rate`), so a constant surprise reads `lr_mean` 0.0.
+- A tied pair is scored wrong by `rel_acc`, never half right (strict `<`): watch `tie_rate`, typically from a
+  float16 output that rounds two close values to one. The official `lr_*` does the opposite and counts a tied
+  quadruplet as correct (`lr_tie_rate`), so a constant surprise reads `rel_acc` 0.0 and `lr_mean` 0.0, the best
+  value of `lr_mean`.
 - Do not read the four movies of a quadruplet together (no shared normalisation, no batch statistics across movies):
   the possible and impossible movies differ only after the event, and anything shared leaks the comparison.
   `bridge check` scrambles `row`, `clip_id` and `split` for that reason.
