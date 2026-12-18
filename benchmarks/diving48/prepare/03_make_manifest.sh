@@ -17,6 +17,6 @@ MODE=--check
 
 "$PY" "$HERE/make_manifest.py" --media-root "$MEDIA_ROOT" $MODE
 got=$(zcat "$HERE/manifest.csv.gz" | sha256sum | cut -d' ' -f1)   # benchmark.yaml manifest.sha256 is over the decompressed bytes
-[ "$got" = cab70696095ce4f7c12feebbb13678828610786cbf6f50690b8cc720979e3d1a ] || { echo "FAIL: manifest sha256 $got" >&2; exit 1; }
+[ "$got" = 0952b8d2b3a047701e4acba0561d236a5e391e232d8accc6b76fa406db67fc04 ] || { echo "FAIL: manifest sha256 $got" >&2; exit 1; }
 echo "be976e05a7e4d67b8ff772eace7f599bb70dfe77c674189fabf03cbd257d3b99  $HERE/classes.csv" | sha256sum -c -
 YAVIH_DATA__DIVING48__MEDIA_ROOT="$MEDIA_ROOT" yavih bench verify diving48 --census

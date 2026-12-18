@@ -35,9 +35,9 @@ EXTERNAL: list[str] = []
 HAS_EVAL = False
 NUM_CLASSES = 48
 ABSENT_CLASS = (30, "Forward Dive NoTwis STR")
-COLUMNS = ["clip_id", "rel_media", "label", "split", "end_frame"]
+COLUMNS = ["clip_id", "rel_media", "label", "split", "end_frame", "smoke"]
 INFO_KEYS = ["duration_s", "fps", "n_frames", "width", "height", "container", "bytes"]
-MANIFEST_SHA256 = "cab70696095ce4f7c12feebbb13678828610786cbf6f50690b8cc720979e3d1a"
+MANIFEST_SHA256 = "0952b8d2b3a047701e4acba0561d236a5e391e232d8accc6b76fa406db67fc04"
 
 
 @pytest.fixture
@@ -90,6 +90,13 @@ def test_manifest_columns_and_charsets(rows: list[dict[str, str]]):
     assert len({r["clip_id"] for r in rows}) == len(rows)
     # file order: the V2 train file first, then the V2 test file
     assert [r["split"] for r in rows] == ["train"] * CLIPS["train"] + ["test"] * CLIPS["test"]
+
+
+def test_smoke_rows_train_and_score_the_same_classes(rows: list[dict[str, str]]):
+    smoke = {s: [r["label"] for r in rows if r["split"] == s and r["smoke"] == "1"] for s in CLIPS}
+    assert {r["smoke"] for r in rows} == {"", "1"}
+    assert len(smoke["train"]) == len(set(smoke["train"])) == 32  # one row per class, the first 32 classes
+    assert sorted(smoke["test"]) == sorted(smoke["train"])
 
 
 def test_classes_are_the_vocabulary(classes: list[dict[str, str]], rows: list[dict[str, str]]):

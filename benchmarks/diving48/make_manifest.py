@@ -30,8 +30,12 @@ has no row in either V2 file (it has rows in V1) and is kept in ``classes.csv``:
 48-way vocabulary, as in VideoGLUE (``num_classes: 48``). Asserted: no clip in both splits, no duplicate
 ``vid_name``, 47 classes present in each split.
 
+Smoke rows (the ``smoke`` column, outside every hash: the rows of ``yavih plan smoke``): ``yavih.freeze.smoke_marks``
+over each row's class, so the first row of each of the first 32 classes of the train file (which is in class order),
+and in the test split the first row of each of those classes; the smoke run trains and scores the same classes.
+
 Outputs, byte-identical on re-run (``yavih.freeze``: gzip ``mtime=0``, no file name, ``\\n`` line ends):
-``manifest.csv.gz`` (``clip_id,rel_media,label,split,end_frame``) and ``classes.csv``; the
+``manifest.csv.gz`` (``clip_id,rel_media,label,split,end_frame,smoke``) and ``classes.csv``; the
 ``manifest.upstream`` block (``source``, ``sha256``, ``rows``, ``upstream_files``, ``curation``) and the
 manifest digests are printed as JSON on stdout for ``benchmark.yaml``.
 
@@ -61,7 +65,7 @@ from collections import Counter
 from pathlib import Path
 
 from yavih import config
-from yavih.freeze import csv_bytes, gzip_bytes, write_if_changed
+from yavih.freeze import csv_bytes, gzip_bytes, smoke_marks, write_if_changed
 
 HERE = Path(__file__).resolve().parent
 
@@ -79,7 +83,7 @@ ABSENT_CLASSES = (30,)  # no row in either V2 file
 MEDIA_DIR = "rgb"
 UPSTREAM_SOURCE = "official Diving48 V2 annotations (2020-10-30 update): Diving48_V2_{train,test}.json + Diving48_vocab.json"
 
-MANIFEST_COLUMNS = ["clip_id", "rel_media", "label", "split", "end_frame"]
+MANIFEST_COLUMNS = ["clip_id", "rel_media", "label", "split", "end_frame", "smoke"]
 CLASSES_COLUMNS = ["index", "name"]
 ENTRY_KEYS = {"vid_name", "label", "start_frame", "end_frame"}
 
@@ -139,7 +143,17 @@ def derive(blobs: dict[str, bytes]) -> dict:
     ids = [r[0] for r in rows]
     if len(set(ids)) != len(ids):
         raise SystemExit("a vid_name appears twice across the V2 train and test files")
+    for r, m in zip(rows, smoke_column(rows), strict=True):
+        r.append(m)
     return {"rows": rows, "names": names, "per_split_classes": per_split_classes}
+
+
+def smoke_column(rows: list[list[str]]) -> list[str]:
+    """The ``smoke`` marks: one train row per class for the first 32 classes, then the test rows of those classes."""
+    splits = [r[3] for r in rows]
+    first = smoke_marks(splits, [[r[2]] for r in rows])
+    trained = {r[2] for r, m in zip(rows, first, strict=True) if m and r[3] == "train"}
+    return smoke_marks(splits, [[r[2]] if r[3] == "train" or r[2] in trained else [] for r in rows])
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
