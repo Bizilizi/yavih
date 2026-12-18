@@ -11,6 +11,7 @@ model; the agent follows the same steps, from the skill ([`SKILL.md`](../src/yav
 pip install --no-deps yavih
 python -c "import numpy, yaml"   # --no-deps assumes numpy>=1.24 and pyyaml>=6 are already there; else: pip install numpy pyyaml
 yavih --version
+yavih bench fetch vggsounder     # the benchmark folder from the catalog (doctor --bench needs it)
 yavih doctor --bench vggsounder  # (or python -m yavih …) import layers, media read per stream, data roots, external packages, GPU
 ```
 
