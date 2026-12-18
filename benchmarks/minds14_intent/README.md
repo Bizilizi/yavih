@@ -16,7 +16,7 @@
 
 ## The task
 
-Hear a customer's spoken request to an e-banking assistant and name what they want. Each clip is one caller saying
+Hear a customer's spoken request to an e-banking assistant and name what they want. Each clip is one speaker saying
 one thing, in their own words: "I need to change my address", "how much can I take out of a cash machine?", "my card
 is not working". The answer is one of 14 intents: `abroad`, `address`, `app_error`, `atm_limit`, `balance`,
 `business_loan`, `card_issues`, `cash_deposit`, `direct_debit`, `freeze`, `high_value_payment`, `joint_account`,
@@ -27,15 +27,16 @@ separately: it has to understand what is said, not recognise a voice or a record
 
 ## The data
 
-MInDS-14 (Gerz et al., EMNLP 2021) was collected by PolyAI from crowd workers who were given an intent and asked to
-phrase a request for it in their own words, by phone. The recordings are 8 kHz telephone speech, 1.4 to 68 seconds
-long (about 8 seconds typically), in 14 language varieties. Each clip also comes with an ASR transcript and an
-English translation; neither is used here, only the audio is.
+MInDS-14 (Gerz et al., EMNLP 2021) was collected by PolyAI from crowd workers (on Prolific) who were given an intent
+and asked to phrase a request for it in their own words, either by calling a phone voice assistant (Italian and parts
+of German, Portuguese and Polish) or through an online recording tool (all the rest). Every clip is released as 8 kHz
+G.711 mu-law audio, 1.4 to 68 seconds long (about 8 seconds typically), in 14 language varieties. Each clip also
+comes with an ASR transcript and an English translation; neither is used here, only the audio is.
 
 This benchmark is MAEB's version of the task: 12 of the varieties (Czech, German, British English, Spanish, French,
 Italian, Korean, Dutch, Polish, Portuguese, Russian, Mandarin Chinese; Australian and American English are left
 out), 486 to 696 clips per language, 6 951 in all. There is no official split. MAEB cuts each language on its own
-into five folds of about 100 to 140 clips with a fixed random draw; the folds are not grouped by caller (the release
+into five folds of about 100 to 140 clips with a fixed random draw; the folds are not grouped by speaker (the release
 names no speakers). The data is public on Hugging Face; PolyAI's archive states CC BY-NC-SA 4.0 (non-commercial),
 its dataset card CC BY 4.0.
 
