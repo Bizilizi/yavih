@@ -49,7 +49,8 @@ fixed ``N`` and ``D``; no network and no writes outside the run directory inside
 Gotchas (setup.md "Gotchas") — each passes validation and silently changes the number:
 
 * **8 kHz.** Most speech models are trained at 16 kHz: resample every clip (per clip, deterministic) and declare
-  the resampler. Feeding 8 kHz samples to a 16 kHz model halves the pitch and the speed; nothing fails.
+  the resampler. Feeding 8 kHz samples to a 16 kHz model as they are doubles the pitch and the speed (the model
+  hears the clip an octave up, in half the time); nothing fails.
 * **Variable length, up to 68 s.** Run one clip per forward pass (or pad within a batch with an attention mask the
   model honours); never pad every clip to the batch maximum. Return the same ``N`` for every clip: pool the frames
   into ``n_tokens`` bins, never truncate to the shortest clip.
@@ -78,7 +79,7 @@ class Minds14IntentBridge(Bridge):
     }
 
     # audio temporal rule (closed vocabulary; validate re-evaluates it on every row's info):
-    #   {"rule": "full", "max_s": None, "pad_to_s": None}   the whole stored clip, nothing added (MAEB; default here)
+    #   {"rule": "full", "max_s": None, "pad_to_s": None}   the whole stored clip, nothing added (MAEB's wav2vec2 wrapper; default here)
     #   {"rule": "full", "max_s": 30.0, "pad_to_s": None}   the first 30 s at most (a model with a length limit)
     #   {"rule": "span", "start_s": "centre", "length_s": 10.0, "pad": "zeros"}   a centred 10 s cut
     #   {"rule": "custom", "description": "..."}            anything else: a legitimate opt-out,

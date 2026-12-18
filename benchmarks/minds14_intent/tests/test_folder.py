@@ -355,7 +355,7 @@ def test_bridge_template_describe_keys():
     d = cls(Benchmark.from_dir(HERE).view(), {}).describe()
     assert set(DESCRIBE_REQUIRED) <= set(d), set(DESCRIBE_REQUIRED) - set(d)
     assert d["reading"] in READINGS and set(d["input"]) <= set(STREAMS) and d["views"] == 1
-    assert cls.TEMPORAL == {"rule": "full", "max_s": None, "pad_to_s": None}  # MAEB: the whole clip
+    assert cls.TEMPORAL == {"rule": "full", "max_s": None, "pad_to_s": None}  # the whole clip (MAEB's wav2vec2 wrapper)
 
 
 def test_bridge_template_pools_to_fixed_bins():
