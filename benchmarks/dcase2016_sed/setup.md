@@ -151,3 +151,8 @@ Bridge-side mistakes that pass validation:
   identical, and so are the tokens of a bridge with a short context. `E_DEAD_ROWS` on a few rows of one background
   is this, not a bridge defect: validate on rows of several backgrounds (the smoke rows are chosen that way) instead
   of waiving it.
+- **No synthetic bridge check.** `yavih bridge check <bridge> --bench dcase2016_sed --synthetic` is refused with
+  `E_SYNTHETIC`: the core's synthetic check covers the core scorers only, not this folder's own. Check the bridge
+  on the staged data (`yavih bridge check <bridge> --bench dcase2016_sed --out <profile.json>`; the data is 0.45 GB
+  and fetched unattended). `yavih bench trial dcase2016_sed --synthetic --readout-fast` runs the folder's scorer on
+  its own stand-in with its own test bridges, not yours.

@@ -1,8 +1,11 @@
 """Bridge skeleton for **dcase2016_sed** (read setup.md first). Copy, rename, fill the TODOs.
 
-``yavih bridge check <file> --bench dcase2016_sed --synthetic`` smoke-tests a copy before any data is staged;
-an unfilled copy fails bridge check: E_TEMPLATE_UNFILLED / E_CONSTANT_FEATURES. A bridge file serves one
-benchmark; each matrix entry (file + args) is one reading of one model.
+``yavih bridge check <file> --bench dcase2016_sed --synthetic`` is refused with E_SYNTHETIC: the core's
+synthetic check covers the core scorers only, not this folder's own scorer (setup.md "Gotchas"). Check the
+bridge on the staged data instead (0.45 GB, fetched unattended; setup.md "Prepare & verify"):
+``yavih bridge check <file> --bench dcase2016_sed --out <profile.json>``. An unfilled copy fails bridge check:
+E_TEMPLATE_UNFILLED / E_CONSTANT_FEATURES. A bridge file serves one benchmark; each matrix entry (file + args)
+is one reading of one model.
 
 The "Preprocessing source" slot below is REQUIRED: paste the model's own input pipeline into it, and make
 ``describe()["input"]`` match it line by line. ``bridge check`` warns W_NO_PREPROCESSING_SOURCE while every
